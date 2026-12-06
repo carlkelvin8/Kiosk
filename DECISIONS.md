@@ -8,3 +8,8 @@ Defaults chosen where the brief was ambiguous. Change freely.
 4. **Fonts** come from `@fontsource` packages (bundled, work offline on the kiosk), not a CDN.
 5. **Theme order**: `?theme=` URL param (kiosk only) > localStorage `hairappTheme` > dark.
 6. **Preview provider, panel (1080x1920, front camera), printer (browser print), hosting (Docker on one VPS)**: defaults assumed; not yet confirmed. Phase 3 will ask once.
+7. **Face check**: brightness and motion are real checks on a 64x64 canvas sample. Face detection uses the Shape Detection API when the browser has it, else a centre-vs-edge contrast heuristic. This is a stand-in for a proper detector, and `FaceCheck` is the swap point. The capture button also unlocks after 6s if checks never pass, so a bad detector can't lock the kiosk.
+8. **`?detector=mock`** only works in dev builds (e2e use).
+9. **Phase 2 share and print**: To phone uses a mock that returns a local blob URL for the QR. Phase 3 replaces it with POST /api/share. Print calls `window.print()` on a hidden print sheet through a `Printer` interface.
+10. **Idle**: 60s total. On scan, styles and result screens a 10s "Still there?" prompt shows first. On privacy it resets with no prompt. The language also resets to EN on wipe.
+11. **Photo mirroring**: the captured photo is mirrored to match the preview the customer saw.

@@ -49,11 +49,12 @@ export function Pill({ selected, children, ...rest }:
   return <button type="button" {...rest} className="hx-pill" aria-pressed={selected}>{children}</button>;
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ labels = { toLight: "Switch to light mode", toDark: "Switch to dark mode" } }:
+  { labels?: { toLight: string; toDark: string } }) {
   const [theme, , toggle] = useTheme();
   return (
     <button type="button" className="hx-toggle" onClick={toggle}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+      aria-label={theme === "dark" ? labels.toLight : labels.toDark}>
       <Icon name={theme === "dark" ? "sun" : "moon"} />
     </button>
   );
@@ -69,20 +70,21 @@ export function Stepper({ step, total = 4 }: { step: number; total?: number }) {
   );
 }
 
-export function Brand({ children = "Hairapp AI" }: { children?: ReactNode }) {
-  return <span className="hx-brand"><span className="hx-brand__mark" />{children}</span>;
+export function Brand({ children }: { children?: ReactNode }) {
+  return <span className="hx-brand"><span className="hx-brand__mark" />{children ?? "Hairapp AI"}</span>;
 }
 
 /** Kiosk header for steps 2-5: brand, "Step N of 4 · Name", theme toggle, progress bar. */
-export function Header({ step, name, total = 4, brandProps }:
-  { step: number; name: string; total?: number; brandProps?: HTMLAttributes<HTMLSpanElement> }) {
+export function Header({ step, name, total = 4, brandProps, stepLabel, brand, toggleLabels }:
+  { step: number; name: string; total?: number; brandProps?: HTMLAttributes<HTMLSpanElement>;
+    stepLabel?: string; brand?: ReactNode; toggleLabels?: { toLight: string; toDark: string } }) {
   return (
     <header className="hx-header">
       <div className="hx-header__row">
-        <span {...brandProps}><Brand /></span>
+        <span {...brandProps}><Brand>{brand}</Brand></span>
         <div className="hx-header__right">
-          <span className="hx-header__step">Step {step} of {total} · {name}</span>
-          <ThemeToggle />
+          <span className="hx-header__step">{stepLabel ?? `Step ${step} of ${total} · ${name}`}</span>
+          <ThemeToggle labels={toggleLabels} />
         </div>
       </div>
       <Stepper step={step} total={total} />

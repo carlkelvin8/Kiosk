@@ -1,0 +1,122 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { HAIR_COLORS, type CatalogSource } from "../catalog";
+import type { CameraService, FaceCheck } from "../camera/types";
+import type { HairstylePreviewProvider } from "../provider/types";
+import type { Printer, ShareService } from "../services";
+import type { Lang } from "../i18n";
+
+export type Screen = "welcome" | "privacy" | "scan" | "gallery" | "result";
+export type PreviewStatus = "idle" | "loading" | "ready" | "error" | "unavailable";
+
+export interface Deps {
+  provider: HairstylePreviewProvider;
+  catalog: CatalogSource;
+  camera: CameraService;
+  detector: () => FaceCheck;
+  share: ShareService;
+  printer: Printer;
+}
+
+export interface SessionState {
+  screen: Screen; lang: Lang; consent: boolean;
+  styleId: string | null; colorId: string;
+  photoUrl: string | null; previewUrl: string | null; previewStatus: PreviewStatus;
+  shareUrl: string | null; printed: boolean; sentToPhone: boolean;
+}
+const initial: SessionState = {
+  screen: "welcome", lang: "en", consent: false, styleId: null, colorId: HAIR_COLORS[0].id,
+  photoUrl: null, previewUrl: null, previewStatus: "idle", shareUrl: null, printed: false, sentToPhone: false,
+};
+
+export interface Session {
+  state: SessionState; deps: Deps;
+  go(s: Screen): void; setLang(l: Lang): void; agree(): void;
+  attachStream(s: MediaStream | null): void; capture(blob: Blob): void;
+  selectStyle(id: string): void; selectColor(id: string): void; retry(): void;
+  shareToPhone(): Promise<void>; markPrinted(): void; getPreviewBlob(): Blob | null;
+  /** Wipe every trace of the customer: photo, preview, selections, camera. Back to Welcome. */
+  wipe(): void;
+}
+const Ctx = createContext<Session | null>(null);
+export const useSession = () => { const s = useContext(Ctx); if (!s) throw new Error("no session"); return s; };
+
+export function SessionProvider({ deps, children }: { deps: Deps; children: ReactNode }) {
+  const [state, setState] = useState<SessionState>(initial);
+  // Customer data lives only in these refs and in React state: never in any storage.
+  const photo = useRef<Blob | null>(null);
+  const preview = useRef<Blob | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const cleanups = useRef<Array<() => void>>([]);
+  const gen = useRef(0);
+
+  const track = (url: string) => { cleanups.current.push(() => URL.revokeObjectURL(url)); return url; };
+  const stopStream = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
+  const runCleanups = () => { cleanups.current.forEach((f) => f()); cleanups.current = []; };
+
+  const wipe = useCallback(() => {
+    gen.current++;
+    stopStream(); runCleanups();
+    photo.current = null; preview.current = null;
+    setState(initial);
+  }, []);
+
+  const go = useCallback((screen: Screen) => {
+    if (screen === "welcome") return wipe();
+    if (screen !== "scan") stopStream();
+    setState((s) => (screen === "scan" && !s.consent ? { ...s, screen: "privacy" } : { ...s, screen }));
+  }, [wipe]);
+
+  const generate = useCallback(async (styleId: string, colorId: string) => {
+    const blob = photo.current; if (!blob) return;
+    const id = ++gen.current;
+    setState((s) => ({ ...s, previewStatus: "loading" }));
+    try {
+      const hex = HAIR_COLORS.find((c) => c.id === colorId)!.hex;
+      const out = await deps.provider.generate({ photo: blob, styleId, colorHex: hex });
+      if (id !== gen.current) return; // stale or wiped
+      preview.current = out;
+      const url = track(URL.createObjectURL(out));
+      setState((s) => { if (s.previewUrl) URL.revokeObjectURL(s.previewUrl); return { ...s, previewUrl: url, previewStatus: "ready", shareUrl: null }; });
+    } catch {
+      if (id !== gen.current) return;
+      setState((s) => ({ ...s, previewStatus: navigator.onLine ? "error" : "unavailable" }));
+    }
+  }, [deps.provider]);
+
+  // Regenerate (debounced) whenever selection changes while a photo exists.
+  const { photoUrl, styleId, colorId } = state;
+  const inFlow = state.screen === "gallery" || state.screen === "result";
+  useEffect(() => {
+    if (!photoUrl || !styleId || !inFlow) return;
+    const t = setTimeout(() => void generate(styleId, colorId), 250);
+    return () => clearTimeout(t);
+  }, [photoUrl, styleId, colorId, inFlow, generate]);
+
+  useEffect(() => () => { stopStream(); runCleanups(); }, []);
+
+  const api = useMemo<Session>(() => ({
+    state, deps, go, wipe,
+    setLang: (lang) => setState((s) => ({ ...s, lang })),
+    agree: () => setState((s) => ({ ...s, consent: true, screen: "scan" })),
+    attachStream: (s) => { stream.current = s; },
+    capture: (blob) => {
+      stopStream();
+      photo.current = blob;
+      const url = track(URL.createObjectURL(blob));
+      setState((s) => ({ ...s, photoUrl: url, screen: "gallery" }));
+    },
+    selectStyle: (styleId) => setState((s) => ({ ...s, styleId })),
+    selectColor: (colorId) => setState((s) => ({ ...s, colorId })),
+    retry: () => { if (state.styleId) void generate(state.styleId, state.colorId); },
+    getPreviewBlob: () => preview.current,
+    markPrinted: () => setState((s) => ({ ...s, printed: true })),
+    shareToPhone: async () => {
+      const blob = preview.current; if (!blob) return;
+      const r = await deps.share.share(blob);
+      if (r.dispose) cleanups.current.push(r.dispose);
+      setState((s) => ({ ...s, shareUrl: r.url, sentToPhone: true }));
+    },
+  }), [state, deps, go, wipe, generate]);
+
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
