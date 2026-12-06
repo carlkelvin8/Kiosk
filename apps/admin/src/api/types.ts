@@ -8,8 +8,8 @@ export interface DayCount { day: string; sessions: number }
 export interface Popular { styleId: string; name: string; uses: number }
 export interface Alert { kind: "offline" | "printer" | "paper" | "update"; kioskId: string; kioskName: string; message: string }
 export type Category = "MEN" | "WOMEN" | "UNISEX";
-export interface Style { id: string; slug: string; name: string; category: Category; thumbnailUrl: string | null; enabled: boolean; sortOrder: number }
-export interface StyleInput { id?: string; name: string; category: Category; enabled: boolean; thumbnailUrl?: string | null }
+export interface Style { id: string; slug: string; name: string; category: Category; thumbnailUrl: string | null; enabled: boolean; sortOrder: number; length: string | null; texture: string | null }
+export interface StyleInput { id?: string; name: string; category: Category; enabled: boolean; thumbnailUrl?: string | null; length?: string | null; texture?: string | null }
 export interface SessionRow { id: string; kioskName: string; startedAt: string; durationS: number | null; styleName: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
 export interface Settings { idleTimeoutS: number; photoRetentionMin: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
 export interface AdminUser { id: string; email: string; role: Role }

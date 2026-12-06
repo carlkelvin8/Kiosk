@@ -33,7 +33,7 @@ export function Hairstyles() {
             <div className="thumb">{s.thumbnailUrl ? <img src={s.thumbnailUrl} alt="" /> : <span aria-hidden="true">{s.name[0]}</span>}</div>
             <div className="stylemeta"><strong>{s.name}</strong><small>{s.category.charAt(0) + s.category.slice(1).toLowerCase()}</small></div>
             <button type="button" role="switch" aria-checked={s.enabled} aria-label={`${s.name} enabled everywhere`} className="switch" disabled={!canEdit}
-              onClick={() => run(async () => { await api.saveStyle({ id: s.id, name: s.name, category: s.category, enabled: !s.enabled }); await styles.reload(); })}><span /></button>
+              onClick={() => run(async () => { await api.saveStyle({ id: s.id, name: s.name, category: s.category, enabled: !s.enabled, length: s.length, texture: s.texture }); await styles.reload(); })}><span /></button>
             <div className="btnrow tight">
               <Button variant="secondary" auto onClick={() => setPerKiosk(s)}>Kiosks</Button>
               {canEdit && <Button variant="secondary" auto onClick={() => setEdit(s)}>Edit</Button>}
@@ -58,6 +58,7 @@ export function Hairstyles() {
 function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose: () => void; onSaved: () => void }) {
   const { api } = useAuth(); const { run, busy } = useAction();
   const [name, setName] = useState(style?.name ?? ""); const [category, setCategory] = useState<Category>(style?.category ?? "UNISEX");
+  const [length, setLength] = useState(style?.length ?? ""); const [texture, setTexture] = useState(style?.texture ?? "");
   const [enabled, setEnabled] = useState(style?.enabled ?? true); const [thumb, setThumb] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState("");
   const shown = thumb === undefined ? style?.thumbnailUrl ?? null : thumb;
@@ -67,7 +68,7 @@ function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose:
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await run(() => api.saveStyle({ id: style?.id, name, category, enabled, thumbnailUrl: thumb }), "Saved");
+    const r = await run(() => api.saveStyle({ id: style?.id, name, category, enabled, thumbnailUrl: thumb, length: length || null, texture: texture || null }), "Saved");
     if (r) onSaved();
   };
   return (
@@ -75,6 +76,8 @@ function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose:
       <form onSubmit={submit} noValidate>
         <Field label="Name"><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} required /></Field>
         <Field label="Category"><select value={category} onChange={(e) => setCategory(e.target.value as Category)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></Field>
+        <Field label="Hair length" hint="Used by the kiosk filter. Leave empty to show under Any only."><select value={length} onChange={(e) => setLength(e.target.value)}><option value="">Not set</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></Field>
+        <Field label="Hair texture"><select value={texture} onChange={(e) => setTexture(e.target.value)}><option value="">Not set</option><option value="straight">Straight</option><option value="wavy">Wavy</option><option value="curly">Curly</option><option value="coily">Coily</option></select></Field>
         <Field label="Thumbnail" hint="PNG, JPEG or WebP, 1 MB at most. Leave empty to use the drawn placeholder.">
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => void pick(e.target.files?.[0])} />
         </Field>

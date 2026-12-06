@@ -38,7 +38,7 @@ async function toResult() {
   const shutter = await screen.findByRole("button", { name: "Capture photo" });
   await waitFor(() => expect(shutter).toBeEnabled());
   await u.click(shutter);
-  await u.click(await screen.findByRole("tab", { name: "Women" }));
+  await u.click(await screen.findByRole("button", { name: "Medium" }));
   await u.click(screen.getByRole("button", { name: "Layered bob" }));
   await u.click(screen.getByRole("button", { name: "Burgundy" }));
   await u.click(screen.getByRole("button", { name: "See Layered bob" }));
@@ -146,7 +146,7 @@ describe("usability and regressions", () => {
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: "Try another style" }));
     expect(await screen.findByRole("heading", { name: /Choose your/ })).toBeInTheDocument();
-    await u.click(screen.getByRole("tab", { name: "Men" }));
+    await u.click(screen.getByRole("button", { name: "Short" }));
     await u.click(screen.getByRole("button", { name: "Side part" }));
     await u.click(screen.getByRole("button", { name: "See Side part" }));
     await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
@@ -236,5 +236,21 @@ describe("anonymous session events", () => {
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
     await waitFor(() => expect(log).toHaveBeenCalledTimes(1), { timeout: 2000 });
     expect(log.mock.calls[0][0].styleId).toBeNull();
+  });
+
+  it("filters the gallery by length and texture and explains empty results", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: "Try another style" }));
+    await screen.findByRole("heading", { name: /Choose your/ });
+    expect(screen.getByRole("button", { name: "Pixie cut" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Long" }));
+    expect(screen.getByRole("button", { name: "Long layers" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pixie cut" })).not.toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Coily" }));
+    expect(screen.getByText(/No styles match/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Long" })); // already selected: stays
+    await u.click(screen.getAllByRole("button", { name: "Any" })[0]);
+    expect(screen.getByRole("button", { name: "Shaved sides" })).toBeInTheDocument();
   });
 });

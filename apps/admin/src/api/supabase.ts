@@ -18,7 +18,7 @@ const detail = (r: Row): KioskDetail => ({
   isSample: r.is_sample, lastSeenAt: r.last_seen_at, createdAt: r.created_at,
   status: deriveStatus({ lastSeenAt: r.last_seen_at, reportedStatus: r.reported_status, retired: r.retired }, new Date()),
 });
-const style = (r: Row): Style => ({ id: r.id, slug: r.slug, name: r.name, category: r.category, thumbnailUrl: r.thumbnail_url, enabled: r.enabled, sortOrder: r.sort_order });
+const style = (r: Row): Style => ({ id: r.id, slug: r.slug, name: r.name, category: r.category, thumbnailUrl: r.thumbnail_url, enabled: r.enabled, sortOrder: r.sort_order, length: r.hair_length ?? null, texture: r.hair_texture ?? null });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "style";
 
 export class SupabaseAdminApi implements AdminApi {
@@ -81,7 +81,7 @@ export class SupabaseAdminApi implements AdminApi {
 
   async styles() { return (ok(await this.db.from("hair_styles").select("*").order("category").order("sort_order")) as Row[]).map(style); }
   async saveStyle(i: StyleInput) {
-    const patch: Row = { name: i.name.trim(), category: i.category, enabled: i.enabled };
+    const patch: Row = { name: i.name.trim(), category: i.category, enabled: i.enabled, hair_length: i.length ?? null, hair_texture: i.texture ?? null };
     if (i.thumbnailUrl !== undefined) patch.thumbnail_url = i.thumbnailUrl;
     if (i.id) return style(ok(await this.db.from("hair_styles").update(patch).eq("id", i.id).select("*").single()) as Row);
     const taken = new Set((ok(await this.db.from("hair_styles").select("slug")) as Row[]).map((r) => r.slug));

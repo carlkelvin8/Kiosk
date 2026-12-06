@@ -1,5 +1,9 @@
 export type Category = "MEN" | "WOMEN" | "UNISEX";
-export interface HairStyle { id: string; slug?: string; name: string; category: Category; thumbnailUrl?: string | null; sortOrder?: number }
+export type HairLength = "short" | "medium" | "long";
+export type HairTexture = "straight" | "wavy" | "curly" | "coily";
+export const LENGTHS: HairLength[] = ["short", "medium", "long"];
+export const TEXTURES: HairTexture[] = ["straight", "wavy", "curly", "coily"];
+export interface HairStyle { id: string; slug?: string; name: string; category: Category; thumbnailUrl?: string | null; sortOrder?: number; length?: string | null; texture?: string | null }
 export interface HairColor { id: string; name: string; hex: string }
 
 export const HAIR_COLORS: HairColor[] = [
@@ -12,14 +16,14 @@ export const HAIR_COLORS: HairColor[] = [
 ];
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const mk = (category: Category, names: string[]): HairStyle[] =>
-  names.map((name, i) => ({ id: slug(name), name, category, sortOrder: i }));
+const mk = (category: Category, rows: Array<[string, HairLength, HairTexture]>): HairStyle[] =>
+  rows.map(([name, length, texture], i) => ({ id: slug(name), name, category, sortOrder: i, length, texture }));
 
 /** Seed/offline catalog. The real catalog comes from GET /api/catalog (Phase 3). */
 export const SEED_STYLES: HairStyle[] = [
-  ...mk("MEN", ["Textured crop", "Side part", "Taper fade", "Pompadour", "Buzz cut", "Undercut"]),
-  ...mk("WOMEN", ["Layered bob", "Curtain bangs", "Long layers", "Pixie cut", "Shag", "Wolf cut"]),
-  ...mk("UNISEX", ["Mullet", "Curly top", "Bowl cut", "Slick back", "Messy waves", "Shaved sides"]),
+  ...mk("MEN", [["Textured crop", "short", "wavy"], ["Side part", "short", "straight"], ["Taper fade", "short", "straight"], ["Pompadour", "short", "wavy"], ["Buzz cut", "short", "straight"], ["Undercut", "short", "straight"]]),
+  ...mk("WOMEN", [["Layered bob", "medium", "straight"], ["Curtain bangs", "medium", "wavy"], ["Long layers", "long", "straight"], ["Pixie cut", "short", "straight"], ["Shag", "medium", "wavy"], ["Wolf cut", "medium", "wavy"]]),
+  ...mk("UNISEX", [["Mullet", "medium", "straight"], ["Curly top", "short", "curly"], ["Bowl cut", "short", "straight"], ["Slick back", "short", "straight"], ["Messy waves", "medium", "wavy"], ["Shaved sides", "short", "coily"]]),
 ];
 
 export interface CatalogSource { load(): Promise<HairStyle[]>; settings?: () => import("./api/client").KioskSettings | null }

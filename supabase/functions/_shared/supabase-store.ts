@@ -22,12 +22,12 @@ export class SupabaseStore implements Store {
   }
   async catalog(kioskId: string): Promise<CatalogStyle[]> {
     const [styles, overrides] = await Promise.all([
-      this.db.from("hair_styles").select("id, slug, name, category, thumbnail_url, sort_order").eq("enabled", true).order("sort_order"),
+      this.db.from("hair_styles").select("id, slug, name, category, thumbnail_url, sort_order, hair_length, hair_texture").eq("enabled", true).order("sort_order"),
       this.db.from("kiosk_styles").select("style_id, enabled").eq("kiosk_id", kioskId),
     ]);
     const off = new Set((must(overrides) ?? []).filter((o) => !o.enabled).map((o) => o.style_id));
     return (must(styles) ?? []).filter((s) => !off.has(s.id)).map((s) => ({
-      id: s.id, slug: s.slug, name: s.name, category: s.category, thumbnailUrl: s.thumbnail_url, sortOrder: s.sort_order,
+      id: s.id, slug: s.slug, name: s.name, category: s.category, thumbnailUrl: s.thumbnail_url, sortOrder: s.sort_order, length: s.hair_length, texture: s.hair_texture,
     }));
   }
   async settings() {

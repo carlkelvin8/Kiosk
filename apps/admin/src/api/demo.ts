@@ -29,7 +29,7 @@ export class DemoAdminApi implements AdminApi {
 
   constructor(private now: () => Date = () => new Date(), seedRandom = 7) {
     let r = seedRandom; const rnd = () => ((r = (r * 1664525 + 1013904223) % 4294967296) / 4294967296);
-    this.styleList = NAMES.map(([name, category], i) => ({ id: `s${i + 1}`, slug: slug(name), name, category, thumbnailUrl: null, enabled: true, sortOrder: i % 6 }));
+    this.styleList = NAMES.map(([name, category], i) => ({ id: `s${i + 1}`, slug: slug(name), name, category, thumbnailUrl: null, enabled: true, sortOrder: i % 6, length: "short", texture: "straight" }));
     for (let n = 1; n <= 15; n++) {
       const ago = n === 7 || n === 12 ? 3 * 3600 : n === 15 ? 2 * 86400 : n;
       this.kiosks.push({
@@ -131,9 +131,9 @@ export class DemoAdminApi implements AdminApi {
   async saveStyle(i: StyleInput) {
     this.admin(); const name = i.name.trim(); if (!name || name.length > 80) throw new Error("Name is required (80 characters max).");
     const ex = i.id ? this.styleList.find((s) => s.id === i.id) : undefined;
-    if (ex) { Object.assign(ex, { name, category: i.category, enabled: i.enabled, thumbnailUrl: i.thumbnailUrl === undefined ? ex.thumbnailUrl : i.thumbnailUrl }); return { ...ex }; }
+    if (ex) { Object.assign(ex, { name, category: i.category, enabled: i.enabled, length: i.length ?? null, texture: i.texture ?? null, thumbnailUrl: i.thumbnailUrl === undefined ? ex.thumbnailUrl : i.thumbnailUrl }); return { ...ex }; }
     const base = slug(name); let sl = base, n = 2; while (this.styleList.some((s) => s.slug === sl)) sl = `${base}-${n++}`;
-    const s: Style = { id: `s${++this.seq}`, slug: sl, name, category: i.category, thumbnailUrl: i.thumbnailUrl ?? null, enabled: i.enabled, sortOrder: this.styleList.filter((x) => x.category === i.category).length };
+    const s: Style = { id: `s${++this.seq}`, slug: sl, name, category: i.category, thumbnailUrl: i.thumbnailUrl ?? null, enabled: i.enabled, length: i.length ?? null, texture: i.texture ?? null, sortOrder: this.styleList.filter((x) => x.category === i.category).length };
     this.styleList.push(s); return { ...s };
   }
   async deleteStyle(id: string) { this.admin(); this.styleList = this.styleList.filter((s) => s.id !== id); this.off.delete(id); for (const e of this.events) if (e.styleId === id) e.styleId = null; }

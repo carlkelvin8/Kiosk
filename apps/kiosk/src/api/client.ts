@@ -1,7 +1,7 @@
 // Talks to the Supabase "kiosk" Edge Function. Credentials are the device identity, not customer data.
 export interface Identity { id: string; secret: string; name?: string }
 export interface KioskSettings { idleTimeoutS: number; photoRetentionMin: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
-export interface ApiStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number }
+export interface ApiStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number; length?: string | null; texture?: string | null }
 
 export const IDENTITY_KEY = "hairappKiosk";
 export const CATALOG_KEY = "hairappCatalog";

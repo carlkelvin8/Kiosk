@@ -18,7 +18,7 @@ export const en = {
     flash: "Photo taken",
   },
   styles: {
-    h1: "Choose your", h2: "look.", men: "Men", women: "Women", unisex: "Unisex",
+    h1: "Choose your", h2: "look.", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
     retake: "Retake", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
   result: {

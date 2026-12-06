@@ -14,7 +14,7 @@ test("kiosk happy path: welcome to result, then wipe", async ({ page }) => {
   await shutter.tap();
 
   await expect(page.getByRole("heading", { name: /Choose your/ })).toBeVisible();
-  await page.getByRole("tab", { name: "Women" }).tap();
+  await page.getByRole("button", { name: "Medium" }).tap();
   await page.getByRole("button", { name: "Layered bob" }).tap();
   await page.getByRole("button", { name: "Burgundy" }).tap();
   await page.getByRole("button", { name: "See Layered bob" }).tap();

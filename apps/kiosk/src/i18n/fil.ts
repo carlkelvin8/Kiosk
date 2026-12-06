@@ -20,7 +20,7 @@ export const fil: Dict = {
     flash: "Nakuhanan na",
   },
   styles: {
-    h1: "Piliin ang", h2: "istilo mo.", men: "Lalaki", women: "Babae", unisex: "Unisex",
+    h1: "Piliin ang", h2: "istilo mo.", any: "Lahat", lengthLabel: "Haba ng buhok", textureLabel: "Tekstura ng buhok", short: "Maikli", medium: "Katamtaman", long: "Mahaba", straight: "Tuwid", wavy: "Alon", curly: "Kulot", coily: "Kinky", noMatch: "Walang tugma. Subukan ang \"Lahat\".",
     retake: "Ulitin", color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
   },
   result: {

@@ -1,5 +1,5 @@
 export interface KioskRow { id: string; name: string; retired: boolean; secretHash: string | null }
-export interface CatalogStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number }
+export interface CatalogStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number; length?: string | null; texture?: string | null }
 export interface Heartbeat { version: string; status: "online" | "updating"; uptimeS: number; printerOk: boolean; paperLow: boolean }
 export interface SessionInput { startedAt: string; endedAt: string | null; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
 export interface ShareRow { kioskId: string; token: string; objectKey: string; expiresAt: string }
