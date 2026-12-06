@@ -1,0 +1,14 @@
+/* 1rem = 10px at the 720x1280 reference; scales with the panel (fits 9:16 in the viewport). */
+html { font-size: min(calc(100vw / 72), calc(100vh / 128)); }
+:root { --u: 0.1rem; }
+html, body, #root { height: 100%; margin: 0; overscroll-behavior: none; }
+body { font-size: 3rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kiosk-frame {
+  width: 72rem; height: 128rem; margin: 0 auto; padding: 5.6rem 5.6rem 6.4rem; overflow: hidden;
+  display: flex; flex-direction: column; gap: 4rem; background: var(--bg); color: var(--text);
+}
+.kiosk-frame h1 { font-size: 7.6rem; line-height: 1; }
+.kiosk-frame .lead { font-size: 3rem; line-height: 1.4; color: var(--muted); margin: 0; }
+.kiosk-frame .accent { color: var(--accent-text); }
+.kiosk-frame .row { display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center; }
+.kiosk-frame .stack { display: flex; flex-direction: column; gap: 1.6rem; }
