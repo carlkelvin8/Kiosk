@@ -1,0 +1,24 @@
+# Static front-ends only. The backend is Supabase (cloud). Copy .env.example to .env first.
+services:
+  kiosk:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: kiosk
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+        VITE_STAFF_PIN: ${VITE_STAFF_PIN:-}
+        VITE_PREVIEW: ${VITE_PREVIEW:-mock}
+    ports: ["8080:80"]
+    restart: unless-stopped
+  admin:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: admin
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    ports: ["8081:80"]
+    restart: unless-stopped

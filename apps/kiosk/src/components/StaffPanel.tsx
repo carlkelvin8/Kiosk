@@ -20,12 +20,14 @@ export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: s
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fails, setFails] = useState(0);
+  const [lockUntil, setLockUntil] = useState(0);
   const id = loadIdentity();
 
   const pair = async () => {
     if (!api) return;
     setBusy(true); setMsg("");
-    try { saveIdentity(await api.pair(code)); location.reload(); }
+    try { saveIdentity(await api.pair(code.trim().toUpperCase())); location.reload(); }
     catch (e) { setMsg(e instanceof ApiError && e.status === 404 ? "Invalid or already used code." : e instanceof ApiError && e.status === 429 ? "Too many tries. Wait a minute." : "Could not reach the server."); }
     finally { setBusy(false); }
   };
@@ -38,7 +40,12 @@ export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: s
         {pin && !ok && (
           <>
             <input className="k-input" inputMode="numeric" type="password" autoComplete="off" aria-label="Staff PIN" value={entered} onChange={(e) => setEntered(e.target.value)} />
-            <Button onClick={() => (entered === pin ? setOk(true) : (setMsg("Wrong PIN"), setEntered("")))}>Unlock</Button>
+            <Button onClick={() => {
+              if (Date.now() < lockUntil) { setMsg("Too many tries. Wait 30 seconds."); return; }
+              if (entered === pin) { setOk(true); setMsg(""); return; }
+              const n = fails + 1; setEntered("");
+              if (n >= 5) { setFails(0); setLockUntil(Date.now() + 30_000); setMsg("Too many tries. Wait 30 seconds."); } else { setFails(n); setMsg("Wrong PIN"); }
+            }}>Unlock</Button>
           </>
         )}
         {pin && ok && (
