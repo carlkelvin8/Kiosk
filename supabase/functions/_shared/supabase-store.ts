@@ -57,8 +57,10 @@ export class SupabaseStore implements Store {
   async takeCommands(kioskId: string, at: Date) {
     // Atomic claim: a command is returned to exactly one poll.
     const d = must(await this.db.from("kiosk_commands").update({ delivered_at: at.toISOString() })
-      .eq("kiosk_id", kioskId).is("delivered_at", null).select("id, type").order("created_at"));
-    return d as Array<{ id: string; type: string }>;
+      .eq("kiosk_id", kioskId).is("delivered_at", null).select("id, type, created_at"));
+    // PostgREST cannot ORDER a mutation's RETURNING rows (that caused a 500 on the live project), so sort here.
+    return (d as Array<{ id: string; type: string; created_at: string }>)
+      .sort((x, y) => x.created_at.localeCompare(y.created_at)).map(({ id, type }) => ({ id, type }));
   }
   async deleteExpiredShares() {
     const d = must(await this.db.rpc("delete_expired_shares"));
