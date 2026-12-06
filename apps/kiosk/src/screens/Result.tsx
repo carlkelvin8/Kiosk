@@ -14,6 +14,8 @@ export function Result() {
   const [styleName, setStyleName] = useState("");
   const [qr, setQr] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [touched, setTouched] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const color = HAIR_COLORS.find((c) => c.id === state.colorId)!;
 
@@ -26,10 +28,13 @@ export function Result() {
   }, [state.shareUrl]);
 
   const move = (e: PointerEvent) => {
-    if (!box.current || e.buttons === 0 && e.pointerType === "mouse") return;
+    if (!box.current || (e.pointerType === "mouse" && e.buttons === 0)) return;
     const r = box.current.getBoundingClientRect();
+    setTouched(true);
     setPos(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
   };
+  // Keep tracking the finger even if it slides off the frame.
+  const down = (e: PointerEvent<HTMLDivElement>) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ } move(e); };
   const key = (e: KeyboardEvent) => {
     if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
     if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
@@ -42,15 +47,16 @@ export function Result() {
     const b = s.getPreviewBlob(); if (!b) return;
     const u = URL.createObjectURL(b); const a = document.createElement("a");
     a.href = u; a.download = "hairapp-preview.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    setSaved(true); setTimeout(() => setSaved(false), 2500);
   };
-  const print = async () => { await deps.printer.print(); s.markPrinted(); };
+  const print = async () => { try { await deps.printer.print(); s.markPrinted(); } catch { /* printer busy: stay on screen */ } };
   const phone = async () => { setSharing(true); try { await s.shareToPhone(); } finally { setSharing(false); } };
 
   return (
     <Screen name="result">
       <StepHeader step={4} name={t.stepNames.result} />
       <Headline a={t.result.h1} b={t.result.h2} size={80} />
-      <div className="k-compare" ref={box} onPointerDown={move} onPointerMove={move} style={{ touchAction: "none" }}>
+      <div className="k-compare" ref={box} onPointerDown={down} onPointerMove={move} style={{ touchAction: "none" }}>
         {state.photoUrl && <img className="k-img" src={state.photoUrl} alt="" />}
         {ready && <img className="k-img k-after" src={state.previewUrl!} alt="" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} />}
         {!ready && (
@@ -65,16 +71,20 @@ export function Result() {
           <button className="k-handle" role="slider" aria-label={t.result.compare} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pos)}
             style={{ left: `${pos}%` }} onKeyDown={key}><svg className="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /></svg></button>
         </>}
+        {ready && !touched && <span className="k-hint" aria-hidden="true">{t.result.drag}</span>}
         <span className="k-tag k-before">{t.result.before}</span><span className="k-tag k-aftertag">{t.result.after}</span>
         <div className="k-bar"><strong>{styleName}</strong><span>{t.colors[color.id] ?? color.name}</span></div>
       </div>
       <div className="k-actions">
         <button className="k-tile k-tile-primary" disabled={!ready} onClick={print}><Icon name="printer" />{t.result.print}</button>
         <button className="k-tile" disabled={!ready || sharing} onClick={phone}><Icon name="phone" />{sharing ? t.result.sharing : t.result.phone}</button>
-        <button className="k-tile" disabled={!ready} onClick={save}><Icon name="save" />{t.result.save}</button>
+        <button className="k-tile" disabled={!ready} onClick={save}><Icon name="save" />{saved ? t.result.saved : t.result.save}</button>
       </div>
       <div className="stack k-foot">
-        <Button variant="ghost" auto onClick={s.wipe}>{t.result.startOver}</Button>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <Button variant="secondary" auto onClick={() => s.go("gallery")}>{t.result.changeStyle}</Button>
+          <Button variant="ghost" auto onClick={s.wipe}>{t.result.startOver}</Button>
+        </div>
         <span className="k-note">{t.result.deleted}</span>
         <button className="k-link" onClick={s.wipe}>{t.result.deleteNow}</button>
       </div>

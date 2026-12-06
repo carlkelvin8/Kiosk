@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@hairapp/ui";
 import { SessionProvider, useSession, type Deps } from "./session/session";
 import { useIdle } from "./session/idle";
@@ -21,6 +21,17 @@ export function defaultDeps(): Deps {
   return { provider: new MockProvider(), catalog: seedCatalog, camera: browserCamera, detector: () => (mock ? alwaysReady : new BrowserFaceCheck()), share: mockShare, printer: browserPrinter };
 }
 
+function useCountdown(active: boolean, ms: number) {
+  const [left, setLeft] = useState(Math.ceil(ms / 1000));
+  useEffect(() => {
+    if (!active) return;
+    const end = Date.now() + ms; setLeft(Math.ceil(ms / 1000));
+    const id = setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 250);
+    return () => clearInterval(id);
+  }, [active, ms]);
+  return left;
+}
+
 function Flow({ idleMs, promptMs }: { idleMs: number; promptMs: number }) {
   const { state, wipe } = useSession();
   const t = useT();
@@ -28,6 +39,7 @@ function Flow({ idleMs, promptMs }: { idleMs: number; promptMs: number }) {
   const { warning, dismiss } = useIdle({
     active: sc !== "welcome", withPrompt: sc === "scan" || sc === "gallery" || sc === "result", idleMs, promptMs, onReset: wipe,
   });
+  const left = useCountdown(warning, promptMs);
   return (
     <div className="kiosk-frame" data-testid="frame" data-screen={sc}>
       {sc === "welcome" && <Welcome />}
@@ -37,7 +49,7 @@ function Flow({ idleMs, promptMs }: { idleMs: number; promptMs: number }) {
       {sc === "result" && <Result />}
       {warning && (
         <div className="k-modal" role="alertdialog" aria-modal="true" aria-label={t.idle.title}>
-          <div className="k-modal-card"><h2>{t.idle.title}</h2><p className="lead">{t.idle.body}</p>
+          <div className="k-modal-card"><h2>{t.idle.title}</h2><p className="lead">{t.idle.body(left)}</p>
             <Button onClick={dismiss}>{t.idle.stay}</Button></div>
         </div>
       )}

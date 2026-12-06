@@ -9,4 +9,6 @@ export const DEFAULTS = {
   idleMs: 60_000, // overridden by admin Settings in Phase 3
   promptMs: 10_000,
   scanReadyFallbackMs: 6_000,
+  countdownSteps: 3,
+  countdownStepMs: 800,
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@hairapp/ui";
+import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { HAIR_COLORS, type Category, type HairStyle } from "../catalog";
@@ -10,7 +10,7 @@ const TABS: Array<{ cat: Category; key: "men" | "women" | "unisex" }> = [
 ];
 
 export function Gallery() {
-  const { state, deps, selectStyle, selectColor, go } = useSession();
+  const { state, deps, selectStyle, selectColor, go, retake } = useSession();
   const t = useT();
   const [styles, setStyles] = useState<HairStyle[] | null>(null);
   const [cat, setCat] = useState<Category>("MEN");
@@ -26,7 +26,10 @@ export function Gallery() {
   return (
     <Screen name="gallery">
       <StepHeader step={3} name={t.stepNames.styles} />
-      <Headline a={t.styles.h1} b={t.styles.h2} size={60} />
+      <div className="k-titlerow">
+        <Headline a={t.styles.h1} b={t.styles.h2} size={60} />
+        <button type="button" className="k-pillbtn" onClick={retake}><Icon name="camera" />{t.styles.retake}</button>
+      </div>
       <div className="k-tabs" role="tablist">
         {TABS.map((x) => (
           <button key={x.cat} role="tab" aria-selected={cat === x.cat} className="k-tab" onClick={() => setCat(x.cat)}>{t.styles[x.key]}</button>

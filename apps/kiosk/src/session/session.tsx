@@ -33,7 +33,7 @@ export interface Session {
   go(s: Screen): void; setLang(l: Lang): void; agree(): void;
   attachStream(s: MediaStream | null): void; capture(blob: Blob): void;
   selectStyle(id: string): void; selectColor(id: string): void; retry(): void;
-  shareToPhone(): Promise<void>; markPrinted(): void; getPreviewBlob(): Blob | null;
+  retake(): void; shareToPhone(): Promise<void>; markPrinted(): void; getPreviewBlob(): Blob | null;
   /** Wipe every trace of the customer: photo, preview, selections, camera. Back to Welcome. */
   wipe(): void;
 }
@@ -48,6 +48,8 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const stream = useRef<MediaStream | null>(null);
   const cleanups = useRef<Array<() => void>>([]);
   const gen = useRef(0);
+  const prevPreview = useRef<string | null>(null);
+  const stateRef = useRef(initial);
 
   const track = (url: string) => { cleanups.current.push(() => URL.revokeObjectURL(url)); return url; };
   const stopStream = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
@@ -56,7 +58,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const wipe = useCallback(() => {
     gen.current++;
     stopStream(); runCleanups();
-    photo.current = null; preview.current = null;
+    photo.current = null; preview.current = null; prevPreview.current = null;
     setState(initial);
   }, []);
 
@@ -76,7 +78,9 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
       if (id !== gen.current) return; // stale or wiped
       preview.current = out;
       const url = track(URL.createObjectURL(out));
-      setState((s) => { if (s.previewUrl) URL.revokeObjectURL(s.previewUrl); return { ...s, previewUrl: url, previewStatus: "ready", shareUrl: null }; });
+      if (prevPreview.current) URL.revokeObjectURL(prevPreview.current); // free the superseded preview now
+      prevPreview.current = url;
+      setState((s) => ({ ...s, previewUrl: url, previewStatus: "ready", shareUrl: null }));
     } catch {
       if (id !== gen.current) return;
       setState((s) => ({ ...s, previewStatus: navigator.onLine ? "error" : "unavailable" }));
@@ -84,6 +88,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   }, [deps.provider]);
 
   // Regenerate (debounced) whenever selection changes while a photo exists.
+  stateRef.current = state;
   const { photoUrl, styleId, colorId } = state;
   const inFlow = state.screen === "gallery" || state.screen === "result";
   useEffect(() => {
@@ -94,20 +99,31 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
 
   useEffect(() => () => { stopStream(); runCleanups(); }, []);
 
-  const api = useMemo<Session>(() => ({
-    state, deps, go, wipe,
-    setLang: (lang) => setState((s) => ({ ...s, lang })),
+  // Action identities are stable (they read live state through stateRef), so effects
+  // that depend on them never re-run just because the session state changed.
+  const actions = useMemo(() => ({
+    deps, go, wipe,
+    setLang: (lang: Lang) => setState((s) => ({ ...s, lang })),
     agree: () => setState((s) => ({ ...s, consent: true, screen: "scan" })),
-    attachStream: (s) => { stream.current = s; },
-    capture: (blob) => {
+    attachStream: (s: MediaStream | null) => { stream.current = s; },
+    capture: (blob: Blob) => {
       stopStream();
       photo.current = blob;
       const url = track(URL.createObjectURL(blob));
-      setState((s) => ({ ...s, photoUrl: url, screen: "gallery" }));
+      setState((s) => ({ ...s, photoUrl: url, previewUrl: null, previewStatus: "idle", screen: "gallery" }));
     },
-    selectStyle: (styleId) => setState((s) => ({ ...s, styleId })),
-    selectColor: (colorId) => setState((s) => ({ ...s, colorId })),
-    retry: () => { if (state.styleId) void generate(state.styleId, state.colorId); },
+    retake: () => {
+      gen.current++; stopStream();
+      const c = stateRef.current;
+      if (c.photoUrl) URL.revokeObjectURL(c.photoUrl);
+      if (prevPreview.current) URL.revokeObjectURL(prevPreview.current);
+      photo.current = null; preview.current = null; prevPreview.current = null;
+      setState((s) => ({ ...s, photoUrl: null, previewUrl: null, previewStatus: "idle", shareUrl: null, screen: "scan" }));
+    },
+    // A changed selection invalidates the shown preview immediately (no stale "After" image under a new name).
+    selectStyle: (styleId: string) => setState((s) => s.styleId === styleId ? s : ({ ...s, styleId, previewStatus: s.photoUrl ? "loading" : s.previewStatus })),
+    selectColor: (colorId: string) => setState((s) => s.colorId === colorId ? s : ({ ...s, colorId, previewStatus: s.photoUrl ? "loading" : s.previewStatus })),
+    retry: () => { const c = stateRef.current; if (c.styleId) void generate(c.styleId, c.colorId); },
     getPreviewBlob: () => preview.current,
     markPrinted: () => setState((s) => ({ ...s, printed: true })),
     shareToPhone: async () => {
@@ -116,7 +132,8 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
       if (r.dispose) cleanups.current.push(r.dispose);
       setState((s) => ({ ...s, shareUrl: r.url, sentToPhone: true }));
     },
-  }), [state, deps, go, wipe, generate]);
+  }), [deps, go, wipe, generate]);
+  const api = useMemo<Session>(() => ({ state, ...actions }), [state, actions]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

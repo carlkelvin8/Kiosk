@@ -27,7 +27,7 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = (() => ({ translate() {}, scale() {}, drawImage() {} })) as never;
   HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback) { cb(new Blob(["photo"], { type: "image/jpeg" })); };
   HTMLMediaElement.prototype.play = () => Promise.resolve();
-  DEFAULTS.scanReadyFallbackMs = 0; // jsdom has no video frames; use the fallback path
+  DEFAULTS.scanReadyFallbackMs = 0; DEFAULTS.countdownSteps = 0; // jsdom has no video frames; use the fallback path
 });
 
 async function toResult() {
@@ -97,5 +97,113 @@ describe("kiosk flow", () => {
     await u.click(screen.getByRole("button", { name: "Delete my photo now" }));
     expect(screen.getByRole("heading", { name: /Try it before/ })).toBeInTheDocument();
     expect([...created].every((x) => revoked.has(x))).toBe(true);
+  });
+});
+
+describe("usability and regressions", () => {
+  it("starts the camera exactly once per visit to Scan", async () => {
+    const deps = makeDeps(); const start = vi.spyOn(deps.camera, "start");
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await screen.findByRole("button", { name: "Capture photo" });
+    await new Promise((r) => setTimeout(r, 400)); // let detector ticks and state changes settle
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it("camera denied shows a friendly message and Try again recovers", async () => {
+    const deps = makeDeps(); let fail = true;
+    deps.camera = { start: async () => { if (fail) throw new Error("denied"); return { getTracks: () => [{ stop }] } as unknown as MediaStream; } };
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/ask staff/i);
+    fail = false;
+    await u.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Capture photo" })).toBeEnabled());
+  });
+
+  it("countdown delays the shot", async () => {
+    DEFAULTS.countdownSteps = 2; DEFAULTS.countdownStepMs = 60;
+    render(<App deps={makeDeps()} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    const shutter = await screen.findByRole("button", { name: "Capture photo" });
+    await waitFor(() => expect(shutter).toBeEnabled());
+    await u.click(shutter);
+    expect(screen.getByRole("heading", { name: /Face the/ })).toBeInTheDocument(); // not captured yet
+    await screen.findByRole("heading", { name: /Choose your/ });
+    DEFAULTS.countdownStepMs = 800;
+  });
+
+  it("Try another style returns to the gallery with the photo kept, then a new style makes a new preview", async () => {
+    const deps = makeDeps(); const gen = vi.spyOn(deps.provider, "generate");
+    render(<App deps={deps} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: "Try another style" }));
+    expect(await screen.findByRole("heading", { name: /Choose your/ })).toBeInTheDocument();
+    await u.click(screen.getByRole("tab", { name: "Men" }));
+    await u.click(screen.getByRole("button", { name: "Side part" }));
+    await u.click(screen.getByRole("button", { name: "See Side part" }));
+    await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
+    expect(gen.mock.calls.at(-1)?.[0].styleId).toBe("side-part");
+  });
+
+  it("Retake goes back to the camera and frees the old photo", async () => {
+    const deps = makeDeps(); const start = vi.spyOn(deps.camera, "start");
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    const shutter = await screen.findByRole("button", { name: "Capture photo" });
+    await waitFor(() => expect(shutter).toBeEnabled());
+    await u.click(shutter);
+    await u.click(await screen.findByRole("button", { name: "Retake" }));
+    expect(await screen.findByRole("heading", { name: /Face the/ })).toBeInTheDocument();
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(revoked.size).toBeGreaterThan(0);
+  });
+
+  it("a slow, stale preview never overwrites a newer one", async () => {
+    const deps = makeDeps();
+    const seen: string[] = [];
+    deps.provider = { generate: async ({ styleId }) => { await new Promise((r) => setTimeout(r, styleId === "textured-crop" ? 900 : 50)); seen.push(styleId); return new Blob([styleId]); } };
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    const shutter = await screen.findByRole("button", { name: "Capture photo" });
+    await waitFor(() => expect(shutter).toBeEnabled());
+    await u.click(shutter);
+    await screen.findByRole("heading", { name: /Choose your/ });
+    await new Promise((r) => setTimeout(r, 350)); // slow request for the default style is now in flight
+    await u.click(screen.getByRole("button", { name: "Side part" }));
+    await u.click(screen.getByRole("button", { name: "See Side part" }));
+    await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
+    await new Promise((r) => setTimeout(r, 1000)); // slow one finishes late
+    expect(screen.getByRole("slider", { name: /Compare/ })).toBeInTheDocument();
+    expect(seen.at(-1)).toBe("textured-crop"); // it did finish late...
+    // ...but the screen still shows the preview for "Side part": status stayed ready and no loading overlay returned
+    expect(screen.queryByText("Fitting your new look…")).not.toBeInTheDocument();
+  }, 15000);
+
+  it("failed preview offers a retry that succeeds", async () => {
+    const deps = makeDeps(); let fail = true;
+    deps.provider = { generate: async () => { if (fail) throw new Error("boom"); return new Blob(["ok"]); } };
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    const shutter = await screen.findByRole("button", { name: "Capture photo" });
+    await waitFor(() => expect(shutter).toBeEnabled());
+    await u.click(shutter);
+    await u.click(await screen.findByRole("button", { name: /^See / }));
+    const again = await screen.findByRole("button", { name: "Try again" }, { timeout: 3000 });
+    fail = false;
+    await u.click(again);
+    await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
   });
 });

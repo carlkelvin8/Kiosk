@@ -15,20 +15,22 @@ export const fil: Dict = {
   scan: {
     h1: "Humarap sa", h2: "camera.", hint: "Ayusin ang buhok palayo sa mukha. Tanggalin ang cap at salamin para sa pinakamahusay na resulta.",
     face: "May mukha", light: "Maliwanag", still: "Huwag gumalaw", capture: "Pindutin para kumuha", back: "Bumalik",
-    denied: "Hindi magamit ang camera. Magtanong sa staff.", starting: "Binubuksan ang camera…", captureLabel: "Kumuha ng litrato",
+    denied: "Hindi namin makita ang camera. Magtanong sa staff.", starting: "Binubuksan ang camera…", captureLabel: "Kumuha ng litrato", again: "Subukan ulit",
+    coach: { light: "Humanap ng mas maliwanag na lugar", face: "Ilagay ang mukha sa loob ng oval", still: "Huwag gumalaw…", ready: "Perpekto. Pindutin para kumuha", count: "Humanda…" },
+    flash: "Nakuhanan na",
   },
   styles: {
     h1: "Piliin ang", h2: "istilo mo.", men: "Lalaki", women: "Babae", unisex: "Unisex",
-    color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
+    retake: "Ulitin", color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
   },
   result: {
     h1: "Ang", h2: "gwapo mo.", before: "Bago", after: "Pagkatapos", print: "I-print", phone: "Sa phone", save: "I-save",
-    startOver: "Magsimula ulit", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
+    startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
     generating: "Inilalapat ang bagong istilo…", failed: "Hindi namin nagawa ang preview mo.", retry: "Subukan ulit",
     unavailable: "Hindi available ang preview, magtanong sa staff.", compare: "Ihambing ang bago at pagkatapos",
     scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", sharing: "Gumagawa ng link…",
   },
-  idle: { title: "Nandiyan ka pa ba?", body: "Magre-reset na ang session na ito.", stay: "Nandito pa ako" },
+  idle: { title: "Nandiyan ka pa ba?", body: (s) => `Buburahin ang litrato mo sa loob ng ${s} segundo.`, stay: "Nandito pa ako" },
   colors: { "natural-black": "Natural na itim", "dark-brown": "Maitim na kayumanggi", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" },
   theme: { toLight: "Lumipat sa light mode", toDark: "Lumipat sa dark mode" },
 };

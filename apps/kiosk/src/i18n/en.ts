@@ -13,20 +13,22 @@ export const en = {
   scan: {
     h1: "Face the", h2: "camera.", hint: "Move hair off your face. Remove cap and glasses for the best match.",
     face: "Face found", light: "Good light", still: "Hold still", capture: "Tap to capture", back: "Back",
-    denied: "Camera unavailable. Please ask staff.", starting: "Starting camera…", captureLabel: "Capture photo",
+    denied: "We can't see the camera. Please ask staff for help.", starting: "Starting camera…", captureLabel: "Capture photo", again: "Try again",
+    coach: { light: "Find a brighter spot", face: "Put your face inside the oval", still: "Hold still…", ready: "Perfect. Tap to capture", count: "Get ready…" },
+    flash: "Photo taken",
   },
   styles: {
     h1: "Choose your", h2: "look.", men: "Men", women: "Women", unisex: "Unisex",
-    color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
+    retake: "Retake", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
   result: {
     h1: "Looking", h2: "sharp.", before: "Before", after: "After", print: "Print", phone: "To phone", save: "Save",
-    startOver: "Start over", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",
+    startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",
     generating: "Fitting your new look…", failed: "We couldn't make your preview.", retry: "Try again",
     unavailable: "Preview unavailable, please ask staff.", compare: "Compare before and after",
     scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…",
   },
-  idle: { title: "Still there?", body: "This session will reset soon.", stay: "I'm still here" },
+  idle: { title: "Still there?", body: (s: number) => `Your photo will be deleted in ${s} seconds.`, stay: "I'm still here" },
   colors: { "natural-black": "Natural black", "dark-brown": "Dark brown", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" } as Record<string, string>,
   theme: { toLight: "Switch to light mode", toDark: "Switch to dark mode" },
 };
