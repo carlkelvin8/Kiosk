@@ -256,3 +256,36 @@ describe("gemini preview", () => {
     expect(hairPrompt("X", "#123456")).toContain("#123456");
   });
 });
+
+describe("hardening", () => {
+  it("an address cannot dodge the pairing limit by spoofing x-forwarded-for", async () => {
+    const { ctx } = setup();
+    let last = 0;
+    for (let i = 0; i < 14; i++) {
+      const r = await handleKiosk(req("POST", "/pair", { json: { code: "ZZZZ2222" }, headers: { "x-forwarded-for": `1.2.3.${i}, 9.9.9.9` } }), ctx);
+      last = r.status;
+    }
+    expect(last).toBe(429); // the proxy-appended last address is what counts
+  });
+  it("repeated bad credentials from one address get rate limited", async () => {
+    const { ctx, body } = await paired();
+    let last = 0;
+    for (let i = 0; i < 40; i++) {
+      last = (await handleKiosk(req("GET", "/catalog", { headers: { "x-kiosk-id": body.kioskId, "x-kiosk-secret": "wrong", "x-forwarded-for": "7.7.7.7" } }), ctx)).status;
+    }
+    expect(last).toBe(429);
+  });
+  it("an expired pairing code cannot be used", async () => {
+    const { ctx, store } = setup();
+    store.kiosks.get(K1)!.pairingExpires = new Date(store.now.getTime() - 1000);
+    expect((await handleKiosk(req("POST", "/pair", { json: { code: "ABCD2345" } }), ctx)).status).toBe(404);
+  });
+  it("cleanup keeps the rows when file removal fails, so the next run retries", async () => {
+    const { ctx, store, blobs } = await paired();
+    store.shares.push({ kioskId: K1, token: "t", objectKey: "k/x.jpg", expiresAt: new Date(store.now.getTime() - 1000).toISOString() });
+    blobs.remove = async () => { throw new Error("storage down"); };
+    const r = await handleCleanup(new Request("https://x/cleanup", { method: "POST", headers: { authorization: "Bearer svc" } }), { ...ctx, env: { ...ctx.env, serviceRoleKey: "svc" } });
+    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(store.shares).toHaveLength(1);
+  });
+});

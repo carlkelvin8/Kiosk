@@ -15,16 +15,18 @@ export async function handleKiosk(req: Request, ctx: Ctx): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const path = "/" + new URL(req.url).pathname.split("/kiosk").slice(1).join("/kiosk").replace(/^\/+|\/+$/g, "");
     const route = `${req.method} ${path}`;
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+    // The platform proxy appends the real client address last; earlier entries are client-supplied and spoofable.
+    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
+    if (path !== "/pair") limiter(ctx).check(`ip:${ip}`, 600); // one site may share an address across many kiosks
     let res: Response;
     switch (route) {
       case "POST /pair": limiter(ctx).check(`pair:${ip}`, 10); res = await pair(req, ctx); break;
-      case "GET /catalog": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await catalog(k.id, ctx); break; }
-      case "POST /heartbeat": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await heartbeat(req, k.id, ctx); break; }
-      case "POST /sessions": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await session(req, k.id, ctx); break; }
-      case "GET /commands": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = json({ commands: await ctx.store.takeCommands(k.id, ctx.now()) }); break; }
-      case "POST /share": { const k = await authenticate(req, ctx); limiter(ctx).check(`share:${k.id}`, 20); res = await share(req, k.id, ctx); break; }
-      case "POST /preview": { const k = await authenticate(req, ctx); limiter(ctx).check(`prev:${k.id}`, 30); res = await preview(req, ctx); break; }
+      case "GET /catalog": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await catalog(k.id, ctx); break; }
+      case "POST /heartbeat": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await heartbeat(req, k.id, ctx); break; }
+      case "POST /sessions": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await session(req, k.id, ctx); break; }
+      case "GET /commands": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = json({ commands: await ctx.store.takeCommands(k.id, ctx.now()) }); break; }
+      case "POST /share": { const k = await auth(req, ctx, ip); limiter(ctx).check(`share:${k.id}`, 20); res = await share(req, k.id, ctx); break; }
+      case "POST /preview": { const k = await auth(req, ctx, ip); limiter(ctx).check(`prev:${k.id}`, 30); res = await preview(req, ctx); break; }
       default: throw new HttpError(404, "not_found");
     }
     for (const [h, v] of Object.entries(cors)) res.headers.set(h, v);
@@ -34,6 +36,12 @@ export async function handleKiosk(req: Request, ctx: Ctx): Promise<Response> {
     if (!(e instanceof HttpError)) console.error("kiosk api error", (e as Error)?.message); // never log bodies or images
     return json({ error: err.code }, err.status, cors);
   }
+}
+
+/** Failed credentials are counted per address so a secret cannot be guessed at full speed. */
+async function auth(req: Request, ctx: Ctx, ip: string) {
+  try { return await authenticate(req, ctx); }
+  catch (e) { if (e instanceof HttpError && e.status === 401) limiter(ctx).check(`fail:${ip}`, 30); throw e; }
 }
 
 async function pair(req: Request, ctx: Ctx) {
@@ -193,8 +201,15 @@ export async function handleCleanup(req: Request, ctx: Ctx): Promise<Response> {
   const auth = req.headers.get("authorization") ?? "";
   const key = ctx.env.serviceRoleKey;
   if (!key || req.method !== "POST" || !(await timingSafe(auth, `Bearer ${key}`))) return json({ error: "unauthorized" }, 401);
-  const keys = await ctx.store.deleteExpiredShares();
-  if (keys.length) await ctx.blobs.remove(keys);
-  return json({ removed: keys.length });
+  try {
+    // Files first, rows second: if storage fails the rows survive and the next run retries.
+    const keys = await ctx.store.expiredShareKeys();
+    if (keys.length) { await ctx.blobs.remove(keys); await ctx.store.forgetShares(keys); }
+    await ctx.store.purgeOldHeartbeats();
+    return json({ removed: keys.length });
+  } catch (e) {
+    console.error("cleanup error", (e as Error).message);
+    return json({ error: "server_error" }, 500);
+  }
 }
 async function timingSafe(a: string, b: string) { return (await sha256Hex(a)) === (await sha256Hex(b)); }

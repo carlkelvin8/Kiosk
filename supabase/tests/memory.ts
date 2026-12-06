@@ -1,7 +1,7 @@
 import type { Blobs, CatalogStyle, Ctx, Heartbeat, KioskRow, SessionInput, ShareRow, Store } from "../functions/_shared/types.ts";
 
 export class MemoryStore implements Store {
-  kiosks = new Map<string, KioskRow & { pairingCode: string | null; lastSeen?: Date; version?: string; paperLow?: boolean; printerOk?: boolean }>();
+  kiosks = new Map<string, KioskRow & { pairingCode: string | null; pairingExpires?: Date; lastSeen?: Date; version?: string; paperLow?: boolean; printerOk?: boolean }>();
   styles: Array<CatalogStyle & { enabled: boolean }> = [];
   overrides: Array<{ kioskId: string; styleId: string; enabled: boolean }> = [];
   config: Record<string, string> = { photo_retention_min: "15", idle_timeout_s: "60" };
@@ -11,7 +11,7 @@ export class MemoryStore implements Store {
   commands: Array<{ id: string; kioskId: string; type: string; delivered?: Date }> = [];
 
   async pairByCode(code: string, secretHash: string) {
-    const k = [...this.kiosks.values()].find((x) => x.pairingCode === code && !x.retired);
+    const k = [...this.kiosks.values()].find((x) => x.pairingCode === code && !x.retired && (!x.pairingExpires || x.pairingExpires > this.now));
     if (!k) return null;
     k.pairingCode = null; k.secretHash = secretHash;
     return { id: k.id, name: k.name };
@@ -33,12 +33,9 @@ export class MemoryStore implements Store {
     out.forEach((c) => (c.delivered = at));
     return out.map(({ id, type }) => ({ id, type }));
   }
-  async deleteExpiredShares() {
-    const now = this.now.getTime();
-    const gone = this.shares.filter((s) => Date.parse(s.expiresAt) <= now);
-    this.shares = this.shares.filter((s) => Date.parse(s.expiresAt) > now);
-    return gone.map((g) => g.objectKey);
-  }
+  async expiredShareKeys() { const now = this.now.getTime(); return this.shares.filter((s) => Date.parse(s.expiresAt) <= now).map((s) => s.objectKey); }
+  async forgetShares(keys: string[]) { this.shares = this.shares.filter((s) => !keys.includes(s.objectKey)); }
+  async purgeOldHeartbeats() {}
   now = new Date("2026-12-07T10:00:00Z");
 }
 

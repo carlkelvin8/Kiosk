@@ -12,7 +12,8 @@ export class SupabaseStore implements Store {
   async pairByCode(code: string, secretHash: string) {
     const r = await this.db.from("kiosks")
       .update({ secret_hash: secretHash, pairing_code: null, reported_status: "online", last_seen_at: new Date().toISOString(), is_sample: false })
-      .eq("pairing_code", code).eq("retired", false).select("id, name").maybeSingle();
+      .eq("pairing_code", code).eq("retired", false)
+      .or(`pairing_expires_at.is.null,pairing_expires_at.gt.${new Date().toISOString()}`).select("id, name").maybeSingle();
     return must(r) as { id: string; name: string } | null;
   }
   async getKiosk(id: string): Promise<KioskRow | null> {
@@ -62,10 +63,12 @@ export class SupabaseStore implements Store {
     return (d as Array<{ id: string; type: string; created_at: string }>)
       .sort((x, y) => x.created_at.localeCompare(y.created_at)).map(({ id, type }) => ({ id, type }));
   }
-  async deleteExpiredShares() {
-    const d = must(await this.db.rpc("delete_expired_shares"));
-    return (d ?? []) as string[];
+  async expiredShareKeys() {
+    const d = must(await this.db.from("shared_results").select("object_key").lte("expires_at", new Date().toISOString()));
+    return (d ?? []).map((r: { object_key: string }) => r.object_key);
   }
+  async forgetShares(keys: string[]) { must(await this.db.from("shared_results").delete().in("object_key", keys)); }
+  async purgeOldHeartbeats() { must(await this.db.from("heartbeats").delete().lt("at", new Date(Date.now() - 7 * 86_400_000).toISOString())); }
 }
 
 export class SupabaseBlobs implements Blobs {

@@ -15,7 +15,9 @@ export interface Store {
   styleName(styleId: string): Promise<string | null>;
   addShare(row: ShareRow): Promise<void>;
   takeCommands(kioskId: string, at: Date): Promise<Array<{ id: string; type: string }>>;
-  deleteExpiredShares(): Promise<string[]>;
+  expiredShareKeys(): Promise<string[]>;
+  forgetShares(keys: string[]): Promise<void>;
+  purgeOldHeartbeats(): Promise<void>;
 }
 
 /** Private object storage for the temporary phone-link images. */
