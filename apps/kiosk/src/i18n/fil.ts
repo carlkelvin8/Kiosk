@@ -7,7 +7,7 @@ export const fil: Dict = {
   welcome: { l1: "Subukan muna", l2: "bago gupitin.", sub: "I-scan ang mukha mo at tingnan ang mga bagong istilo at kulay sa ilang segundo.", cta: "Pindutin para magsimula" },
   privacy: {
     h1: "Mukha mo.", h2: "Data mo.",
-    camera: ["Camera para sa preview lang", "Ginagamit para ilapat ang istilo sa mukha mo."],
+    camera: ["Camera para sa preview lang", "Ligtas na ipapadala ang litrato mo sa AI service para gawin ang preview. Hindi ito sine-save."],
     delete: ["Buburahin sa loob ng 60 segundo", "Buburahin ang litrato mo kapag tapos ka na o walang galaw."],
     keep: ["Ikaw ang pipili ng itatabi", "Walang sine-save maliban kung pindutin mo ang Save."],
     agree: "Sumasang-ayon ako, magpatuloy", decline: "Hindi, bumalik",

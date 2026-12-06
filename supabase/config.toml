@@ -420,3 +420,7 @@ verify_jwt = false
 # Called by a scheduler with the service-role key, which the function checks itself.
 [functions.cleanup]
 verify_jwt = false
+
+# Verifies the caller's session and admin role itself (so CORS preflight works).
+[functions.admin]
+verify_jwt = false

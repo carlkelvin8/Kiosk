@@ -27,7 +27,9 @@ export interface Blobs {
 
 export interface Env {
   allowedOrigins: string[];
-  previewUrl?: string; previewKey?: string;
+  /** "gemini" calls Google's Gemini image model directly; "http" posts to previewUrl (any compatible service). */
+  previewProvider?: "gemini" | "http";
+  previewUrl?: string; previewKey?: string; previewModel?: string;
   serviceRoleKey?: string;
 }
 

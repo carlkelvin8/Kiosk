@@ -11,7 +11,7 @@ create table public.admins (
 create function public.gen_pairing_code() returns text language plpgsql volatile as $$
 declare chars constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; out text := ''; i int;
 begin
-  for i in 1..8 loop out := out || substr(chars, 1 + floor(random() * length(chars))::int, 1); end loop;
+  for i in 1..8 loop out := out || substr(chars, 1 + (get_byte(uuid_send(gen_random_uuid()), 0) % length(chars)), 1); end loop;
   return out;
 end $$;
 
@@ -126,7 +126,7 @@ alter table public.releases        enable row level security;
 revoke all on all tables in schema public from anon, authenticated;
 
 -- kiosks: secret_hash is never readable by dashboard users (column-level grants).
-grant select (id, name, site, pairing_code, version, reported_status, printer_ok, paper_low, retired, is_sample, last_seen_at, created_at) on public.kiosks to authenticated;
+grant select (id, name, site, version, reported_status, printer_ok, paper_low, retired, is_sample, last_seen_at, created_at) on public.kiosks to authenticated;
 grant insert (name, site) on public.kiosks to authenticated;
 grant update (name, site, retired) on public.kiosks to authenticated;
 grant delete on public.kiosks to authenticated;
@@ -187,7 +187,7 @@ begin
   select jsonb_build_object(
     'kiosks_total',  count(*) filter (where status <> 'retired'),
     'kiosks_online', count(*) filter (where status in ('online', 'updating')),
-    'needs_attention', count(*) filter (where status = 'offline' or paper_low or not printer_ok)
+    'needs_attention', count(*) filter (where status <> 'retired' and (status = 'offline' or paper_low or not printer_ok))
   ) into r from public.fleet();
   return r || jsonb_build_object(
     'sessions_today', (select count(*) from public.session_events where started_at >= day_start),
@@ -254,6 +254,15 @@ begin
   if not found then raise exception 'kiosk not found' using errcode = 'P0002'; end if;
   return code;
 end $$;
+
+-- Pairing codes are secrets until used: only admins may read them (viewers could otherwise hijack a kiosk).
+create function public.kiosk_pairing_code(target uuid) returns text language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
+  return (select pairing_code from public.kiosks where id = target);
+end $$;
+revoke all on function public.kiosk_pairing_code(uuid) from public, anon;
+grant execute on function public.kiosk_pairing_code(uuid) to authenticated;
 
 create function public.clear_sample_data() returns int language plpgsql security definer set search_path = public as $$
 declare n int;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handleCleanup, handleKiosk } from "../functions/_shared/handlers.ts";
+import { handleCleanup, handleKiosk, hairPrompt } from "../functions/_shared/handlers.ts";
 import { sha256Hex } from "../functions/_shared/security.ts";
 import { JPEG, K1, ORIGIN, PNG, STYLE, STYLE2, form, req, setup } from "./memory.ts";
 
@@ -203,5 +203,56 @@ describe("cors and routing", () => {
     expect((await handleKiosk(req("GET", "/nope", { headers: auth }), ctx)).status).toBe(404);
     const bad = new Request("https://x/functions/v1/kiosk/heartbeat", { method: "POST", headers: { ...auth, origin: ORIGIN }, body: "{not json" });
     expect((await handleKiosk(bad, ctx)).status).toBe(400);
+  });
+});
+
+describe("gemini preview", () => {
+  const f = () => form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE2, colorHex: "#8E2A4D" });
+  const reply = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })) as typeof fetch;
+  const PNG_B64 = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 1, 2, 3));
+
+  it("is used when only a key is set, sends key in a header, the photo inline and a hairstyle-only prompt", async () => {
+    const { ctx, auth, calls, blobs } = await paired({ previewKey: "g-key" });
+    ctx.fetch = (async (url: string, init?: RequestInit) => { calls.push({ url, init }); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }, { inlineData: { mimeType: "image/png", data: PNG_B64 } }] } }] }), { headers: { "content-type": "application/json" } }); }) as typeof fetch;
+    const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(200); expect(r.headers.get("content-type")).toBe("image/png");
+    expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+    expect(calls[0].url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent");
+    const h = calls[0].init!.headers as Record<string, string>;
+    expect(h["x-goog-api-key"]).toBe("g-key"); expect(calls[0].url).not.toContain("g-key");
+    const body = JSON.parse(calls[0].init!.body as string);
+    expect(body.contents[0].parts[0].text).toContain("Pixie cut"); expect(body.contents[0].parts[0].text).toContain("burgundy");
+    expect(body.contents[0].parts[1].inline_data.mime_type).toBe("image/jpeg");
+    expect(body.generationConfig.responseModalities).toEqual(["IMAGE"]);
+    expect(blobs.files.size).toBe(0);
+  });
+  it("model is configurable", async () => {
+    const { ctx, auth, calls } = await paired({ previewKey: "k", previewModel: "gemini-3-pro-image-preview" });
+    ctx.fetch = (async (url: string) => { calls.push({ url }); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: PNG_B64 } }] } }] })); }) as typeof fetch;
+    await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(calls[0].url).toContain("models/gemini-3-pro-image-preview:generateContent");
+  });
+  it("maps a text-only reply (safety block / no face) to no_image, 429 to busy, 500 to failed", async () => {
+    const { ctx, auth } = await paired({ previewKey: "k" });
+    ctx.fetch = reply({ candidates: [{ content: { parts: [{ text: "I can't edit that." }] } }] });
+    let r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(502); expect(await r.json()).toEqual({ error: "no_image" });
+    ctx.fetch = reply({}, 429); r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(503); expect(await r.json()).toEqual({ error: "provider_busy" });
+    ctx.fetch = reply({}, 500); expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx)).status).toBe(502);
+  });
+  it("does not leak the key in errors, and rejects bad input before calling Google", async () => {
+    const { ctx, auth, calls } = await paired({ previewKey: "super-secret-key" });
+    ctx.fetch = (async () => { calls.push({ url: "x" }); throw new Error("boom super-secret-key"); }) as typeof fetch;
+    const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(JSON.stringify(await r.json())).not.toContain("super-secret-key");
+    calls.length = 0;
+    const bad = await handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob(["not an image......"]), styleId: STYLE2, colorHex: "#8E2A4D" }), headers: auth }), ctx);
+    expect(bad.status).toBe(415); expect(calls).toHaveLength(0);
+  });
+  it("the prompt only asks for a hair change and names known colors", () => {
+    const p = hairPrompt("Layered bob", "#c9b28a");
+    expect(p).toContain("ONLY"); expect(p).toContain("ash blonde"); expect(p).toContain("exactly the same");
+    expect(hairPrompt("X", "#123456")).toContain("#123456");
   });
 });

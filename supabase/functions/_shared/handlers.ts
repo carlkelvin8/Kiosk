@@ -104,14 +104,63 @@ async function share(req: Request, kioskId: string, ctx: Ctx) {
   const objectKey = `${kioskId}/${token}.${type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg"}`;
   const expiresAt = new Date(ctx.now().getTime() + minutes * 60_000);
   await ctx.blobs.put(objectKey, bytes, type);
-  await ctx.store.addShare({ kioskId, token, objectKey, expiresAt: expiresAt.toISOString() });
+  try { await ctx.store.addShare({ kioskId, token, objectKey, expiresAt: expiresAt.toISOString() }); }
+  catch (e) { await ctx.blobs.remove([objectKey]).catch(() => {}); throw e; } // never leave an untracked customer image behind
   const url = await ctx.blobs.signedUrl(objectKey, minutes * 60);
   return json({ url, expiresAt: expiresAt.toISOString() }, 201);
 }
 
-/** Vendor-neutral proxy: forwards the photo to PREVIEW_PROVIDER_URL, keeps the key server-side, stores nothing. */
+const COLOR_NAMES: Record<string, string> = {
+  "#1B1512": "natural black", "#4A2F20": "dark brown", "#8A4B2A": "chestnut brown",
+  "#C9B28A": "ash blonde", "#8E2A4D": "burgundy", "#B8BCC8": "silver grey",
+};
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
+
+export function hairPrompt(styleName: string, colorHex: string): string {
+  const color = COLOR_NAMES[colorHex.toUpperCase()] ?? `the color ${colorHex}`;
+  return [
+    `Edit this photo of a person. Change ONLY their hairstyle to a "${styleName}" and their hair color to ${color}.`,
+    "Keep the face, facial features, skin tone, expression, head pose, clothing, background and lighting exactly the same.",
+    "The result must look like a natural, realistic photograph of the same person. Do not add text, watermarks or accessories.",
+  ].join(" ");
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function fromBase64(b64: string): Uint8Array { const s = atob(b64); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+
+/** Calls Gemini's image-editing model. The key stays server-side; nothing is stored or logged. */
+async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
+  const model = ctx.env.previewModel || DEFAULT_GEMINI_MODEL;
+  let upstream: Response;
+  try {
+    upstream = await ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST", signal: AbortSignal.timeout(45_000),
+      headers: { "content-type": "application/json", "x-goog-api-key": ctx.env.previewKey! },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: hairPrompt(styleName, colorHex) }, { inline_data: { mime_type: mime, data: toBase64(bytes) } }] }],
+        generationConfig: { responseModalities: ["IMAGE"] },
+      }),
+    });
+  } catch { throw new HttpError(504, "provider_timeout"); }
+  if (upstream.status === 429) throw new HttpError(503, "provider_busy");
+  if (!upstream.ok) throw new HttpError(502, "provider_failed");
+  let data: { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string }; inline_data?: { mime_type?: string; data?: string } }> } }> };
+  try { data = await upstream.json(); } catch { throw new HttpError(502, "provider_failed"); }
+  for (const p of data.candidates?.[0]?.content?.parts ?? []) {
+    const d = p.inlineData?.data ?? p.inline_data?.data;
+    const t = p.inlineData?.mimeType ?? p.inline_data?.mime_type ?? "image/png";
+    if (d && t.startsWith("image/")) return new Response(fromBase64(d) as unknown as BodyInit, { status: 200, headers: { "content-type": t, "cache-control": "no-store" } });
+  }
+  throw new HttpError(502, "no_image"); // blocked by safety filters, or no face found
+}
+
+/** Preview proxy: Gemini by default when only a key is set, or any compatible HTTP service. Stores nothing. */
 async function preview(req: Request, ctx: Ctx) {
-  if (!ctx.env.previewUrl) throw new HttpError(501, "preview_not_configured");
+  const provider = ctx.env.previewProvider ?? (ctx.env.previewUrl ? "http" : ctx.env.previewKey ? "gemini" : undefined);
+  if (!provider || (provider === "http" && !ctx.env.previewUrl) || (provider === "gemini" && !ctx.env.previewKey)) throw new HttpError(501, "preview_not_configured");
   const form = await readForm(req);
   const bytes = await fileBytes(form, "photo");
   const type = sniffImage(bytes);
@@ -122,13 +171,14 @@ async function preview(req: Request, ctx: Ctx) {
   if (!HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
   const styleName = await ctx.store.styleName(styleId);
   if (!styleName) throw new HttpError(404, "unknown_style");
+  if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex);
 
   const out = new FormData();
   out.set("photo", new Blob([bytes as unknown as BlobPart], { type }), "photo");
   out.set("style", styleName); out.set("styleId", styleId); out.set("colorHex", colorHex);
   let upstream: Response;
   try {
-    upstream = await ctx.fetch(ctx.env.previewUrl, {
+    upstream = await ctx.fetch(ctx.env.previewUrl!, {
       method: "POST", body: out, signal: AbortSignal.timeout(25_000),
       headers: ctx.env.previewKey ? { Authorization: `Bearer ${ctx.env.previewKey}` } : {},
     });

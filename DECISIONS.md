@@ -22,3 +22,11 @@ Defaults chosen where the brief was ambiguous. Change freely.
 18. **Session events are best-effort**: if the network is down at wipe time the event is dropped, never queued with any customer content.
 19. **Hosting** is now Supabase (database and functions) plus static hosting for the two apps. Docker Compose in Phase 5 will only serve the static apps (no Postgres container).
 20. **Not yet verified against a live Supabase project**: no project credentials were available. Logic is covered by tests and the SQL by a local Postgres run.
+21. **Admin runs on a demo backend without credentials**: `DemoAdminApi` implements the same interface as the Supabase one, so the dashboard, tests and design review work with no server.
+22. **Fleet status** is derived at read time from `last_seen_at` (online under 90 s, offline otherwise, updating when the kiosk reports it), in SQL (`fleet()`) and mirrored in `deriveStatus` for the detail page. Overview refreshes every 15 s.
+23. **Creating or deleting dashboard users** goes through the `admin` Edge Function because it needs the service-role key. New users get a temporary password you share privately (12+ characters); there is no email invite, so no SMTP setup is needed.
+24. **Retired kiosks** are hidden from the fleet and Overview; the Kiosks page can show them.
+25. **Hairstyle ordering** inside a category is by `sort_order`; the admin has no drag-to-reorder yet.
+
+26. **Gemini for the AI preview.** The `kiosk` function calls Gemini (`gemini-2.5-flash-image`, via `PREVIEW_MODEL`) server-side with a prompt that changes only hair style and color. Not yet exercised against the live API (unit tests use a fake fetch). Consent copy now discloses that the photo goes to an AI service. Use a billing-enabled project to avoid free-tier data use.
+27. **Backend review fixes.** Pairing codes are readable by admins only (RPC), generated from a CSPRNG; needs_attention ignores retired kiosks; a failed share insert deletes its uploaded file; a session whose style was deleted is kept with a null style. Known gaps: pairing codes do not expire, rate limiting trusts the first x-forwarded-for, and a failed storage delete during cleanup can leave an expired file (a bucket sweep is still to do).

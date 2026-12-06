@@ -5,7 +5,7 @@ export const en = {
   welcome: { l1: "Try it before", l2: "you cut it.", sub: "Scan your face and preview new styles and colors in seconds.", cta: "Touch to start" },
   privacy: {
     h1: "Your face.", h2: "Your data.",
-    camera: ["Camera for preview only", "Used to fit hairstyles on your face."],
+    camera: ["Camera for preview only", "Your photo is sent securely to an AI service to create the preview. It is not stored."],
     delete: ["Deleted after 60 seconds", "Your photo is erased when you finish or go idle."],
     keep: ["You choose what to keep", "Nothing is saved unless you tap Save."],
     agree: "I agree, continue", decline: "No thanks, go back",

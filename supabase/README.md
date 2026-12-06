@@ -8,6 +8,7 @@ Replaces the NestJS + Prisma + Postgres API from the original brief. One Supabas
 | Demo data (18 styles, 15 kiosks, ~7 days of sessions) | `seed.sql` |
 | Kiosk API (`pair`, `catalog`, `heartbeat`, `sessions`, `commands`, `share`, `preview`) | `functions/kiosk` |
 | Expired share cleanup | `functions/cleanup` |
+| Dashboard user create/delete (needs the service role) | `functions/admin` |
 | Dashboard login | Supabase Auth plus the `admins` table (roles `admin`, `viewer`) |
 
 ## Set up a cloud project
@@ -23,7 +24,7 @@ supabase db push --include-seed
 supabase secrets set --env-file .env
 
 # 4. Deploy
-supabase functions deploy kiosk cleanup
+supabase functions deploy kiosk cleanup admin
 
 # 5. First admin (needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL, ADMIN_PASSWORD in the environment)
 node supabase/scripts/create-admin.mjs
@@ -56,7 +57,7 @@ Create `apps/kiosk/.env.local`:
 ```
 VITE_SUPABASE_URL=https://YOUR_REF.supabase.co
 VITE_STAFF_PIN=choose-a-pin
-VITE_PREVIEW=mock        # or "http" once PREVIEW_PROVIDER_URL is set
+VITE_PREVIEW=mock        # "http" turns on the Gemini preview once PREVIEW_PROVIDER_KEY is set as a secret
 ```
 
 In the dashboard add a kiosk to get a pairing code. On the kiosk, hold the logo on the Welcome screen for 5 seconds, enter the staff PIN, then the code. The code works once.
@@ -77,3 +78,22 @@ pnpm --filter @hairapp/supabase test
 ```
 
 Covers pairing, authentication, validation, CORS, rate limiting, share expiry and cleanup against an in-memory store. The SQL was run against a scratch Postgres 14 with stubbed `auth`/`storage` schemas (RPC results, access rules, seed). It has not been run against a live Supabase project.
+
+## Dashboard
+
+`apps/admin/.env.local`:
+
+```
+VITE_SUPABASE_URL=https://YOUR_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+```
+
+Without these the dashboard runs in demo mode with sample data (sign in with the demo account shown on the login page). Dashboard roles: `admin` can change anything; `viewer` is read only. Both are enforced by Row Level Security, not just hidden in the UI.
+
+## AI preview (Gemini)
+
+```bash
+supabase secrets set PREVIEW_PROVIDER=gemini PREVIEW_PROVIDER_KEY=<your key> PREVIEW_MODEL=gemini-2.5-flash-image
+```
+
+The key stays in Supabase secrets; the kiosk never sees it. Use a billing-enabled Google project: on the free tier Google may use submitted images to improve its products, which customers have not consented to. The model name is configurable because it has not been verified against the live API from this repo.

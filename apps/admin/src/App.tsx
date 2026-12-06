@@ -1,26 +1,36 @@
-import { Brand, Button, Card, ThemeToggle } from "@hairapp/ui";
+import { useMemo } from "react";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, createApi, useAuth } from "./api/context";
+import type { AdminApi } from "./api/types";
+import { Shell } from "./components/Shell";
+import { ToastProvider } from "./components/ui";
+import { Login } from "./pages/Login";
+import { Overview } from "./pages/Overview";
+import { Hairstyles } from "./pages/Hairstyles";
+import { KioskDetail, Kiosks } from "./pages/Kiosks";
+import { Sessions } from "./pages/Sessions";
+import { Settings } from "./pages/Settings";
 
-/** Phase 1 shell. Phase 4 builds the real dashboard. */
-export function App() {
+function Gate() {
+  const { me, ready } = useAuth();
+  if (!ready) return <p className="boot" role="status">Loading…</p>;
+  if (!me) return <Login />;
   return (
-    <div className="shell admin">
-      <nav className="side" aria-label="Main">
-        <Brand />
-        {["Overview", "Kiosks", "Hairstyles", "Sessions", "Settings"].map((n, i) => (
-          <a key={n} href="#" aria-current={i === 0 ? "page" : undefined}>{n}</a>
-        ))}
-      </nav>
-      <main className="main">
-        <div className="top">
-          <h1>Overview</h1>
-          <div className="actions">
-            <Button variant="secondary">Add kiosk</Button>
-            <Button>Push update</Button>
-            <ThemeToggle />
-          </div>
-        </div>
-        <Card><p style={{ margin: 0 }}>Dashboard coming in Phase 4.</p></Card>
-      </main>
-    </div>
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<Overview />} />
+        <Route path="kiosks" element={<Kiosks />} />
+        <Route path="kiosks/:id" element={<KioskDetail />} />
+        <Route path="hairstyles" element={<Hairstyles />} />
+        <Route path="sessions" element={<Sessions />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
+}
+
+export function App({ api }: { api?: AdminApi }) {
+  const a = useMemo(() => api ?? createApi(), [api]);
+  return <AuthProvider api={a}><ToastProvider><HashRouter><Gate /></HashRouter></ToastProvider></AuthProvider>;
 }

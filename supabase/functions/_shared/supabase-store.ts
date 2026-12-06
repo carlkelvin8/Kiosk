@@ -41,10 +41,11 @@ export class SupabaseStore implements Store {
     must(await this.db.from("heartbeats").insert({ kiosk_id: kioskId, at: at.toISOString(), version: hb.version, status: hb.status, uptime_s: hb.uptimeS }));
   }
   async addSession(kioskId: string, s: SessionInput) {
-    must(await this.db.from("session_events").insert({
-      kiosk_id: kioskId, started_at: s.startedAt, ended_at: s.endedAt, style_id: s.styleId, color_hex: s.colorHex,
-      printed: s.printed, sent_to_phone: s.sentToPhone,
-    }));
+    const row = { kiosk_id: kioskId, started_at: s.startedAt, ended_at: s.endedAt, style_id: s.styleId, color_hex: s.colorHex, printed: s.printed, sent_to_phone: s.sentToPhone };
+    const first = await this.db.from("session_events").insert(row);
+    // A style removed since the kiosk cached its catalog must not lose the (anonymous) session.
+    if (first.error?.code === "23503" && s.styleId) must(await this.db.from("session_events").insert({ ...row, style_id: null }));
+    else must(first);
   }
   async styleName(styleId: string) {
     const d = must(await this.db.from("hair_styles").select("name").eq("id", styleId).maybeSingle());
@@ -79,5 +80,29 @@ export class SupabaseBlobs implements Blobs {
   async remove(keys: string[]) {
     const r = await this.db.storage.from(this.bucket).remove(keys);
     if (r.error) throw new Error(r.error.message);
+  }
+}
+
+import type { AdminStore } from "./admin.ts";
+export class SupabaseAdminStore implements AdminStore {
+  constructor(private db: SupabaseClient) {}
+  async userFromToken(token: string) {
+    const r = await this.db.auth.getUser(token);
+    return r.error || !r.data.user ? null : { id: r.data.user.id };
+  }
+  async roleOf(userId: string) {
+    const d = must(await this.db.from("admins").select("role").eq("id", userId).maybeSingle());
+    return (d?.role ?? null) as "admin" | "viewer" | null;
+  }
+  async createUser(email: string, password: string) {
+    const r = await this.db.auth.admin.createUser({ email, password, email_confirm: true });
+    return r.error || !r.data.user ? { error: r.error?.message ?? "failed" } : { id: r.data.user.id };
+  }
+  async addAdmin(id: string, email: string, role: "admin" | "viewer") { must(await this.db.from("admins").insert({ id, email, role })); }
+  async deleteUser(id: string) { const r = await this.db.auth.admin.deleteUser(id); if (r.error) throw new Error(r.error.message); }
+  async adminCount() {
+    const r = await this.db.from("admins").select("id", { count: "exact", head: true }).eq("role", "admin");
+    if (r.error) throw new Error(r.error.message);
+    return r.count ?? 0;
   }
 }

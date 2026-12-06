@@ -1,0 +1,74 @@
+export type Role = "admin" | "viewer";
+export interface Profile { id: string; email: string; role: Role }
+export type FleetStatus = "online" | "updating" | "offline" | "retired";
+export interface FleetKiosk { id: string; name: string; site: string; status: FleetStatus; lastSeenAt: string | null; version: string | null; printerOk: boolean; paperLow: boolean; retired: boolean }
+export interface KioskDetail extends FleetKiosk { pairingCode: string | null; createdAt: string; isSample: boolean }
+export interface Overview { kiosksTotal: number; kiosksOnline: number; needsAttention: number; sessionsToday: number; printsToday: number; avgSessionS: number; isSample: boolean }
+export interface DayCount { day: string; sessions: number }
+export interface Popular { styleId: string; name: string; uses: number }
+export interface Alert { kind: "offline" | "printer" | "paper" | "update"; kioskId: string; kioskName: string; message: string }
+export type Category = "MEN" | "WOMEN" | "UNISEX";
+export interface Style { id: string; slug: string; name: string; category: Category; thumbnailUrl: string | null; enabled: boolean; sortOrder: number }
+export interface StyleInput { id?: string; name: string; category: Category; enabled: boolean; thumbnailUrl?: string | null }
+export interface SessionRow { id: string; kioskName: string; startedAt: string; durationS: number | null; styleName: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
+export interface Settings { idleTimeoutS: number; photoRetentionMin: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
+export interface AdminUser { id: string; email: string; role: Role }
+export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
+export type CommandType = "restart" | "reload";
+
+export const ONLINE_WINDOW_S = 90;
+
+/** Same rule as public.fleet() in SQL: online under 90 seconds, offline otherwise, updating when the kiosk says so. */
+export function deriveStatus(k: { lastSeenAt: string | null; reportedStatus: string; retired: boolean }, now: Date): FleetStatus {
+  if (k.retired) return "retired";
+  if (!k.lastSeenAt || now.getTime() - Date.parse(k.lastSeenAt) > ONLINE_WINDOW_S * 1000) return "offline";
+  return k.reportedStatus === "updating" ? "updating" : "online";
+}
+export const needsAttention = (k: FleetKiosk) => k.status === "offline" || k.paperLow || !k.printerOk;
+
+export function validateSettings(s: Settings): string | null {
+  if (!Number.isInteger(s.idleTimeoutS) || s.idleTimeoutS < 15 || s.idleTimeoutS > 600) return "Idle timeout must be 15 to 600 seconds.";
+  if (!Number.isInteger(s.photoRetentionMin) || s.photoRetentionMin < 5 || s.photoRetentionMin > 60) return "Phone link retention must be 5 to 60 minutes.";
+  return null;
+}
+
+/** Everything the dashboard needs. Real: Supabase. Demo: in-memory (used without a backend and in tests). */
+export interface AdminApi {
+  readonly demo: boolean;
+  signIn(email: string, password: string): Promise<Profile>;
+  signOut(): Promise<void>;
+  session(): Promise<Profile | null>;
+
+  overview(): Promise<Overview>;
+  fleet(includeRetired?: boolean): Promise<FleetKiosk[]>;
+  sessionsByDay(days: number): Promise<DayCount[]>;
+  popular(n: number): Promise<Popular[]>;
+  alerts(): Promise<Alert[]>;
+  pushUpdate(version: string): Promise<number>;
+  clearSample(): Promise<number>;
+
+  addKiosk(name: string, site: string): Promise<KioskDetail>;
+  kiosk(id: string): Promise<KioskDetail>;
+  updateKiosk(id: string, patch: { name: string; site: string }): Promise<void>;
+  setRetired(id: string, retired: boolean): Promise<void>;
+  deleteKiosk(id: string): Promise<void>;
+  resetPairing(id: string): Promise<string>;
+  sendCommand(id: string, type: CommandType): Promise<void>;
+  heartbeats(id: string, limit: number): Promise<HeartbeatRow[]>;
+
+  styles(): Promise<Style[]>;
+  saveStyle(s: StyleInput): Promise<Style>;
+  deleteStyle(id: string): Promise<void>;
+  uploadThumbnail(file: File): Promise<string>;
+  disabledKiosks(styleId: string): Promise<string[]>;
+  setKioskStyle(styleId: string, kioskId: string, enabled: boolean): Promise<void>;
+
+  sessions(page: number, pageSize: number): Promise<{ rows: SessionRow[]; total: number }>;
+
+  settings(): Promise<Settings>;
+  saveSettings(s: Settings): Promise<void>;
+  admins(): Promise<AdminUser[]>;
+  createAdmin(email: string, password: string, role: Role): Promise<void>;
+  setAdminRole(id: string, role: Role): Promise<void>;
+  deleteAdmin(id: string): Promise<void>;
+}
