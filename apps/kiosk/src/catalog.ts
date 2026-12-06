@@ -1,5 +1,5 @@
 export type Category = "MEN" | "WOMEN" | "UNISEX";
-export interface HairStyle { id: string; name: string; category: Category; thumbnailUrl?: string | null; sortOrder?: number }
+export interface HairStyle { id: string; slug?: string; name: string; category: Category; thumbnailUrl?: string | null; sortOrder?: number }
 export interface HairColor { id: string; name: string; hex: string }
 
 export const HAIR_COLORS: HairColor[] = [
@@ -22,5 +22,5 @@ export const SEED_STYLES: HairStyle[] = [
   ...mk("UNISEX", ["Mullet", "Curly top", "Bowl cut", "Slick back", "Messy waves", "Shaved sides"]),
 ];
 
-export interface CatalogSource { load(): Promise<HairStyle[]> }
+export interface CatalogSource { load(): Promise<HairStyle[]>; settings?: () => import("./api/client").KioskSettings | null }
 export const seedCatalog: CatalogSource = { load: async () => SEED_STYLES };

@@ -1,0 +1,34 @@
+export interface KioskRow { id: string; name: string; retired: boolean; secretHash: string | null }
+export interface CatalogStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number }
+export interface Heartbeat { version: string; status: "online" | "updating"; uptimeS: number; printerOk: boolean; paperLow: boolean }
+export interface SessionInput { startedAt: string; endedAt: string | null; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
+export interface ShareRow { kioskId: string; token: string; objectKey: string; expiresAt: string }
+
+/** Everything the kiosk API needs from the database. SupabaseStore is the real one; tests use a memory one. */
+export interface Store {
+  pairByCode(code: string, secretHash: string): Promise<{ id: string; name: string } | null>;
+  getKiosk(id: string): Promise<KioskRow | null>;
+  catalog(kioskId: string): Promise<CatalogStyle[]>;
+  settings(): Promise<Record<string, string>>;
+  heartbeat(kioskId: string, hb: Heartbeat, at: Date): Promise<void>;
+  addSession(kioskId: string, s: SessionInput): Promise<void>;
+  styleName(styleId: string): Promise<string | null>;
+  addShare(row: ShareRow): Promise<void>;
+  takeCommands(kioskId: string, at: Date): Promise<Array<{ id: string; type: string }>>;
+  deleteExpiredShares(): Promise<string[]>;
+}
+
+/** Private object storage for the temporary phone-link images. */
+export interface Blobs {
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  signedUrl(key: string, seconds: number): Promise<string>;
+  remove(keys: string[]): Promise<void>;
+}
+
+export interface Env {
+  allowedOrigins: string[];
+  previewUrl?: string; previewKey?: string;
+  serviceRoleKey?: string;
+}
+
+export interface Ctx { store: Store; blobs: Blobs; env: Env; now: () => Date; fetch: typeof fetch }

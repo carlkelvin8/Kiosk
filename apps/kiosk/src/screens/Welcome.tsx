@@ -2,14 +2,16 @@ import { Button, Icon, Pill, ThemeToggle } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { Screen } from "../components/common";
+import { useLongPress } from "../components/StaffPanel";
 
-export function Welcome() {
+export function Welcome({ onStaff }: { onStaff?: () => void }) {
   const { state, setLang, go } = useSession();
   const t = useT();
+  const press = useLongPress(() => onStaff?.());
   return (
     <Screen name="welcome">
       <div className="k-welcome-top">
-        <span className="hx-brand"><span className="hx-brand__mark" />{t.brand}</span>
+        <span className="hx-brand" {...press}><span className="hx-brand__mark" />{t.brand}</span>
         <div className="row">
           <Pill selected={state.lang === "en"} onClick={() => setLang("en")} lang="en">EN</Pill>
           <Pill selected={state.lang === "fil"} onClick={() => setLang("fil")} lang="fil">FIL</Pill>

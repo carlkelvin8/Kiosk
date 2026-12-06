@@ -142,3 +142,5 @@ body { background: var(--bg); }
 .hx-btn:active:not(:disabled), .hx-pill:active, .hx-toggle:active, .k-tile:active:not(:disabled), .k-style:active, .k-swatch:active, .k-tab:active, .k-shutter:active:not(:disabled), .k-pillbtn:active { transform: scale(.96); }
 .k-grid { scrollbar-width: none; } .k-grid::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { .kiosk-frame > * { animation: none !important; } .k-count, .k-flash, .k-hint { animation: none !important; } }
+.k-input { width: 100%; min-height: 9rem; border-radius: 2.4rem; border: .3rem solid var(--line2); background: var(--bg); color: var(--text); font: 600 3.6rem var(--font-body); text-align: center; letter-spacing: .2em; text-transform: uppercase; user-select: text; }
+.k-staff { z-index: 20; }

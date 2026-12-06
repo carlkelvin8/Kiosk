@@ -1,0 +1,150 @@
+import { HEX, HttpError, UUID, bool, corsHeaders, fileBytes, json, readForm, readJson, sniffImage, str } from "./http.ts";
+import { RateLimiter, authenticate, newSecret, sha256Hex } from "./security.ts";
+import type { Ctx, Heartbeat, SessionInput } from "./types.ts";
+
+const CODE = /^[A-HJKMNP-Z2-9]{8}$/;
+const num = (s: string | undefined, d: number) => { const n = Number(s); return Number.isFinite(n) && n > 0 ? n : d; };
+
+const limiters = new WeakMap<Ctx, RateLimiter>();
+const limiter = (ctx: Ctx) => { let l = limiters.get(ctx); if (!l) { l = new RateLimiter(ctx.now); limiters.set(ctx, l); } return l; };
+
+/** One router for the whole kiosk API. Paths are relative to /functions/v1/kiosk. */
+export async function handleKiosk(req: Request, ctx: Ctx): Promise<Response> {
+  const cors = corsHeaders(req, ctx.env);
+  try {
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const path = "/" + new URL(req.url).pathname.split("/kiosk").slice(1).join("/kiosk").replace(/^\/+|\/+$/g, "");
+    const route = `${req.method} ${path}`;
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+    let res: Response;
+    switch (route) {
+      case "POST /pair": limiter(ctx).check(`pair:${ip}`, 10); res = await pair(req, ctx); break;
+      case "GET /catalog": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await catalog(k.id, ctx); break; }
+      case "POST /heartbeat": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await heartbeat(req, k.id, ctx); break; }
+      case "POST /sessions": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = await session(req, k.id, ctx); break; }
+      case "GET /commands": { const k = await authenticate(req, ctx); limiter(ctx).check(`k:${k.id}`, 120); res = json({ commands: await ctx.store.takeCommands(k.id, ctx.now()) }); break; }
+      case "POST /share": { const k = await authenticate(req, ctx); limiter(ctx).check(`share:${k.id}`, 20); res = await share(req, k.id, ctx); break; }
+      case "POST /preview": { const k = await authenticate(req, ctx); limiter(ctx).check(`prev:${k.id}`, 30); res = await preview(req, ctx); break; }
+      default: throw new HttpError(404, "not_found");
+    }
+    for (const [h, v] of Object.entries(cors)) res.headers.set(h, v);
+    return res;
+  } catch (e) {
+    const err = e instanceof HttpError ? e : new HttpError(500, "server_error");
+    if (!(e instanceof HttpError)) console.error("kiosk api error", (e as Error)?.message); // never log bodies or images
+    return json({ error: err.code }, err.status, cors);
+  }
+}
+
+async function pair(req: Request, ctx: Ctx) {
+  const body = await readJson(req);
+  const code = str(body.code, 32).toUpperCase().replace(/[\s-]/g, "");
+  if (!CODE.test(code)) throw new HttpError(404, "invalid_code");
+  const secret = newSecret();
+  // Atomic: only one caller can consume a pairing code.
+  const k = await ctx.store.pairByCode(code, await sha256Hex(secret));
+  if (!k) throw new HttpError(404, "invalid_code");
+  return json({ kioskId: k.id, name: k.name, secret });
+}
+
+async function catalog(kioskId: string, ctx: Ctx) {
+  const [styles, s] = await Promise.all([ctx.store.catalog(kioskId), ctx.store.settings()]);
+  return json({
+    styles,
+    settings: {
+      idleTimeoutS: num(s.idle_timeout_s, 60), photoRetentionMin: num(s.photo_retention_min, 15),
+      defaultLanguage: s.default_language === "fil" ? "fil" : "en", defaultTheme: s.default_theme === "light" ? "light" : "dark",
+    },
+  });
+}
+
+async function heartbeat(req: Request, kioskId: string, ctx: Ctx) {
+  const b = await readJson(req);
+  const status = b.status;
+  if (status !== "online" && status !== "updating") throw new HttpError(400, "invalid_input");
+  const uptime = b.uptime;
+  if (typeof uptime !== "number" || !Number.isInteger(uptime) || uptime < 0 || uptime > 3e8) throw new HttpError(400, "invalid_input");
+  const hb: Heartbeat = { version: str(b.version, 40), status, uptimeS: uptime, printerOk: bool(b.printerOk, true), paperLow: bool(b.paperLow) };
+  await ctx.store.heartbeat(kioskId, hb, ctx.now());
+  return json({ ok: true });
+}
+
+function isoDate(v: unknown, field: string): string {
+  const s = str(v, 40);
+  const t = Date.parse(s);
+  if (!Number.isFinite(t) || !/^\d{4}-\d\d-\d\dT/.test(s)) throw new HttpError(400, `invalid_${field}`);
+  return new Date(t).toISOString();
+}
+
+async function session(req: Request, kioskId: string, ctx: Ctx) {
+  const b = await readJson(req);
+  const startedAt = isoDate(b.startedAt, "startedAt");
+  const endedAt = b.endedAt == null ? null : isoDate(b.endedAt, "endedAt");
+  const now = ctx.now().getTime();
+  if (Date.parse(startedAt) > now + 5 * 60_000) throw new HttpError(400, "invalid_startedAt");
+  if (endedAt && (Date.parse(endedAt) < Date.parse(startedAt) || Date.parse(endedAt) - Date.parse(startedAt) > 6 * 3600_000)) throw new HttpError(400, "invalid_endedAt");
+  const styleId = b.styleId == null ? null : str(b.styleId, 36);
+  if (styleId && !UUID.test(styleId)) throw new HttpError(400, "invalid_styleId");
+  const colorHex = b.colorHex == null ? null : str(b.colorHex, 7);
+  if (colorHex && !HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
+  // Only these fields are accepted. There is nowhere to put an image or personal data.
+  const ev: SessionInput = { startedAt, endedAt, styleId, colorHex, printed: bool(b.printed), sentToPhone: bool(b.sentToPhone) };
+  await ctx.store.addSession(kioskId, ev);
+  return json({ ok: true }, 201);
+}
+
+async function share(req: Request, kioskId: string, ctx: Ctx) {
+  const form = await readForm(req);
+  const bytes = await fileBytes(form, "preview");
+  const type = sniffImage(bytes);
+  if (!type) throw new HttpError(415, "unsupported_type");
+  const settings = await ctx.store.settings();
+  const minutes = Math.min(num(settings.photo_retention_min, 15), 60);
+  const token = newSecret().slice(0, 24);
+  const objectKey = `${kioskId}/${token}.${type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg"}`;
+  const expiresAt = new Date(ctx.now().getTime() + minutes * 60_000);
+  await ctx.blobs.put(objectKey, bytes, type);
+  await ctx.store.addShare({ kioskId, token, objectKey, expiresAt: expiresAt.toISOString() });
+  const url = await ctx.blobs.signedUrl(objectKey, minutes * 60);
+  return json({ url, expiresAt: expiresAt.toISOString() }, 201);
+}
+
+/** Vendor-neutral proxy: forwards the photo to PREVIEW_PROVIDER_URL, keeps the key server-side, stores nothing. */
+async function preview(req: Request, ctx: Ctx) {
+  if (!ctx.env.previewUrl) throw new HttpError(501, "preview_not_configured");
+  const form = await readForm(req);
+  const bytes = await fileBytes(form, "photo");
+  const type = sniffImage(bytes);
+  if (!type) throw new HttpError(415, "unsupported_type");
+  const styleId = str(form.get("styleId"), 36);
+  if (!UUID.test(styleId)) throw new HttpError(400, "invalid_styleId");
+  const colorHex = str(form.get("colorHex"), 7);
+  if (!HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
+  const styleName = await ctx.store.styleName(styleId);
+  if (!styleName) throw new HttpError(404, "unknown_style");
+
+  const out = new FormData();
+  out.set("photo", new Blob([bytes as unknown as BlobPart], { type }), "photo");
+  out.set("style", styleName); out.set("styleId", styleId); out.set("colorHex", colorHex);
+  let upstream: Response;
+  try {
+    upstream = await ctx.fetch(ctx.env.previewUrl, {
+      method: "POST", body: out, signal: AbortSignal.timeout(25_000),
+      headers: ctx.env.previewKey ? { Authorization: `Bearer ${ctx.env.previewKey}` } : {},
+    });
+  } catch { throw new HttpError(504, "provider_timeout"); }
+  const ct = upstream.headers.get("content-type") ?? "";
+  if (!upstream.ok || !ct.startsWith("image/")) throw new HttpError(502, "provider_failed");
+  return new Response(await upstream.arrayBuffer(), { status: 200, headers: { "content-type": ct, "cache-control": "no-store" } });
+}
+
+/** Called every minute (pg_cron or a scheduler) with the service-role key. Deletes expired rows and their files. */
+export async function handleCleanup(req: Request, ctx: Ctx): Promise<Response> {
+  const auth = req.headers.get("authorization") ?? "";
+  const key = ctx.env.serviceRoleKey;
+  if (!key || req.method !== "POST" || !(await timingSafe(auth, `Bearer ${key}`))) return json({ error: "unauthorized" }, 401);
+  const keys = await ctx.store.deleteExpiredShares();
+  if (keys.length) await ctx.blobs.remove(keys);
+  return json({ removed: keys.length });
+}
+async function timingSafe(a: string, b: string) { return (await sha256Hex(a)) === (await sha256Hex(b)); }

@@ -4,6 +4,7 @@ import type { CameraService, FaceCheck } from "../camera/types";
 import type { HairstylePreviewProvider } from "../provider/types";
 import type { Printer, ShareService } from "../services";
 import type { Lang } from "../i18n";
+import type { SessionLog } from "../api/adapters";
 
 export type Screen = "welcome" | "privacy" | "scan" | "gallery" | "result";
 export type PreviewStatus = "idle" | "loading" | "ready" | "error" | "unavailable";
@@ -15,6 +16,7 @@ export interface Deps {
   detector: () => FaceCheck;
   share: ShareService;
   printer: Printer;
+  sessions: SessionLog;
 }
 
 export interface SessionState {
@@ -50,17 +52,28 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const gen = useRef(0);
   const prevPreview = useRef<string | null>(null);
   const stateRef = useRef(initial);
+  const startedAt = useRef<number | null>(null);
 
   const track = (url: string) => { cleanups.current.push(() => URL.revokeObjectURL(url)); return url; };
   const stopStream = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
   const runCleanups = () => { cleanups.current.forEach((f) => f()); cleanups.current = []; };
 
   const wipe = useCallback(() => {
+    // Log an anonymous event (no image, no personal data) for sessions where the customer consented.
+    const c = stateRef.current;
+    if (c.consent && startedAt.current) {
+      deps.sessions.log({
+        startedAt: new Date(startedAt.current).toISOString(), endedAt: new Date().toISOString(),
+        styleId: c.styleId, colorHex: c.styleId ? HAIR_COLORS.find((x) => x.id === c.colorId)?.hex ?? null : null,
+        printed: c.printed, sentToPhone: c.sentToPhone,
+      });
+    }
+    startedAt.current = null;
     gen.current++;
     stopStream(); runCleanups();
     photo.current = null; preview.current = null; prevPreview.current = null;
     setState(initial);
-  }, []);
+  }, [deps.sessions]);
 
   const go = useCallback((screen: Screen) => {
     if (screen === "welcome") return wipe();
@@ -104,7 +117,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const actions = useMemo(() => ({
     deps, go, wipe,
     setLang: (lang: Lang) => setState((s) => ({ ...s, lang })),
-    agree: () => setState((s) => ({ ...s, consent: true, screen: "scan" })),
+    agree: () => { startedAt.current = Date.now(); setState((s) => ({ ...s, consent: true, screen: "scan" })); },
     attachStream: (s: MediaStream | null) => { stream.current = s; },
     capture: (blob: Blob) => {
       stopStream();

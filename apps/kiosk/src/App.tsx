@@ -14,11 +14,26 @@ import { MockProvider } from "./provider/mock";
 import { browserCamera } from "./camera/types";
 import { BrowserFaceCheck, alwaysReady } from "./camera/detector";
 import { mockShare, browserPrinter } from "./services";
+import { KioskApi, loadIdentity } from "./api/client";
+import { ApiCatalog, ApiSessions, ApiShare, HttpProvider, noSessionLog } from "./api/adapters";
+import { useFleet } from "./api/fleet";
+import { StaffPanel } from "./components/StaffPanel";
+
+const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+export const kioskApi = BASE ? new KioskApi(`${BASE.replace(/\/$/, "")}/functions/v1/kiosk`) : null;
 
 export function defaultDeps(): Deps {
   // ?detector=mock is a dev/e2e escape hatch only.
   const mock = import.meta.env.DEV && new URLSearchParams(location.search).get("detector") === "mock";
-  return { provider: new MockProvider(), catalog: seedCatalog, camera: browserCamera, detector: () => (mock ? alwaysReady : new BrowserFaceCheck()), share: mockShare, printer: browserPrinter };
+  const detector = () => (mock ? alwaysReady : new BrowserFaceCheck());
+  // Paired and configured: real catalog, share links and session events. Otherwise: self-contained demo mode.
+  if (kioskApi && loadIdentity()) {
+    return {
+      provider: import.meta.env.VITE_PREVIEW === "http" ? new HttpProvider(kioskApi) : new MockProvider(),
+      catalog: new ApiCatalog(kioskApi), camera: browserCamera, detector, share: new ApiShare(kioskApi), printer: browserPrinter, sessions: new ApiSessions(kioskApi),
+    };
+  }
+  return { provider: new MockProvider(), catalog: seedCatalog, camera: browserCamera, detector, share: mockShare, printer: browserPrinter, sessions: noSessionLog };
 }
 
 function useCountdown(active: boolean, ms: number) {
@@ -32,21 +47,30 @@ function useCountdown(active: boolean, ms: number) {
   return left;
 }
 
-function Flow({ idleMs, promptMs }: { idleMs: number; promptMs: number }) {
-  const { state, wipe } = useSession();
+function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: number }) {
+  const { state, wipe, deps } = useSession();
+  const [staff, setStaff] = useState(false);
+  const [idleMs, setIdleMs] = useState(idleDefault);
   const t = useT();
   const sc = state.screen;
   const { warning, dismiss } = useIdle({
     active: sc !== "welcome", withPrompt: sc === "scan" || sc === "gallery" || sc === "result", idleMs, promptMs, onReset: wipe,
   });
   const left = useCountdown(warning, promptMs);
+  // Admin Settings (idle timeout) arrive with the catalog; refreshed every time the kiosk returns to Welcome.
+  useEffect(() => {
+    if (sc !== "welcome") return;
+    void deps.catalog.load().then(() => { const s = deps.catalog.settings?.(); if (s) setIdleMs(Math.max(15, s.idleTimeoutS) * 1000); }).catch(() => {});
+  }, [sc, deps.catalog]);
+  useFleet(kioskApi && loadIdentity() ? kioskApi : null, sc === "welcome");
   return (
     <div className="kiosk-frame" data-testid="frame" data-screen={sc}>
-      {sc === "welcome" && <Welcome />}
+      {sc === "welcome" && <Welcome onStaff={() => setStaff(true)} />}
       {sc === "privacy" && <Privacy />}
       {sc === "scan" && <Scan />}
       {sc === "gallery" && <Gallery />}
       {sc === "result" && <Result />}
+      {staff && sc === "welcome" && <StaffPanel api={kioskApi} pin={import.meta.env.VITE_STAFF_PIN as string | undefined} onClose={() => setStaff(false)} />}
       {warning && (
         <div className="k-modal" role="alertdialog" aria-modal="true" aria-label={t.idle.title}>
           <div className="k-modal-card"><h2>{t.idle.title}</h2><p className="lead">{t.idle.body(left)}</p>

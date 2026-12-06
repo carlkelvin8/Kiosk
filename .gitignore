@@ -6,3 +6,7 @@ coverage
 .DS_Store
 playwright-report
 test-results
+.env.local
+.env
+supabase/.temp
+supabase/.branches

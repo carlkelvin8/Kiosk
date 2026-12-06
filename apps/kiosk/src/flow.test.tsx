@@ -9,6 +9,7 @@ import type { Deps } from "./session/session";
 const created = new Set<string>(); const revoked = new Set<string>();
 let n = 0;
 const stop = vi.fn();
+const log = vi.fn();
 
 function makeDeps(): Deps {
   return {
@@ -16,12 +17,12 @@ function makeDeps(): Deps {
     camera: { start: async () => ({ getTracks: () => [{ stop }] }) as unknown as MediaStream },
     provider: { generate: async () => new Blob(["preview"], { type: "image/jpeg" }) },
     share: { share: async () => ({ url: "https://example.test/r/abc" }) },
-    printer: { print: async () => {} },
+    printer: { print: async () => {} }, sessions: { log },
   };
 }
 
 beforeEach(() => {
-  created.clear(); revoked.clear(); stop.mockClear(); n = 0;
+  created.clear(); revoked.clear(); stop.mockClear(); log.mockClear(); n = 0;
   URL.createObjectURL = () => { const u = `blob:test/${++n}`; created.add(u); return u; };
   URL.revokeObjectURL = (u: string) => { revoked.add(u); };
   HTMLCanvasElement.prototype.getContext = (() => ({ translate() {}, scale() {}, drawImage() {} })) as never;
@@ -205,5 +206,35 @@ describe("usability and regressions", () => {
     fail = false;
     await u.click(again);
     await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
+  });
+});
+
+describe("anonymous session events", () => {
+  it("logs one event on wipe with only whitelisted fields, never an image", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: "Print" }));
+    await u.click(screen.getByRole("button", { name: "Delete my photo now" }));
+    expect(log).toHaveBeenCalledTimes(1);
+    const e = log.mock.calls[0][0];
+    expect(Object.keys(e).sort()).toEqual(["colorHex", "endedAt", "printed", "sentToPhone", "startedAt", "styleId"]);
+    expect(e).toMatchObject({ styleId: "layered-bob", colorHex: "#8E2A4D", printed: true, sentToPhone: false });
+    expect(JSON.stringify(e)).not.toMatch(/blob:|data:image/);
+    expect(Date.parse(e.endedAt)).toBeGreaterThanOrEqual(Date.parse(e.startedAt));
+  });
+  it("does not log when the customer declines consent", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "No thanks, go back" }));
+    expect(log).not.toHaveBeenCalled();
+  });
+  it("logs when an abandoned session is wiped by idle", async () => {
+    render(<App deps={makeDeps()} idleMs={400} promptMs={100} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await waitFor(() => expect(log).toHaveBeenCalledTimes(1), { timeout: 2000 });
+    expect(log.mock.calls[0][0].styleId).toBeNull();
   });
 });

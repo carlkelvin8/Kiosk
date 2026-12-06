@@ -40,7 +40,7 @@ export function Gallery() {
         {styles && !list.length && <p className="lead">{t.styles.empty}</p>}
         {list.map((s) => (
           <button key={s.id} className="k-style" aria-pressed={state.styleId === s.id} onClick={() => selectStyle(s.id)}>
-            <span className="k-thumb"><HairThumb styleId={s.id} hair={color.hex} thumbnailUrl={s.thumbnailUrl} /></span>
+            <span className="k-thumb"><HairThumb styleId={s.slug ?? s.id} hair={color.hex} thumbnailUrl={s.thumbnailUrl} /></span>
             <span className="k-style-name">{s.name}</span>
           </button>
         ))}

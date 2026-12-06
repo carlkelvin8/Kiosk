@@ -1,0 +1,83 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Blobs, CatalogStyle, Heartbeat, KioskRow, SessionInput, ShareRow, Store } from "./types.ts";
+
+function must<T>(r: { data: T; error: { message: string } | null }): T {
+  if (r.error) throw new Error(r.error.message);
+  return r.data;
+}
+
+export class SupabaseStore implements Store {
+  constructor(private db: SupabaseClient) {}
+
+  async pairByCode(code: string, secretHash: string) {
+    const r = await this.db.from("kiosks")
+      .update({ secret_hash: secretHash, pairing_code: null, reported_status: "online", last_seen_at: new Date().toISOString(), is_sample: false })
+      .eq("pairing_code", code).eq("retired", false).select("id, name").maybeSingle();
+    return must(r) as { id: string; name: string } | null;
+  }
+  async getKiosk(id: string): Promise<KioskRow | null> {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    const d = must(await this.db.from("kiosks").select("id, name, retired, secret_hash").eq("id", id).maybeSingle());
+    return d ? { id: d.id, name: d.name, retired: d.retired, secretHash: d.secret_hash } : null;
+  }
+  async catalog(kioskId: string): Promise<CatalogStyle[]> {
+    const [styles, overrides] = await Promise.all([
+      this.db.from("hair_styles").select("id, slug, name, category, thumbnail_url, sort_order").eq("enabled", true).order("sort_order"),
+      this.db.from("kiosk_styles").select("style_id, enabled").eq("kiosk_id", kioskId),
+    ]);
+    const off = new Set((must(overrides) ?? []).filter((o) => !o.enabled).map((o) => o.style_id));
+    return (must(styles) ?? []).filter((s) => !off.has(s.id)).map((s) => ({
+      id: s.id, slug: s.slug, name: s.name, category: s.category, thumbnailUrl: s.thumbnail_url, sortOrder: s.sort_order,
+    }));
+  }
+  async settings() {
+    const rows = must(await this.db.from("settings").select("key, value"));
+    return Object.fromEntries((rows ?? []).map((r) => [r.key, r.value]));
+  }
+  async heartbeat(kioskId: string, hb: Heartbeat, at: Date) {
+    must(await this.db.from("kiosks").update({
+      last_seen_at: at.toISOString(), version: hb.version, reported_status: hb.status, printer_ok: hb.printerOk, paper_low: hb.paperLow,
+    }).eq("id", kioskId));
+    must(await this.db.from("heartbeats").insert({ kiosk_id: kioskId, at: at.toISOString(), version: hb.version, status: hb.status, uptime_s: hb.uptimeS }));
+  }
+  async addSession(kioskId: string, s: SessionInput) {
+    must(await this.db.from("session_events").insert({
+      kiosk_id: kioskId, started_at: s.startedAt, ended_at: s.endedAt, style_id: s.styleId, color_hex: s.colorHex,
+      printed: s.printed, sent_to_phone: s.sentToPhone,
+    }));
+  }
+  async styleName(styleId: string) {
+    const d = must(await this.db.from("hair_styles").select("name").eq("id", styleId).maybeSingle());
+    return d?.name ?? null;
+  }
+  async addShare(row: ShareRow) {
+    must(await this.db.from("shared_results").insert({ kiosk_id: row.kioskId, token: row.token, object_key: row.objectKey, expires_at: row.expiresAt }));
+  }
+  async takeCommands(kioskId: string, at: Date) {
+    // Atomic claim: a command is returned to exactly one poll.
+    const d = must(await this.db.from("kiosk_commands").update({ delivered_at: at.toISOString() })
+      .eq("kiosk_id", kioskId).is("delivered_at", null).select("id, type").order("created_at"));
+    return d as Array<{ id: string; type: string }>;
+  }
+  async deleteExpiredShares() {
+    const d = must(await this.db.rpc("delete_expired_shares"));
+    return (d ?? []) as string[];
+  }
+}
+
+export class SupabaseBlobs implements Blobs {
+  constructor(private db: SupabaseClient, private bucket = "results") {}
+  async put(key: string, bytes: Uint8Array, contentType: string) {
+    const r = await this.db.storage.from(this.bucket).upload(key, bytes, { contentType, upsert: false });
+    if (r.error) throw new Error(r.error.message);
+  }
+  async signedUrl(key: string, seconds: number) {
+    const r = await this.db.storage.from(this.bucket).createSignedUrl(key, seconds);
+    if (r.error || !r.data) throw new Error(r.error?.message ?? "sign failed");
+    return r.data.signedUrl;
+  }
+  async remove(keys: string[]) {
+    const r = await this.db.storage.from(this.bucket).remove(keys);
+    if (r.error) throw new Error(r.error.message);
+  }
+}

@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { handleCleanup, handleKiosk } from "../functions/_shared/handlers.ts";
+import { sha256Hex } from "../functions/_shared/security.ts";
+import { JPEG, K1, ORIGIN, PNG, STYLE, STYLE2, form, req, setup } from "./memory.ts";
+
+async function paired(env = {}) {
+  const t = setup(env);
+  const res = await handleKiosk(req("POST", "/pair", { json: { code: "abcd-2345" } }), t.ctx);
+  const body = await res.json();
+  const auth = { "x-kiosk-id": body.kioskId as string, "x-kiosk-secret": body.secret as string };
+  return { ...t, body, auth, res };
+}
+
+describe("pairing", () => {
+  it("exchanges a one-time code for an id and secret, and stores only the hash", async () => {
+    const { res, body, store } = await paired();
+    expect(res.status).toBe(200);
+    expect(body.kioskId).toBe(K1);
+    expect(body.secret.length).toBeGreaterThanOrEqual(40);
+    expect(store.kiosks.get(K1)!.secretHash).toBe(await sha256Hex(body.secret));
+    expect(store.kiosks.get(K1)!.secretHash).not.toContain(body.secret);
+  });
+  it("a code works exactly once", async () => {
+    const { ctx } = await paired();
+    const again = await handleKiosk(req("POST", "/pair", { json: { code: "ABCD2345" } }), ctx);
+    expect(again.status).toBe(404);
+  });
+  it("rejects malformed and unknown codes the same way", async () => {
+    const { ctx } = setup();
+    for (const code of ["", "short", "ABCD234!", "ZZZZ2222", 12345]) {
+      const r = await handleKiosk(req("POST", "/pair", { json: { code } }), ctx);
+      expect([400, 404]).toContain(r.status);
+    }
+  });
+  it("rate-limits pairing attempts", async () => {
+    const { ctx } = setup();
+    let last = 0;
+    for (let i = 0; i < 12; i++) last = (await handleKiosk(req("POST", "/pair", { json: { code: "ZZZZ2222" } }), ctx)).status;
+    expect(last).toBe(429);
+  });
+});
+
+describe("authentication", () => {
+  it("rejects missing, wrong and retired credentials identically", async () => {
+    const { ctx, auth, store } = await paired();
+    const cases = [{}, { "x-kiosk-id": auth["x-kiosk-id"] }, { ...auth, "x-kiosk-secret": "nope" }, { ...auth, "x-kiosk-id": "00000000-0000-4000-8000-000000000000" }];
+    for (const headers of cases) {
+      const r = await handleKiosk(req("GET", "/catalog", { headers: headers as Record<string, string> }), ctx);
+      expect(r.status).toBe(401);
+      expect(await r.json()).toEqual({ error: "unauthorized" });
+    }
+    store.kiosks.get(K1)!.retired = true;
+    expect((await handleKiosk(req("GET", "/catalog", { headers: auth }), ctx)).status).toBe(401);
+  });
+});
+
+describe("catalog", () => {
+  it("returns enabled styles with settings, minus per-kiosk overrides", async () => {
+    const { ctx, auth, store } = await paired();
+    let r = await (await handleKiosk(req("GET", "/catalog", { headers: auth }), ctx)).json();
+    expect(r.styles.map((s: { slug: string }) => s.slug)).toEqual(["textured-crop", "pixie-cut"]);
+    expect(r.settings).toMatchObject({ idleTimeoutS: 60, photoRetentionMin: 15, defaultLanguage: "en", defaultTheme: "dark" });
+    store.overrides.push({ kioskId: K1, styleId: STYLE, enabled: false });
+    store.styles[1].enabled = false;
+    r = await (await handleKiosk(req("GET", "/catalog", { headers: auth }), ctx)).json();
+    expect(r.styles).toEqual([]);
+  });
+});
+
+describe("heartbeat", () => {
+  const hb = { version: "1.4.0", status: "online", uptime: 120 };
+  it("records last seen, version and printer flags", async () => {
+    const { ctx, auth, store } = await paired();
+    const r = await handleKiosk(req("POST", "/heartbeat", { json: { ...hb, paperLow: true }, headers: auth }), ctx);
+    expect(r.status).toBe(200);
+    const k = store.kiosks.get(K1)!;
+    expect(k.lastSeen).toEqual(store.now); expect(k.version).toBe("1.4.0"); expect(k.paperLow).toBe(true); expect(k.printerOk).toBe(true);
+  });
+  it("validates input", async () => {
+    const { ctx, auth } = await paired();
+    for (const bad of [{ ...hb, status: "hacked" }, { ...hb, uptime: -1 }, { ...hb, uptime: 1.5 }, { ...hb, version: "" }, { ...hb, paperLow: "yes" }, {}]) {
+      expect((await handleKiosk(req("POST", "/heartbeat", { json: bad, headers: auth }), ctx)).status).toBe(400);
+    }
+  });
+});
+
+describe("session events", () => {
+  const ok = { startedAt: "2026-12-07T09:58:00Z", endedAt: "2026-12-07T09:59:30Z", styleId: STYLE, colorHex: "#8E2A4D", printed: true, sentToPhone: false };
+  it("stores an anonymous event with only whitelisted fields", async () => {
+    const { ctx, auth, store } = await paired();
+    const r = await handleKiosk(req("POST", "/sessions", { json: { ...ok, photo: "data:image/png;base64,AAAA", name: "Juan" }, headers: auth }), ctx);
+    expect(r.status).toBe(201);
+    expect(Object.keys(store.sessions[0]).sort()).toEqual(["colorHex", "endedAt", "kioskId", "printed", "sentToPhone", "startedAt", "styleId"]);
+    expect(JSON.stringify(store.sessions)).not.toMatch(/Juan|data:image/);
+  });
+  it("rejects bad times, ids and colors", async () => {
+    const { ctx, auth } = await paired();
+    const bads = [
+      { ...ok, startedAt: "yesterday" }, { ...ok, startedAt: "2027-01-01T00:00:00Z" },
+      { ...ok, endedAt: "2026-12-07T09:00:00Z" }, { ...ok, endedAt: "2026-12-08T09:59:30Z" },
+      { ...ok, styleId: "not-a-uuid" }, { ...ok, colorHex: "red" }, { ...ok, printed: "true" },
+    ];
+    for (const b of bads) expect((await handleKiosk(req("POST", "/sessions", { json: b, headers: auth }), ctx)).status).toBe(400);
+  });
+  it("accepts a session with no style or end (abandoned)", async () => {
+    const { ctx, auth } = await paired();
+    const r = await handleKiosk(req("POST", "/sessions", { json: { startedAt: ok.startedAt }, headers: auth }), ctx);
+    expect(r.status).toBe(201);
+  });
+});
+
+describe("share link", () => {
+  it("stores the image privately and returns a signed URL that expires per Settings", async () => {
+    const { ctx, auth, store, blobs } = await paired();
+    store.config.photo_retention_min = "15";
+    const r = await handleKiosk(req("POST", "/share", { form: form({ preview: new Blob([JPEG], { type: "image/jpeg" }) }), headers: auth }), ctx);
+    expect(r.status).toBe(201);
+    const b = await r.json();
+    expect(b.url).toContain("exp=900");
+    expect(b.expiresAt).toBe("2026-12-07T10:15:00.000Z");
+    expect(store.shares).toHaveLength(1);
+    expect(blobs.files.size).toBe(1);
+    expect(store.shares[0].objectKey.startsWith(`${K1}/`)).toBe(true);
+  });
+  it("sniffs content: a text file labelled image/jpeg is refused", async () => {
+    const { ctx, auth, blobs } = await paired();
+    const r = await handleKiosk(req("POST", "/share", { form: form({ preview: new Blob(["<script>alert(1)</script>........"], { type: "image/jpeg" }) }), headers: auth }), ctx);
+    expect(r.status).toBe(415); expect(blobs.files.size).toBe(0);
+  });
+  it("rejects missing and oversize uploads", async () => {
+    const { ctx, auth } = await paired();
+    expect((await handleKiosk(req("POST", "/share", { form: form({ other: "x" }), headers: auth }), ctx)).status).toBe(400);
+    const big = new Uint8Array(5 * 1024 * 1024 + 1); big.set(JPEG);
+    expect((await handleKiosk(req("POST", "/share", { form: form({ preview: new Blob([big]) }), headers: auth }), ctx)).status).toBe(413);
+  });
+  it("caps retention at 60 minutes whatever the setting says", async () => {
+    const { ctx, auth, store } = await paired();
+    store.config.photo_retention_min = "99999";
+    const b = await (await handleKiosk(req("POST", "/share", { form: form({ preview: new Blob([PNG]) }), headers: auth }), ctx)).json();
+    expect(b.expiresAt).toBe("2026-12-07T11:00:00.000Z");
+  });
+  it("cleanup removes expired rows and files, keeps live ones, and needs the service key", async () => {
+    const { ctx, auth, store, blobs } = await paired({ serviceRoleKey: "svc-key" });
+    await handleKiosk(req("POST", "/share", { form: form({ preview: new Blob([JPEG]) }), headers: auth }), ctx);
+    const cleanup = (key?: string) => handleCleanup(new Request("https://x/cleanup", { method: "POST", headers: key ? { authorization: `Bearer ${key}` } : {} }), ctx);
+    expect((await cleanup()).status).toBe(401);
+    expect((await cleanup("wrong")).status).toBe(401);
+    expect(await (await cleanup("svc-key")).json()).toEqual({ removed: 0 }); // not expired yet
+    expect(blobs.files.size).toBe(1);
+    store.now = new Date("2026-12-07T10:15:01Z");
+    expect(await (await cleanup("svc-key")).json()).toEqual({ removed: 1 });
+    expect(blobs.files.size).toBe(0); expect(store.shares).toHaveLength(0);
+  });
+});
+
+describe("commands", () => {
+  it("delivers each command once", async () => {
+    const { ctx, auth, store } = await paired();
+    store.commands.push({ id: "c1", kioskId: K1, type: "restart" }, { id: "c2", kioskId: "other", type: "reload" });
+    const a = await (await handleKiosk(req("GET", "/commands", { headers: auth }), ctx)).json();
+    expect(a.commands).toEqual([{ id: "c1", type: "restart" }]);
+    const b = await (await handleKiosk(req("GET", "/commands", { headers: auth }), ctx)).json();
+    expect(b.commands).toEqual([]);
+  });
+});
+
+describe("preview proxy", () => {
+  const f = () => form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE2, colorHex: "#8E2A4D" });
+  it("is 501 until a provider is configured", async () => {
+    const { ctx, auth } = await paired();
+    expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx)).status).toBe(501);
+  });
+  it("forwards to the configured provider with the key kept server-side, and stores nothing", async () => {
+    const { ctx, auth, calls, blobs, store } = await paired({ previewUrl: "https://ai.example/preview", previewKey: "secret-key" });
+    const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(200); expect(r.headers.get("content-type")).toBe("image/jpeg");
+    expect(calls).toHaveLength(1);
+    expect((calls[0].init!.headers as Record<string, string>).Authorization).toBe("Bearer secret-key");
+    expect((calls[0].init!.body as FormData).get("style")).toBe("Pixie cut");
+    expect(blobs.files.size).toBe(0); expect(store.shares).toHaveLength(0);
+  });
+  it("maps provider failures to 502 and validates input", async () => {
+    const { ctx, auth } = await paired({ previewUrl: "https://ai.example/preview" });
+    ctx.fetch = (async () => new Response("oops", { status: 500 })) as typeof fetch;
+    expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx)).status).toBe(502);
+    expect((await handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG]), styleId: "x", colorHex: "#8E2A4D" }), headers: auth }), ctx)).status).toBe(400);
+    expect((await handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG]), styleId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", colorHex: "#8E2A4D" }), headers: auth }), ctx)).status).toBe(404);
+  });
+});
+
+describe("cors and routing", () => {
+  it("echoes only configured origins, answers preflight, never uses *", async () => {
+    const { ctx } = setup();
+    const pre = await handleKiosk(new Request("https://x/kiosk/catalog", { method: "OPTIONS", headers: { origin: ORIGIN } }), ctx);
+    expect(pre.status).toBe(204); expect(pre.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    const evil = await handleKiosk(new Request("https://x/kiosk/catalog", { method: "OPTIONS", headers: { origin: "https://evil.example" } }), ctx);
+    expect(evil.headers.get("access-control-allow-origin")).toBeNull();
+    const err = await handleKiosk(req("GET", "/catalog"), ctx);
+    expect(err.headers.get("access-control-allow-origin")).toBe(ORIGIN); // errors still readable by the kiosk
+  });
+  it("404s unknown routes and bad JSON", async () => {
+    const { ctx, auth } = await paired();
+    expect((await handleKiosk(req("GET", "/nope", { headers: auth }), ctx)).status).toBe(404);
+    const bad = new Request("https://x/functions/v1/kiosk/heartbeat", { method: "POST", headers: { ...auth, origin: ORIGIN }, body: "{not json" });
+    expect((await handleKiosk(bad, ctx)).status).toBe(400);
+  });
+});
