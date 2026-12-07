@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth, useLoad } from "../api/context";
 import { busyTimes, daysAgo, funnel, popularColors, popularStyles } from "../api/insights";
+import { ColumnChart } from "../components/charts";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote } from "../components/ui";
 
@@ -17,9 +18,12 @@ export function Insights() {
   const times = busyTimes(rows);
   return (
     <>
-      <TopBar title="Insights" subtitle="What customers choose and when they come. Counts only, no personal data.">
-        <label className="inline">Period <select value={period} onChange={(e) => setPeriod(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></label>
-      </TopBar>
+      <TopBar title="Insights" subtitle="What customers choose and when they come. Counts only, no personal data." />
+      <div className="filterbar">
+        <div className="segmented" role="radiogroup" aria-label="Period">
+          {[7, 30, 90].map((d) => <button key={d} type="button" role="radio" aria-checked={period === d} onClick={() => setPeriod(d)}><span className="hide-sm">Last </span>{d} days</button>)}
+        </div>
+      </div>
       <ErrorNote message={r.error} retry={r.reload} />
       {!r.loading && rows.length === 0 && <Empty>No sessions in this period.</Empty>}
       {rows.length > 0 && (
@@ -45,11 +49,13 @@ export function Insights() {
           </section>
           <section className="card grow2" aria-labelledby="hours-h">
             <h2 id="hours-h">Busiest hours</h2>
-            <Ranks items={times.hours.map((n, h) => ({ label: hourLabel(h), n, note: String(n) })).filter((x) => x.n > 0)} />
+            <p className="sub">Sessions started in each hour of the day.</p>
+            <ColumnChart name="Sessions by hour" noun="sessions" data={times.hours.map((n, h) => ({ label: h % 3 === 0 ? hourLabel(h).replace(" ", "") : "", full: `${hourLabel(h)} to ${hourLabel((h + 1) % 24)}`, value: n }))} />
           </section>
           <section className="card grow2" aria-labelledby="days-h">
             <h2 id="days-h">Busiest days</h2>
-            <Ranks items={times.days.map((n, d) => ({ label: WEEKDAYS[d], n, note: String(n) }))} />
+            <p className="sub">Sessions by day of the week.</p>
+            <ColumnChart name="Sessions by weekday" noun="sessions" data={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: WEEKDAYS[d], full: WEEKDAYS[d], value: times.days[d] }))} />
           </section>
         </div>
       )}

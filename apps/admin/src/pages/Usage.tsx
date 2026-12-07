@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
-import { daysAgo, downloadCsv, previewSummary, toCsv } from "../api/insights";
+import { dayLabels, daysAgo, downloadCsv, previewSummary, toCsv } from "../api/insights";
 import { countImages } from "../api/types";
+import { AreaChart, SegmentBar, StatTile } from "../components/charts";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote } from "../components/ui";
@@ -16,6 +17,9 @@ export function Usage() {
   const results = previewSummary(stats.data ?? []);
   const kioskPage = usePaged(results.kiosks);
   const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images"], (u.data ?? []).map((d) => [d.day, d.images])));
+  // Last 30 local days, oldest first, with empty days as zero.
+  const byDay = new Map((u.data ?? []).map((d) => [d.day, d.images]));
+  const trend = Array.from({ length: 30 }, (_, i) => daysAgo(29 - i)).map((day) => ({ ...dayLabels(day, 30), value: byDay.get(day) ?? 0 }));
   const n = u.data ? countImages(u.data, new Date().toISOString().slice(0, 10)) : null;
 
   return (
@@ -24,20 +28,29 @@ export function Usage() {
       <ErrorNote message={u.error} retry={u.reload} />
       {n && (
         <div className="kpis">
-          <div className="kpi"><span className="muted">Images today</span><span className="big">{n.today}</span></div>
-          <div className="kpi"><span className="muted">Images this month</span><span className="big">{n.month}</span></div>
-          <div className="kpi"><span className="muted">Images generated</span><span className="big">{n.total}</span><span className="muted note">All recorded days</span></div>
+          <StatTile label="Images today" value={n.today.toLocaleString("en")} trend={trend.slice(-14).map((d) => d.value)} />
+          <StatTile label="Images this month" value={n.month.toLocaleString("en")} />
+          <StatTile label="Images generated" value={n.total.toLocaleString("en")}><span className="muted">All recorded days</span></StatTile>
+          <StatTile label="Preview success" value={results.ok + results.failed ? `${Math.round((results.ok / (results.ok + results.failed)) * 100)}%` : "–"}><span className="muted">Last {period === 1 ? "day" : `${period} days`}</span></StatTile>
         </div>
+      )}
+      {u.data && (
+        <section className="card" aria-labelledby="trend-h">
+          <div><h2 id="trend-h">Images per day</h2><p className="sub">AI previews made in the last 30 days.</p></div>
+          <AreaChart name="Images per day" noun="images" data={trend} />
+        </section>
       )}
       <section className="card" aria-labelledby="res-h">
         <div className="cardhead">
           <h2 id="res-h">Preview results</h2>
-          <label className="inline">Period <select value={period} onChange={(e) => { setPeriod(Number(e.target.value)); kioskPage.setPage(0); }}><option value={1}>Today</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select></label>
+          <div className="segmented" role="radiogroup" aria-label="Period">
+            {([[1, "Today"], [7, "7 days"], [30, "30 days"]] as const).map(([d, label]) => <button key={d} type="button" role="radio" aria-checked={period === d} onClick={() => { setPeriod(d); kioskPage.setPage(0); }}>{label}</button>)}
+          </div>
         </div>
         <ErrorNote message={stats.error} retry={stats.reload} />
         {results.ok + results.failed === 0 ? <Empty>No previews recorded in this period.</Empty> : (
           <>
-            <p>{results.ok} succeeded, {results.failed} failed ({Math.round((results.ok / (results.ok + results.failed)) * 100)}% success).</p>
+            <SegmentBar name="Preview results" parts={[{ label: "Succeeded", value: results.ok, tone: "ok" }, { label: "Failed", value: results.failed, tone: "warn" }]} />
             {results.reasons.length > 0 && <ul className="checklist">{results.reasons.map((r) => <li key={r.code}><strong>{r.n}</strong> · {r.label}</li>)}</ul>}
             <div className="tablewrap"><table className="table"><thead><tr><th>Kiosk</th><th>Succeeded</th><th>Failed</th></tr></thead>
               <tbody>{kioskPage.rows.map((k) => <tr key={k.id}><td><strong>{k.name}</strong></td><td>{k.ok}</td><td>{k.failed}</td></tr>)}</tbody></table></div>
