@@ -21,6 +21,8 @@ export interface Store {
   ackCommands(kioskId: string, ids: string[], at: Date): Promise<void>;
   /** Counts one preview against today's per-kiosk cap. False when the cap is already reached. */
   usePreview(kioskId: string, cap: number): Promise<boolean>;
+  /** Adds one preview result ("ok" or an error code) to today's totals for the kiosk. */
+  recordPreview(kioskId: string, outcome: string): Promise<void>;
   expiredShareKeys(): Promise<string[]>;
   forgetShares(keys: string[]): Promise<void>;
   purgeOldHeartbeats(): Promise<void>;

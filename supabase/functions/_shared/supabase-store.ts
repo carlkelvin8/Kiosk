@@ -77,6 +77,9 @@ export class SupabaseStore implements Store {
   async usePreview(kioskId: string, cap: number) {
     return must(await this.db.rpc("bump_preview_usage", { p_kiosk: kioskId, p_cap: cap })) as boolean;
   }
+  async recordPreview(kioskId: string, outcome: string) {
+    must(await this.db.rpc("record_preview_outcome", { p_kiosk: kioskId, p_outcome: outcome }));
+  }
   async expiredShareKeys() {
     const d = must(await this.db.from("shared_results").select("object_key").lte("expires_at", new Date().toISOString()));
     return (d ?? []).map((r: { object_key: string }) => r.object_key);

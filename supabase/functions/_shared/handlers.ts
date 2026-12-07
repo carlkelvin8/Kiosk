@@ -251,7 +251,20 @@ async function preview(req: Request, kioskId: string, ctx: Ctx) {
   const styleName = await ctx.store.styleName(styleId);
   if (!styleName) throw new HttpError(404, "unknown_style");
   // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
-  if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) throw new HttpError(429, "daily_limit");
+  const outcome = (code: string) => ctx.store.recordPreview(kioskId, code).catch((e) => console.error("outcome not recorded", (e as Error).message));
+  if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) { await outcome("daily_limit"); throw new HttpError(429, "daily_limit"); }
+  try {
+    const res = await generate(ctx, provider, { bytes, type, styleName, styleId, colorHex, colorName });
+    await outcome("ok");
+    return res;
+  } catch (e) {
+    await outcome(e instanceof HttpError && /^[a-z_]{1,40}$/.test(e.message) ? e.message : "server_error");
+    throw e;
+  }
+}
+
+async function generate(ctx: Ctx, provider: "gemini" | "openai" | "http", p: { bytes: Uint8Array; type: string; styleName: string; styleId: string; colorHex: string; colorName?: string }): Promise<Response> {
+  const { bytes, type, styleName, styleId, colorHex, colorName } = p;
   if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex, colorName);
   if (provider === "openai") return openai(ctx, bytes, type, styleName, colorHex, colorName);
 

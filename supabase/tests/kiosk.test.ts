@@ -179,6 +179,17 @@ describe("preview proxy", () => {
     expect((calls[0].init!.body as FormData).get("style")).toBe("Pixie cut");
     expect(blobs.files.size).toBe(0); expect(store.shares).toHaveLength(0);
   });
+  it("records each preview result per kiosk, and a failure to record never breaks the preview", async () => {
+    const ok = await paired({ previewUrl: "https://ai.example/preview" });
+    await handleKiosk(req("POST", "/preview", { form: f(), headers: ok.auth }), ok.ctx);
+    expect(ok.store.outcomes).toEqual([[K1, "ok"]]);
+    ok.ctx.fetch = async () => new Response("nope", { status: 500 });
+    await handleKiosk(req("POST", "/preview", { form: f(), headers: ok.auth }), ok.ctx);
+    expect(ok.store.outcomes.at(-1)).toEqual([K1, "provider_failed"]);
+    ok.ctx.fetch = async () => new Response(new Uint8Array([1]), { status: 200, headers: { "content-type": "image/jpeg" } });
+    ok.store.recordPreview = async () => { throw new Error("table missing"); };
+    expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: ok.auth }), ok.ctx)).status).toBe(200);
+  });
   it("maps provider failures to 502 and validates input", async () => {
     const { ctx, auth } = await paired({ previewUrl: "https://ai.example/preview" });
     ctx.fetch = (async () => new Response("oops", { status: 500 })) as typeof fetch;
