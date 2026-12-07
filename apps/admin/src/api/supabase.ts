@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Usage, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, validateSettings, withActualCosts, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Usage, type Range, type PreviewStat, type ActivityRow } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -143,11 +143,16 @@ export class SupabaseAdminApi implements AdminApi {
     const price = ok(await this.db.from("settings").select("value").eq("key", "ai_cost_per_image_usd").maybeSingle()) as Row | null;
     const days = ok(await this.db.from("ai_usage_daily").select("day, n, cost_usd").order("day", { ascending: false }).limit(1000)) as Row[];
     const reloads = ok(await this.db.from("ai_reloads").select("id, amount_usd, created_at").order("created_at", { ascending: false })) as Row[];
-    return {
+    const estimate: Usage = {
+      source: "estimate",
       costPerImageUsd: Number(price?.value ?? 0.07),
       days: days.map((d) => ({ day: d.day, images: d.n, costUsd: Number(d.cost_usd) })),
       reloads: reloads.map((r) => ({ id: r.id, amountUsd: Number(r.amount_usd), at: r.created_at })),
     };
+    const r = await this.db.functions.invoke("ai-costs", { method: "POST" });
+    // 502 means the function ran but OpenAI refused it. Anything else (not deployed, no key) is just "no actual costs".
+    if (r.error) return (r.error as { context?: Response }).context?.status === 502 ? { ...estimate, source: "error" } : estimate;
+    return r.data?.configured ? withActualCosts(estimate, r.data, new Date().toISOString().slice(0, 10)) : estimate;
   }
   async addReload(amountUsd: number) { ok(await this.db.from("ai_reloads").insert({ amount_usd: amountUsd })); }
   async deleteReload(id: string) { ok(await this.db.from("ai_reloads").delete().eq("id", id)); }

@@ -16,7 +16,10 @@ export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
 export interface Reload { id: string; amountUsd: number; at: string }
 export interface UsageDay { day: string; images: number; costUsd: number }
-export interface Usage { costPerImageUsd: number; days: UsageDay[]; reloads: Reload[] }
+/** Where the costs come from: OpenAI itself, our price x images, or estimates because OpenAI could not be read. */
+export type CostSource = "openai" | "estimate" | "error";
+export interface Usage { costPerImageUsd: number; days: UsageDay[]; reloads: Reload[]; source?: CostSource }
+export interface ActualCosts { from: string; days: Array<{ day: string; costUsd: number }> }
 /** Inclusive local days, YYYY-MM-DD. */
 export interface Range { from?: string; to?: string }
 export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
@@ -40,7 +43,19 @@ export function validateSettings(s: Settings): string | null {
   return null;
 }
 
-/** Estimated budget. Spend counts from the day of the first reload, so older testing is not charged against it. */
+/**
+ * Replace estimated costs with what OpenAI billed. Days before `actual.from` keep the estimate, and so does
+ * today until OpenAI has reported it, so a late report never looks like free images.
+ */
+export function withActualCosts(u: Usage, actual: ActualCosts, today: string): Usage {
+  const billed = new Map(actual.days.map((d) => [d.day, d.costUsd]));
+  const days = u.days.map((d) => (d.day < actual.from ? d : { ...d, costUsd: billed.get(d.day) ?? (d.day === today ? d.costUsd : 0) }));
+  const known = new Set(u.days.map((d) => d.day));
+  for (const [day, costUsd] of billed) if (!known.has(day)) days.push({ day, images: 0, costUsd });
+  return { ...u, source: "openai", days: days.sort((a, b) => b.day.localeCompare(a.day)) };
+}
+
+/** Budget. Spend counts from the day of the first reload, so older testing is not charged against it. */
 export function summarizeUsage(u: Usage, today: string) {
   const since = u.reloads.map((r) => r.at.slice(0, 10)).sort()[0] ?? null;
   const loaded = u.reloads.reduce((a, r) => a + r.amountUsd, 0);

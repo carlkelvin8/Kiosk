@@ -22,7 +22,10 @@ export function Usage() {
   const stats = useLoad(() => api.previewStats(daysAgo(period - 1)), [api, period], 30_000);
   const results = previewSummary(stats.data ?? []);
   const kioskPage = usePaged(results.kiosks);
-  const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images", "Estimated cost USD"], (u.data?.days ?? []).map((d) => [d.day, d.images, Number(d.costUsd.toFixed(4))])));
+  const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images", `${costLabel} USD`], (u.data?.days ?? []).map((d) => [d.day, d.images, Number(d.costUsd.toFixed(4))])));
+  const actual = u.data?.source === "openai";
+  const kind = actual ? "actual" : "estimate";
+  const costLabel = actual ? "Cost" : "Estimated cost";
   const s = u.data ? summarizeUsage(u.data, new Date().toISOString().slice(0, 10)) : null;
   const left = s && s.loaded ? Math.min(100, Math.max(0, (s.remaining / s.loaded) * 100)) : 0;
   const amountOk = Number(amount) > 0 && Number(amount) <= 10_000;
@@ -34,13 +37,15 @@ export function Usage() {
 
   return (
     <>
-      <TopBar title="Usage" subtitle="AI image generations and the estimated credit left. The exact balance is in your OpenAI billing page." />
+      <TopBar title="Usage" subtitle={actual ? "Spend is read from OpenAI and can lag by a few minutes. Credit left is your recorded reloads minus that spend." : "AI image generations and the estimated credit left. The exact balance is in your OpenAI billing page."} />
       <ErrorNote message={u.error} retry={u.reload} />
+      {u.data?.source === "error" && <p className="errnote" role="alert">Couldn't read costs from OpenAI, so these are estimates. Check the OPENAI_ADMIN_KEY secret in Supabase.</p>}
+      {u.data?.source === "estimate" && canEdit && <p className="sub">These are estimates. To show actual spend, add the OPENAI_ADMIN_KEY secret in Supabase.</p>}
       {s && (
         <>
           <div className="kpis">
-            <div className="kpi"><span className="muted">Credit left (estimate)</span><span className="big">{s.loaded ? money(s.remaining) : "–"}</span><span className="muted note">{s.loaded ? `of ${money(s.loaded)} · about ${s.imagesLeft} images` : "Record a reload to start"}</span></div>
-            <div className="kpi"><span className="muted">Spent (estimate)</span><span className="big">{money(s.spent)}</span><span className="muted note">{s.since ? `Since ${s.since}` : "Not tracking yet"}</span></div>
+            <div className="kpi"><span className="muted">Credit left ({kind})</span><span className="big">{s.loaded ? money(s.remaining) : "–"}</span><span className="muted note">{s.loaded ? `of ${money(s.loaded)} · about ${s.imagesLeft} images` : "Record a reload to start"}</span></div>
+            <div className="kpi"><span className="muted">Spent ({kind})</span><span className="big">{money(s.spent)}</span><span className="muted note">{s.since ? `Since ${s.since}` : "Not tracking yet"}</span></div>
             <div className="kpi"><span className="muted">Images today</span><span className="big">{s.imagesToday}</span><span className="muted note">{s.imagesMonth} this month</span></div>
             <div className="kpi"><span className="muted">Images generated</span><span className="big">{s.imagesTotal}</span><span className="muted note">All recorded days</span></div>
           </div>
@@ -96,7 +101,7 @@ export function Usage() {
         <section className="card" aria-labelledby="daily-h">
           <div className="cardhead"><h2 id="daily-h">Daily generations</h2><Button variant="secondary" auto disabled={!u.data.days.length} onClick={exportDays}>Export CSV</Button></div>
           {u.data.days.length === 0 ? <Empty>No images generated yet.</Empty> : (
-            <div className="tablewrap"><table className="table"><thead><tr><th>Day</th><th>Images</th><th>Estimated cost</th></tr></thead>
+            <div className="tablewrap"><table className="table"><thead><tr><th>Day</th><th>Images</th><th>{costLabel}</th></tr></thead>
               <tbody>{days.rows.map((d) => <tr key={d.day}><td>{d.day}</td><td>{d.images}</td><td className="muted">{money(d.costUsd)}</td></tr>)}</tbody></table></div>
           )}
           <Pager {...days} noun="days" />
