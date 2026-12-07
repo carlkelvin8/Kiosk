@@ -7,11 +7,11 @@ const iso = (s: number) => new Date(base.getTime() - s * 1000).toISOString();
 
 describe("deriveStatus", () => {
   const k = (s: number | null, rep = "online", retired = false) => ({ lastSeenAt: s === null ? null : iso(s), reportedStatus: rep, retired });
-  it("is online under 90 seconds and offline after", () => {
+  it("is online under 150 seconds and offline after", () => {
     expect(deriveStatus(k(0), base)).toBe("online");
-    expect(deriveStatus(k(89), base)).toBe("online");
-    expect(deriveStatus(k(90), base)).toBe("online");
-    expect(deriveStatus(k(91), base)).toBe("offline");
+    expect(deriveStatus(k(149), base)).toBe("online");
+    expect(deriveStatus(k(150), base)).toBe("online");
+    expect(deriveStatus(k(151), base)).toBe("offline");
   });
   it("is offline when never seen, updating when reported, retired wins", () => {
     expect(deriveStatus(k(null), base)).toBe("offline");
@@ -46,7 +46,7 @@ describe("DemoAdminApi", () => {
     api.simulateHeartbeat("k1");
     const status = async () => (await api.fleet()).find((k) => k.id === "k1")!.status;
     expect(await status()).toBe("online");
-    t += 89_000; expect(await status()).toBe("online");
+    t += 149_000; expect(await status()).toBe("online");
     t += 2_000; expect(await status()).toBe("offline");
     api.simulateHeartbeat("k1"); expect(await status()).toBe("online");
   });

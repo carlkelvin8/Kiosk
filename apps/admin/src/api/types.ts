@@ -16,9 +16,9 @@ export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
 export type CommandType = "restart" | "reload";
 
-export const ONLINE_WINDOW_S = 90;
+export const ONLINE_WINDOW_S = 150;
 
-/** Same rule as public.fleet() in SQL: online under 90 seconds, offline otherwise, updating when the kiosk says so. */
+/** Same rule as public.fleet() in SQL: online under 150 seconds, offline otherwise, updating when the kiosk says so. */
 export function deriveStatus(k: { lastSeenAt: string | null; reportedStatus: string; retired: boolean }, now: Date): FleetStatus {
   if (k.retired) return "retired";
   if (!k.lastSeenAt || now.getTime() - Date.parse(k.lastSeenAt) > ONLINE_WINDOW_S * 1000) return "offline";
