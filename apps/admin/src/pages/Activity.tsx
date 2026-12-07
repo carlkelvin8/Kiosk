@@ -9,7 +9,7 @@ const WHAT: Record<string, string> = { kiosks: "kiosk", hair_styles: "hairstyle"
 export function Activity() {
   const { api } = useAuth();
   const log = useLoad(() => api.activity(), [api], 30_000);
-  const paged = usePaged(log.data ?? [], 15);
+  const paged = usePaged(log.data ?? []);
   return (
     <>
       <TopBar title="Activity" subtitle="Who changed what in this dashboard. Newest first." />

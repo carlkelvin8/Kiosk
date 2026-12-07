@@ -22,7 +22,7 @@ export function Hairstyles() {
   const all = styles.data ?? [];
   const q = query.trim().toLowerCase();
   const list = all.filter((s) => (cat === "ALL" || s.category === cat) && s.name.toLowerCase().includes(q));
-  const paged = usePaged(list, 12);
+  const paged = usePaged(list);
 
   return (
     <>

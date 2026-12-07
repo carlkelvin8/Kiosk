@@ -17,11 +17,11 @@ export function Usage() {
   const [amount, setAmount] = useState("");
   const [price, setPrice] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ id: string; amountUsd: number } | null>(null);
-  const days = usePaged(u.data?.days ?? [], 10);
+  const days = usePaged(u.data?.days ?? []);
   const [period, setPeriod] = useState(7);
   const stats = useLoad(() => api.previewStats(daysAgo(period - 1)), [api, period], 30_000);
   const results = previewSummary(stats.data ?? []);
-  const kioskPage = usePaged(results.kiosks, 10);
+  const kioskPage = usePaged(results.kiosks);
   const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images", "Estimated cost USD"], (u.data?.days ?? []).map((d) => [d.day, d.images, Number(d.costUsd.toFixed(4))])));
   const s = u.data ? summarizeUsage(u.data, new Date().toISOString().slice(0, 10)) : null;
   const left = s && s.loaded ? Math.min(100, Math.max(0, (s.remaining / s.loaded) * 100)) : 0;

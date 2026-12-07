@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Button } from "@hairapp/ui";
 
+/** Rows per page, the same on every dashboard list. */
+export const PAGE_SIZE = 20;
+
 /** Client-side paging. The page is clamped, so a list that shrinks (filter, refresh, delete) never shows an empty page. */
-export function usePaged<T>(items: T[], size: number) {
+export function usePaged<T>(items: T[], size = PAGE_SIZE) {
   const [page, setPage] = useState(0);
   const [wanted, setWanted] = useState<((x: T) => boolean) | null>(null);
   const pages = Math.max(1, Math.ceil(items.length / size));

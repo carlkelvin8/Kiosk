@@ -23,7 +23,8 @@ export function Overview() {
   const { run } = useAction();
 
   const rows = useMemo(() => (fleet.data ?? []).filter((k) => (tab === "all" ? true : tab === "online" ? k.status === "online" || k.status === "updating" : needsAttention(k))), [fleet.data, tab]);
-  const paged = usePaged(rows, 10);
+  const paged = usePaged(rows);
+  const alertPage = usePaged(alerts.data ?? []);
   const o = stats.data;
   const refreshAll = () => { void stats.reload(); void fleet.reload(); void alerts.reload(); };
 
@@ -101,11 +102,12 @@ export function Overview() {
             <h2 id="al-h">Alerts</h2>
             <ErrorNote message={alerts.error} retry={alerts.reload} />
             {alerts.data && alerts.data.length === 0 && <Empty>All clear. No alerts.</Empty>}
-            <ul className="alerts">
-              {(alerts.data ?? []).map((a, i) => (
+            <ul className="alerts scroll" tabIndex={0} aria-label="Alert list">
+              {alertPage.rows.map((a, i) => (
                 <li key={`${a.kioskId}-${a.kind}-${i}`}><span className="dot" data-status={a.kind === "update" ? "updating" : "offline"} aria-hidden="true" /><div><strong>{a.kioskName}</strong><small>{a.message}</small></div></li>
               ))}
             </ul>
+            <Pager {...alertPage} noun="alerts" />
           </section>
         </div>
       </div>

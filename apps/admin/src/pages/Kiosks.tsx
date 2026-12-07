@@ -12,7 +12,7 @@ export function Kiosks() {
   const [showRetired, setShowRetired] = useState(false);
   const [adding, setAdding] = useState(false);
   const list = useLoad(() => api.fleet(showRetired), [api, showRetired], 15_000);
-  const paged = usePaged(list.data ?? [], 10);
+  const paged = usePaged(list.data ?? []);
   return (
     <>
       <TopBar title="Kiosks" subtitle="Every kiosk in the fleet. Open one to rename it, pair it or send a command.">
