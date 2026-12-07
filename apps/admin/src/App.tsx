@@ -11,6 +11,8 @@ import { KioskDetail, Kiosks } from "./pages/Kiosks";
 import { Sessions } from "./pages/Sessions";
 import { Settings } from "./pages/Settings";
 import { Usage } from "./pages/Usage";
+import { Insights } from "./pages/Insights";
+import { Activity } from "./pages/Activity";
 
 function Gate() {
   const { me, ready } = useAuth();
@@ -24,7 +26,9 @@ function Gate() {
         <Route path="kiosks/:id" element={<KioskDetail />} />
         <Route path="hairstyles" element={<Hairstyles />} />
         <Route path="sessions" element={<Sessions />} />
+        <Route path="insights" element={<Insights />} />
         <Route path="usage" element={<Usage />} />
+        {me.role === "admin" && <Route path="activity" element={<Activity />} />}
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
