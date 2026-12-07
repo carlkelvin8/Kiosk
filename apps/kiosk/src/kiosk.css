@@ -133,6 +133,12 @@ body { background: var(--bg); }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .k-cam-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem; background: var(--surface); text-align: center; padding: 4rem; font-size: 3rem; }
 .k-cam-err p { margin: 0; }
+.k-campick { display: flex; align-items: center; gap: 1.6rem; font-size: 2.6rem; color: var(--muted); }
+.k-campick select { font: inherit; font-size: 2.6rem; padding: 1rem 1.6rem; border-radius: 1.2rem; border: 2px solid var(--line, #ccc); background: var(--surface); color: inherit; max-width: 60vw; }
+.k-camdebug { margin: 2rem auto 0; max-width: 90%; font: 1.8rem/1.4 ui-monospace, monospace; background: #111; color: #9f9; padding: 1.6rem; border-radius: 1rem; text-align: left; overflow: auto; max-height: 40vh; }
+.k-camdebug pre { margin: .8rem 0; white-space: pre-wrap; font-size: 1.6rem; }
+.k-camdebug ul { margin: .4rem 0; padding-left: 2rem; }
+.k-camdebug button { font: inherit; margin-right: .8rem; }
 .k-cam[data-ready="true"] .k-face { border-color: var(--accent); }
 .k-hint { position: absolute; left: 50%; top: 11rem; transform: translateX(-50%); padding: .9rem 2rem; border-radius: 3rem; background: var(--bg); font-size: 2.4rem; font-weight: 600; white-space: nowrap; animation: k-float 2.4s ease-in-out infinite; pointer-events: none; }
 .k-handle { cursor: grab; }

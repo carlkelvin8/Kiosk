@@ -120,7 +120,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/ask staff/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/camera is busy/i);
     expect(screen.getByTestId("cam-error")).toHaveTextContent("Code: NotReadableError");
     fail = false;
     await u.click(screen.getByRole("button", { name: "Try again" }));

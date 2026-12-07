@@ -18,6 +18,16 @@ export const fil: Dict = {
     denied: "Hindi namin makita ang camera. Magtanong sa staff.", starting: "Binubuksan ang camera…", captureLabel: "Kumuha ng litrato", again: "Subukan ulit",
     coach: { light: "Humanap ng mas maliwanag na lugar", face: "Ilagay ang mukha sa loob ng oval", still: "Huwag gumalaw…", ready: "Perpekto. Pindutin para kumuha", count: "Humanda…" },
     flash: "Nakuhanan na",
+    err: {
+      NotAllowedError: "Naka-block ang camera. Staff: payagan ang camera para sa site na ito sa browser settings.",
+      NotFoundError: "Walang nakitang camera. Staff: tingnan kung nakasaksak ang camera.",
+      NotReadableError: "Busy o hindi sumasagot ang camera. Staff: isara ang ibang camera app o isaksak ulit ang camera.",
+      OverconstrainedError: "Hindi kaya ng camera ang hinihinging mode. Staff: pumili ng ibang camera.",
+      NoCameraApi: "Hindi magamit ng browser na ito ang camera. Staff: gumamit ng updated na Google Chrome.",
+      noFrames: "Naka-on ang camera pero walang larawan. Staff: pumili ng ibang camera sa ibaba o isaksak ulit.",
+      paused: "Huminto saglit ang camera. Hinihintay na bumalik…",
+    },
+    pickCamera: "Camera",
   },
   styles: {
     h1: "Piliin ang", h2: "istilo mo.", any: "Lahat", lengthLabel: "Haba ng buhok", textureLabel: "Tekstura ng buhok", short: "Maikli", medium: "Katamtaman", long: "Mahaba", straight: "Tuwid", wavy: "Alon", curly: "Kulot", coily: "Kinky", noMatch: "Walang tugma. Subukan ang \"Lahat\".",

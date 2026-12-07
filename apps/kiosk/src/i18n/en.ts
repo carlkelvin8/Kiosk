@@ -16,6 +16,16 @@ export const en = {
     denied: "We can't see the camera. Please ask staff for help.", starting: "Starting camera…", captureLabel: "Capture photo", again: "Try again",
     coach: { light: "Find a brighter spot", face: "Put your face inside the oval", still: "Hold still…", ready: "Perfect. Tap to capture", count: "Get ready…" },
     flash: "Photo taken",
+    err: {
+      NotAllowedError: "Camera access is blocked. Staff: allow the camera for this site in the browser settings.",
+      NotFoundError: "No camera found. Staff: check that the camera is plugged in.",
+      NotReadableError: "The camera is busy or not responding. Staff: close other camera apps or replug the camera.",
+      OverconstrainedError: "This camera does not support the requested mode. Staff: pick another camera.",
+      NoCameraApi: "This browser cannot use the camera. Staff: use an up-to-date Google Chrome.",
+      noFrames: "The camera is on but sends no picture. Staff: pick another camera below or replug it.",
+      paused: "The camera paused. Waiting for it to come back…",
+    },
+    pickCamera: "Camera",
   },
   styles: {
     h1: "Choose your", h2: "look.", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
