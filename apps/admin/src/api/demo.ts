@@ -1,4 +1,4 @@
-import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput } from "./types";
+import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Reload, type Usage } from "./types";
 
 const NAMES: Array<[string, import("./types").Category]> = [
   ["Textured crop", "MEN"], ["Side part", "MEN"], ["Taper fade", "MEN"], ["Pompadour", "MEN"], ["Buzz cut", "MEN"], ["Undercut", "MEN"],
@@ -24,6 +24,8 @@ export class DemoAdminApi implements AdminApi {
   private users: Array<AdminUser & { password: string }> = [
     { id: "u1", ...DEMO_ADMIN, role: "admin" }, { id: "u2", ...DEMO_VIEWER, role: "viewer" },
   ];
+  private price = 0.07;
+  private reloads: Reload[] = [];
   private latest: string | null = null;
   private seq = 100;
 
@@ -53,6 +55,17 @@ export class DemoAdminApi implements AdminApi {
   private pub = (k: K): FleetKiosk => ({ id: k.id, name: k.name, site: k.site, status: k.status, lastSeenAt: k.lastSeenAt, version: k.version, printerOk: k.printerOk, paperLow: k.paperLow, retired: k.retired });
   private newCode() { return Array.from({ length: 8 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join(""); }
   private dayStart() { const d = new Date(this.now()); d.setHours(0, 0, 0, 0); return d; }
+
+  async usage(): Promise<Usage> {
+    this.staff();
+    const per = new Map<string, number>();
+    for (const e of this.events) { const d = e.startedAt.toISOString().slice(0, 10); per.set(d, (per.get(d) ?? 0) + 1); }
+    const days = [...per].sort((a, b) => b[0].localeCompare(a[0])).map(([day, images]) => ({ day, images, costUsd: images * this.price }));
+    return { costPerImageUsd: this.price, days, reloads: [...this.reloads].reverse() };
+  }
+  async addReload(amountUsd: number) { this.admin(); this.reloads.push({ id: `r${++this.seq}`, amountUsd, at: this.now().toISOString() }); }
+  async deleteReload(id: string) { this.admin(); this.reloads = this.reloads.filter((r) => r.id !== id); }
+  async setCostPerImage(usd: number) { this.admin(); this.price = usd; }
 
   /** Test helper: a kiosk reports in. */
   simulateHeartbeat(id: string, over: Partial<{ version: string; status: string; paperLow: boolean; printerOk: boolean }> = {}) {

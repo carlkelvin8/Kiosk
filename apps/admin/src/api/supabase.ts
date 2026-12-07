@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput } from "./types";
+import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Usage } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -111,6 +111,20 @@ export class SupabaseAdminApi implements AdminApi {
       styleName: e.hair_styles?.name ?? null, colorHex: e.color_hex, printed: e.printed, sentToPhone: e.sent_to_phone }));
     return { rows, total: r.count ?? 0 };
   }
+
+  async usage(): Promise<Usage> {
+    const price = ok(await this.db.from("settings").select("value").eq("key", "ai_cost_per_image_usd").maybeSingle()) as Row | null;
+    const days = ok(await this.db.from("ai_usage_daily").select("day, n, cost_usd").order("day", { ascending: false }).limit(1000)) as Row[];
+    const reloads = ok(await this.db.from("ai_reloads").select("id, amount_usd, created_at").order("created_at", { ascending: false })) as Row[];
+    return {
+      costPerImageUsd: Number(price?.value ?? 0.07),
+      days: days.map((d) => ({ day: d.day, images: d.n, costUsd: Number(d.cost_usd) })),
+      reloads: reloads.map((r) => ({ id: r.id, amountUsd: Number(r.amount_usd), at: r.created_at })),
+    };
+  }
+  async addReload(amountUsd: number) { ok(await this.db.from("ai_reloads").insert({ amount_usd: amountUsd })); }
+  async deleteReload(id: string) { ok(await this.db.from("ai_reloads").delete().eq("id", id)); }
+  async setCostPerImage(usd: number) { ok(await this.db.from("settings").upsert({ key: "ai_cost_per_image_usd", value: String(usd) })); }
 
   async settings(): Promise<Settings> {
     const m = Object.fromEntries((ok(await this.db.from("settings").select("key, value")) as Row[]).map((r) => [r.key, r.value]));

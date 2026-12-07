@@ -14,6 +14,9 @@ export interface SessionRow { id: string; kioskName: string; startedAt: string; 
 export interface Settings { idleTimeoutS: number; photoRetentionMin: number; previewDailyCap: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
 export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
+export interface Reload { id: string; amountUsd: number; at: string }
+export interface UsageDay { day: string; images: number; costUsd: number }
+export interface Usage { costPerImageUsd: number; days: UsageDay[]; reloads: Reload[] }
 export type CommandType = "restart" | "reload";
 
 export const ONLINE_WINDOW_S = 150;
@@ -31,6 +34,22 @@ export function validateSettings(s: Settings): string | null {
   if (!Number.isInteger(s.previewDailyCap) || s.previewDailyCap < 10 || s.previewDailyCap > 5000) return "Daily previews per kiosk must be 10 to 5000.";
   if (!Number.isInteger(s.photoRetentionMin) || s.photoRetentionMin < 5 || s.photoRetentionMin > 60) return "Phone link retention must be 5 to 60 minutes.";
   return null;
+}
+
+/** Estimated budget. Spend counts from the day of the first reload, so older testing is not charged against it. */
+export function summarizeUsage(u: Usage, today: string) {
+  const since = u.reloads.map((r) => r.at.slice(0, 10)).sort()[0] ?? null;
+  const loaded = u.reloads.reduce((a, r) => a + r.amountUsd, 0);
+  const spent = since ? u.days.filter((d) => d.day >= since).reduce((a, d) => a + d.costUsd, 0) : 0;
+  const remaining = loaded - spent;
+  return {
+    since, loaded, spent, remaining,
+    imagesLeft: u.costPerImageUsd > 0 ? Math.max(0, Math.floor(remaining / u.costPerImageUsd + 1e-9)) : 0,
+    imagesTotal: u.days.reduce((a, d) => a + d.images, 0),
+    imagesToday: u.days.find((d) => d.day === today)?.images ?? 0,
+    imagesMonth: u.days.filter((d) => d.day.startsWith(today.slice(0, 7))).reduce((a, d) => a + d.images, 0),
+    level: !loaded ? "none" as const : remaining <= 0 ? "empty" as const : remaining <= Math.max(1, loaded * 0.2) ? "low" as const : "ok" as const,
+  };
 }
 
 /** Everything the dashboard needs. Real: Supabase. Demo: in-memory (used without a backend and in tests). */
@@ -65,6 +84,11 @@ export interface AdminApi {
   setKioskStyle(styleId: string, kioskId: string, enabled: boolean): Promise<void>;
 
   sessions(page: number, pageSize: number): Promise<{ rows: SessionRow[]; total: number }>;
+
+  usage(): Promise<Usage>;
+  addReload(amountUsd: number): Promise<void>;
+  deleteReload(id: string): Promise<void>;
+  setCostPerImage(usd: number): Promise<void>;
 
   settings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;
