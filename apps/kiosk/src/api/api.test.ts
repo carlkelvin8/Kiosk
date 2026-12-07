@@ -112,6 +112,31 @@ describe("sessions and fleet", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).id).toBe(queued[0].id);
     expect(JSON.parse(localStorage.getItem("hairappSessionQueue")!)).toHaveLength(0);
   });
+  it("heartbeat carries the printer and paper flags set by staff", async () => {
+    saveIdentity(ID); localStorage.removeItem("hairappAck");
+    localStorage.setItem("hairappHw", JSON.stringify({ printerOk: false, paperLow: true }));
+    fetchMock.mockResolvedValue(json({ ok: true, commands: [] }));
+    await fleetTick(api(), 0, { reload() {}, onUpdate() {} });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ printerOk: false, paperLow: true });
+    localStorage.removeItem("hairappHw");
+  });
+  it("a corrupt acknowledgement store never breaks the heartbeat", async () => {
+    saveIdentity(ID); localStorage.setItem("hairappAck", "{oops");
+    fetchMock.mockResolvedValue(json({ ok: true, commands: [] }));
+    await fleetTick(api(), 0, { reload() {}, onUpdate() {} });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).ack).toEqual([]);
+  });
+  it("a server that rejects an event as invalid does not block the queue behind it", async () => {
+    saveIdentity(ID);
+    const bad = { id: "11111111-1111-4111-8111-111111111111", startedAt: "x", endedAt: "x", styleId: null, colorHex: null, printed: false, sentToPhone: false };
+    const good = { ...bad, id: "22222222-2222-4222-8222-222222222222", startedAt: "2026-12-07T10:00:00Z", endedAt: "2026-12-07T10:01:00Z" };
+    localStorage.setItem("hairappSessionQueue", JSON.stringify([bad, good]));
+    fetchMock.mockImplementation(async (_u: string, init: RequestInit) => (JSON.parse(init.body as string).id === bad.id ? json({ error: "invalid_startedAt" }, 400) : json({ ok: true }, 201)));
+    new ApiSessions(api()); // flushes on creation
+    await new Promise((r) => setTimeout(r, 30));
+    expect(JSON.parse(localStorage.getItem("hairappSessionQueue")!)).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
   it("a failing heartbeat is swallowed", async () => {
     saveIdentity(ID);
     fetchMock.mockRejectedValue(new TypeError("offline"));

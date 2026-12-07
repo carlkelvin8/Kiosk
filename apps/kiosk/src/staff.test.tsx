@@ -23,4 +23,16 @@ describe("staff panel", () => {
     await user.click(screen.getByRole("button", { name: "Unlock" }));
     expect(screen.getByText(/demo mode/i)).toBeInTheDocument();
   });
+  it("staff can flag printer and paper problems, and they are remembered for the next heartbeat", async () => {
+    localStorage.removeItem("hairappHw");
+    const user = userEvent.setup();
+    render(<StaffPanel api={null} pin="1234" onClose={() => {}} />);
+    await user.type(screen.getByLabelText("Staff PIN"), "1234");
+    await user.click(screen.getByRole("button", { name: "Unlock" }));
+    await user.click(screen.getByLabelText("Paper low"));
+    await user.click(screen.getByLabelText("Printer problem"));
+    expect(JSON.parse(localStorage.getItem("hairappHw")!)).toEqual({ printerOk: false, paperLow: true });
+    await user.click(screen.getByLabelText("Paper low"));
+    expect(JSON.parse(localStorage.getItem("hairappHw")!)).toEqual({ printerOk: false, paperLow: false });
+  });
 });
