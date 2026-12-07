@@ -3,8 +3,10 @@ import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import type { Category, Style } from "../api/types";
 import { TopBar } from "../components/Shell";
-import { Empty, ErrorNote, Field, Modal, useAction } from "../components/ui";
+import { Empty, ErrorNote, Field, Icon, Modal, useAction } from "../components/ui";
+import { styleThumb } from "../styleThumb";
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 const CATS: Array<["ALL" | Category, string]> = [["ALL", "All"], ["MEN", "Men"], ["WOMEN", "Women"], ["UNISEX", "Unisex"]];
 
 export function Hairstyles() {
@@ -15,7 +17,10 @@ export function Hairstyles() {
   const [perKiosk, setPerKiosk] = useState<Style | null>(null);
   const [del, setDel] = useState<Style | null>(null);
   const { run } = useAction();
-  const list = (styles.data ?? []).filter((s) => cat === "ALL" || s.category === cat);
+  const [query, setQuery] = useState("");
+  const all = styles.data ?? [];
+  const q = query.trim().toLowerCase();
+  const list = all.filter((s) => (cat === "ALL" || s.category === cat) && s.name.toLowerCase().includes(q));
 
   return (
     <>
@@ -23,24 +28,38 @@ export function Hairstyles() {
         {canEdit && <Button auto onClick={() => setEdit("new")}>Add hairstyle</Button>}
       </TopBar>
       <ErrorNote message={styles.error} retry={styles.reload} />
-      <div className="tabs" role="tablist" aria-label="Category">
-        {CATS.map(([k, label]) => <button key={k} role="tab" aria-selected={cat === k} className="tab" onClick={() => setCat(k)}>{label}</button>)}
+      <div className="toolbar">
+        <div className="tabs" role="tablist" aria-label="Category">
+          {CATS.map(([k, label]) => <button key={k} role="tab" aria-selected={cat === k} className="tab" onClick={() => setCat(k)}>{label}</button>)}
+        </div>
+        <input type="search" className="search" aria-label="Search hairstyles" placeholder="Search hairstyles" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      {!styles.loading && list.length === 0 && <Empty>No hairstyles in this category.</Empty>}
+      {!styles.loading && <p className="sub">{list.length} shown · {all.filter((s) => s.enabled).length} of {all.length} on kiosks</p>}
+      {!styles.loading && list.length === 0 && <Empty>{q ? "No hairstyles match your search." : "No hairstyles in this category."}</Empty>}
       <ul className="stylegrid">
-        {list.map((s) => (
-          <li key={s.id} className="card stylecard" data-off={!s.enabled}>
-            <div className="thumb">{s.thumbnailUrl ? <img src={s.thumbnailUrl} alt="" /> : <span aria-hidden="true">{s.name[0]}</span>}</div>
-            <div className="stylemeta"><strong>{s.name}</strong><small>{s.category.charAt(0) + s.category.slice(1).toLowerCase()}</small></div>
-            <button type="button" role="switch" aria-checked={s.enabled} aria-label={`${s.name} enabled everywhere`} className="switch" disabled={!canEdit}
-              onClick={() => run(async () => { await api.saveStyle({ id: s.id, name: s.name, category: s.category, enabled: !s.enabled, length: s.length, texture: s.texture }); await styles.reload(); })}><span /></button>
-            <div className="btnrow tight">
-              <Button variant="secondary" auto onClick={() => setPerKiosk(s)}>Kiosks</Button>
-              {canEdit && <Button variant="secondary" auto onClick={() => setEdit(s)}>Edit</Button>}
-              {canEdit && <Button variant="secondary" auto className="danger" aria-label={`Delete ${s.name}`} onClick={() => setDel(s)}>Delete</Button>}
-            </div>
-          </li>
-        ))}
+        {list.map((s) => {
+          const photo = styleThumb(s);
+          return (
+            <li key={s.id} className="stylecard" data-off={!s.enabled}>
+              <div className="thumb">
+                {photo ? <img src={photo} alt="" loading="lazy" /> : <span aria-hidden="true">{s.name[0]}</span>}
+                {!s.enabled && <span className="badge">Hidden</span>}
+              </div>
+              <div className="stylebody">
+                <div className="stylehead">
+                  <div className="stylemeta"><strong>{s.name}</strong><small>{[s.category, s.length, s.texture].filter(Boolean).map((t) => cap(t!)).join(" · ")}</small></div>
+                  <button type="button" role="switch" aria-checked={s.enabled} aria-label={`${s.name} enabled everywhere`} className="switch" disabled={!canEdit}
+                    onClick={() => run(async () => { await api.saveStyle({ id: s.id, name: s.name, category: s.category, enabled: !s.enabled, length: s.length, texture: s.texture }); await styles.reload(); })}><span /></button>
+                </div>
+                <div className="styleactions">
+                  <button type="button" className="mini" onClick={() => setPerKiosk(s)}>Kiosks</button>
+                  {canEdit && <button type="button" className="mini" onClick={() => setEdit(s)}>Edit</button>}
+                  {canEdit && <button type="button" className="mini icon danger" aria-label={`Delete ${s.name}`} title="Delete" onClick={() => setDel(s)}><Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></button>}
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
       {edit && <StyleModal style={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void styles.reload(); }} />}
       {perKiosk && <PerKioskModal style={perKiosk} onClose={() => setPerKiosk(null)} />}
@@ -61,7 +80,7 @@ function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose:
   const [length, setLength] = useState(style?.length ?? ""); const [texture, setTexture] = useState(style?.texture ?? "");
   const [enabled, setEnabled] = useState(style?.enabled ?? true); const [thumb, setThumb] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState("");
-  const shown = thumb === undefined ? style?.thumbnailUrl ?? null : thumb;
+  const shown = thumb === undefined ? (style ? styleThumb(style) : null) : thumb;
   const pick = async (f: File | undefined) => {
     if (!f) return; setError("");
     try { setThumb(await api.uploadThumbnail(f)); } catch (e) { setError((e as Error).message); }
@@ -78,7 +97,7 @@ function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose:
         <Field label="Category"><select value={category} onChange={(e) => setCategory(e.target.value as Category)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></Field>
         <Field label="Hair length" hint="Used by the kiosk filter. Leave empty to show under Any only."><select value={length} onChange={(e) => setLength(e.target.value)}><option value="">Not set</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></Field>
         <Field label="Hair texture"><select value={texture} onChange={(e) => setTexture(e.target.value)}><option value="">Not set</option><option value="straight">Straight</option><option value="wavy">Wavy</option><option value="curly">Curly</option><option value="coily">Coily</option></select></Field>
-        <Field label="Thumbnail" hint="PNG, JPEG or WebP, 1 MB at most. Leave empty to use the drawn placeholder.">
+        <Field label="Thumbnail" hint="PNG, JPEG or WebP, 1 MB at most. Leave empty to keep the current picture.">
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => void pick(e.target.files?.[0])} />
         </Field>
         {shown && <div className="thumb big"><img src={shown} alt="Thumbnail preview" /></div>}
