@@ -173,10 +173,37 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
   throw new HttpError(502, "no_image"); // blocked by safety filters, or no face found
 }
 
+const DEFAULT_OPENAI_MODEL = "gpt-image-1";
+
+/** OpenAI image edit. The key stays server-side; nothing is stored or logged. A PREVIEW_MODEL meant for Gemini is ignored here. */
+async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
+  const m = ctx.env.previewModel;
+  const model = m && /^gpt-image/.test(m) ? m : DEFAULT_OPENAI_MODEL;
+  const out = new FormData();
+  out.set("model", model);
+  out.set("prompt", hairPrompt(styleName, colorHex));
+  out.set("image", new Blob([bytes as unknown as BlobPart], { type: mime }), `photo.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`);
+  out.set("size", "1024x1024"); out.set("quality", "medium"); out.set("input_fidelity", "high"); // high fidelity keeps the face
+  let upstream: Response;
+  try {
+    upstream = await ctx.fetch("https://api.openai.com/v1/images/edits", {
+      method: "POST", body: out, signal: AbortSignal.timeout(90_000), headers: { Authorization: `Bearer ${ctx.env.previewKey!}` },
+    });
+  } catch { throw new HttpError(504, "provider_timeout"); }
+  if (upstream.status === 429) throw new HttpError(503, "provider_busy");
+  if (upstream.status === 400) throw new HttpError(502, "no_image"); // usually the safety system refused the photo
+  if (!upstream.ok) throw new HttpError(502, "provider_failed");
+  let data: { data?: Array<{ b64_json?: string }> };
+  try { data = await upstream.json(); } catch { throw new HttpError(502, "provider_failed"); }
+  const b64 = data.data?.[0]?.b64_json;
+  if (!b64) throw new HttpError(502, "no_image");
+  return new Response(fromBase64(b64) as unknown as BodyInit, { status: 200, headers: { "content-type": "image/png", "cache-control": "no-store" } });
+}
+
 /** Preview proxy: Gemini by default when only a key is set, or any compatible HTTP service. Stores nothing. */
 async function preview(req: Request, kioskId: string, ctx: Ctx) {
   const provider = ctx.env.previewProvider ?? (ctx.env.previewUrl ? "http" : ctx.env.previewKey ? "gemini" : undefined);
-  if (!provider || (provider === "http" && !ctx.env.previewUrl) || (provider === "gemini" && !ctx.env.previewKey)) throw new HttpError(501, "preview_not_configured");
+  if (!provider || (provider === "http" && !ctx.env.previewUrl) || ((provider === "gemini" || provider === "openai") && !ctx.env.previewKey)) throw new HttpError(501, "preview_not_configured");
   const form = await readForm(req);
   const bytes = await fileBytes(form, "photo");
   const type = sniffImage(bytes);
@@ -190,6 +217,7 @@ async function preview(req: Request, kioskId: string, ctx: Ctx) {
   // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
   if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) throw new HttpError(429, "daily_limit");
   if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex);
+  if (provider === "openai") return openai(ctx, bytes, type, styleName, colorHex);
 
   const out = new FormData();
   out.set("photo", new Blob([bytes as unknown as BlobPart], { type }), "photo");

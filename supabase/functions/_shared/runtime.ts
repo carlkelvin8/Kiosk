@@ -10,7 +10,7 @@ export function buildCtx(get: (k: string) => string | undefined): Ctx {
     store: new SupabaseStore(db), blobs: new SupabaseBlobs(db), now: () => new Date(), fetch: (...a) => fetch(...a),
     env: {
       allowedOrigins: (get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-      previewProvider: (get("PREVIEW_PROVIDER") as "gemini" | "http" | undefined) || undefined,
+      previewProvider: (get("PREVIEW_PROVIDER") as "gemini" | "openai" | "http" | undefined) || undefined,
       previewUrl: get("PREVIEW_PROVIDER_URL") || undefined, previewKey: get("PREVIEW_PROVIDER_KEY") || undefined, previewModel: get("PREVIEW_MODEL") || undefined, serviceRoleKey: key,
     },
   };

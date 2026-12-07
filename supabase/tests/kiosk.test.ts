@@ -337,3 +337,46 @@ describe("review fixes", () => {
     expect(blobs.files.size).toBe(0); expect(store.shares).toHaveLength(0);
   });
 });
+
+describe("openai preview", () => {
+  const f = () => form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE2, colorHex: "#8E2A4D" });
+  const B64 = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 9, 8, 7));
+  const reply = (ctx: { fetch: typeof fetch }, calls: Array<{ url: string; init?: RequestInit }>, body: unknown, status = 200) => {
+    ctx.fetch = (async (url: string, init?: RequestInit) => { calls.push({ url, init }); return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }); }) as typeof fetch;
+  };
+  it("posts a multipart edit with the key in a header, a hair-only prompt and high input fidelity", async () => {
+    const { ctx, auth, calls } = await paired({ previewProvider: "openai", previewKey: "sk-test-key", previewModel: "gemini-2.5-flash-image" });
+    reply(ctx, calls, { data: [{ b64_json: B64 }] });
+    const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(200); expect(r.headers.get("content-type")).toBe("image/png");
+    expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47, 9, 8, 7]);
+    expect(calls[0].url).toBe("https://api.openai.com/v1/images/edits");
+    const sent = calls[0].init!.body as FormData;
+    expect(sent.get("model")).toBe("gpt-image-1"); // a Gemini model name must not leak into the OpenAI call
+    expect(sent.get("input_fidelity")).toBe("high");
+    expect(String(sent.get("prompt"))).toBe(hairPrompt("Pixie cut", "#8E2A4D"));
+    expect((calls[0].init!.headers as Record<string, string>).Authorization).toBe("Bearer sk-test-key");
+    expect(sent.get("image")).toBeInstanceOf(Blob);
+  });
+  it("honours a gpt-image model name and is 501 without a key", async () => {
+    const a = await paired({ previewProvider: "openai", previewKey: "k", previewModel: "gpt-image-1-mini" });
+    reply(a.ctx, a.calls, { data: [{ b64_json: B64 }] });
+    await handleKiosk(req("POST", "/preview", { form: f(), headers: a.auth }), a.ctx);
+    expect((a.calls[0].init!.body as FormData).get("model")).toBe("gpt-image-1-mini");
+    const b = await paired({ previewProvider: "openai" });
+    expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: b.auth }), b.ctx)).status).toBe(501);
+  });
+  it("maps 429 to busy, 400 to no_image, 401 and empty replies to failures, and never leaks the key", async () => {
+    const run = async (status: number, body: unknown) => {
+      const { ctx, auth, calls } = await paired({ previewProvider: "openai", previewKey: "sk-secret" });
+      reply(ctx, calls, body, status);
+      const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+      const t = await r.text(); expect(t).not.toContain("sk-secret");
+      return [r.status, JSON.parse(t).error];
+    };
+    expect(await run(429, { error: {} })).toEqual([503, "provider_busy"]);
+    expect(await run(400, { error: { code: "moderation_blocked" } })).toEqual([502, "no_image"]);
+    expect(await run(401, { error: {} })).toEqual([502, "provider_failed"]);
+    expect(await run(200, { data: [] })).toEqual([502, "no_image"]);
+  });
+});

@@ -33,8 +33,8 @@ export interface Blobs {
 
 export interface Env {
   allowedOrigins: string[];
-  /** "gemini" calls Google's Gemini image model directly; "http" posts to previewUrl (any compatible service). */
-  previewProvider?: "gemini" | "http";
+  /** "gemini" calls Google's Gemini image model directly; "openai" calls OpenAI's image-edit endpoint; "http" posts to previewUrl (any compatible service). */
+  previewProvider?: "gemini" | "openai" | "http";
   previewUrl?: string; previewKey?: string; previewModel?: string;
   serviceRoleKey?: string;
 }

@@ -22,7 +22,7 @@ Both apps fall back to demo mode when `VITE_SUPABASE_URL` is not set. Add `?them
 ## Real setup
 
 1. Create a Supabase project and follow [supabase/README.md](supabase/README.md): migrations, seed, deploy functions, create the first admin, schedule cleanup.
-2. Set the AI key as a secret, never in the repo: `supabase secrets set PREVIEW_PROVIDER=gemini PREVIEW_PROVIDER_KEY=...`
+2. Set the AI key as a secret, never in the repo: `supabase secrets set PREVIEW_PROVIDER=gemini PREVIEW_PROVIDER_KEY=...` (or `PREVIEW_PROVIDER=openai` with an OpenAI key; it uses `gpt-image-1` image edits with high input fidelity)
 3. Copy `.env.example` to `.env` and fill in the `VITE_*` values (`VITE_PREVIEW=http` turns on the real preview).
 4. In the admin, add a kiosk to get a one-time pairing code. On the kiosk, hold the logo for 5 seconds, enter the staff PIN (`VITE_STAFF_PIN`), then enter the code.
 
