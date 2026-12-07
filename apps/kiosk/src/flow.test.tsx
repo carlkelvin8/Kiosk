@@ -271,3 +271,21 @@ describe("anonymous session events", () => {
     expect(log.mock.calls.at(-1)?.[0].sentToPhone).toBe(false);
   });
 });
+
+describe("privacy notice (RA 10173)", () => {
+  it("shows the full notice with the DPO contact, the AI provider and the NPC, then closes", async () => {
+    const u = userEvent.setup();
+    render(<App deps={makeDeps()} />);
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    expect(screen.getByText(/you consent to the processing/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Read the full privacy notice" }));
+    const dialog = screen.getByRole("dialog", { name: "Privacy notice" });
+    expect(dialog).toHaveTextContent("Republic Act No. 10173");
+    expect(dialog).toHaveTextContent("ajt9222@gmail.com");
+    expect(dialog).toHaveTextContent("OpenAI (United States)");
+    expect(dialog).toHaveTextContent("National Privacy Commission");
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog", { name: "Privacy notice" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I agree, continue" })).toBeInTheDocument();
+  });
+});

@@ -18,6 +18,7 @@ import { KioskApi, loadIdentity } from "./api/client";
 import { ApiCatalog, ApiSessions, ApiShare, HttpProvider, noSessionLog } from "./api/adapters";
 import { useFleet } from "./api/fleet";
 import { PairScreen, StaffPanel } from "./components/StaffPanel";
+import { OfflineBanner } from "./kiosk/KioskGuard";
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 export const kioskApi = BASE ? new KioskApi(`${BASE.replace(/\/$/, "")}/functions/v1/kiosk`) : null;
@@ -66,6 +67,7 @@ function Flow({ idleMs: idleDefault, promptMs, pairApi }: { idleMs: number; prom
   useFleet(pairApi && loadIdentity() ? pairApi : null, sc === "welcome", (ok) => setUnpaired(!ok));
   return (
     <div className="kiosk-frame" data-testid="frame" data-screen={sc}>
+      <OfflineBanner text={t.offline} />
       {sc === "welcome" && pairApi && (unpaired || !loadIdentity()) && <PairScreen api={pairApi} lost={unpaired} />}
       {sc === "welcome" && <Welcome onStaff={() => setStaff(true)} />}
       {sc === "privacy" && <Privacy />}

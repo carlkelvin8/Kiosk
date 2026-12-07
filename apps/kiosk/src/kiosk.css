@@ -233,3 +233,30 @@ body { background: var(--bg); }
 
   .k-modal-card { max-width: 72rem; }
 }
+
+/* ---------- kiosk guard ---------- */
+.k-offline { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 1.2rem 2.4rem; background: #b42318; color: #fff; font: 600 2.4rem var(--font-body); text-align: center; }
+.k-restart { justify-content: center; align-items: center; text-align: center; }
+img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* ---------- privacy notice ---------- */
+.k-consent-line { margin: 0; font-size: 2.2rem; line-height: 1.4; }
+.k-inline-link { background: none; border: 0; padding: .6rem 0; color: var(--accent-text); font: 700 2.2rem var(--font-body); text-decoration: underline; cursor: pointer; }
+.kiosk-frame[data-screen="privacy"] { gap: 2.8rem; }
+.kiosk-frame[data-screen="privacy"] h1 { font-size: 6.8rem !important; }
+.kiosk-frame[data-screen="privacy"] .k-row { padding: 1.8rem 2.6rem; }
+.kiosk-frame[data-screen="privacy"] .k-row-sub { font-size: 2.5rem; }
+.kiosk-frame[data-screen="privacy"] .k-consent-line { font-size: 2.1rem; }
+.kiosk-frame[data-screen="privacy"] .k-consent { gap: 1.2rem; }
+.k-notice { max-height: 100%; text-align: left; align-items: stretch; gap: 2rem; }
+.k-notice h2 { font-size: 4.4rem; text-align: center; }
+.k-notice-body { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding-right: 1rem; user-select: text; -webkit-user-select: text; }
+.k-notice-body section + section { margin-top: 2.2rem; }
+.k-notice-body h3 { font: 700 2.8rem var(--font-head); margin: 0 0 .6rem; }
+.k-notice-body p { font-size: 2.4rem; line-height: 1.45; color: var(--muted); margin: 0; }
+.k-modal:has(.k-notice) { padding: 4rem; }
+@media (orientation: landscape) {
+  .kiosk-frame[data-screen="privacy"] .k-bottom { gap: 1.4rem; }
+  .kiosk-frame[data-screen="privacy"] .k-bottom .hx-btn--ghost { min-height: 7rem; }
+  .k-notice { max-width: 96rem; }
+}

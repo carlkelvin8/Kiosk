@@ -2,16 +2,36 @@ import type { Dict } from "./en";
 // First-pass Filipino copy; have a native speaker review before launch.
 export const fil: Dict = {
   posterAlt: "Ricky Reyes",
+  offline: "Walang internet. Gagana ulit ang preview kapag naka-online na ang kiosk.",
   brand: "Hairapp AI",
   step: (n, name) => `Hakbang ${n} ng 4 · ${name}`,
   stepNames: { privacy: "Privacy", scan: "I-scan", styles: "Istilo", result: "Resulta" },
   welcome: { l1: "Subukan muna", l2: "bago gupitin.", sub: "I-scan ang mukha mo at tingnan ang mga bagong istilo at kulay sa ilang segundo.", cta: "Pindutin para magsimula" },
   privacy: {
     h1: "Mukha mo.", h2: "Data mo.",
-    camera: ["Camera para sa preview lang", "Ligtas na ipapadala ang litrato mo sa AI service para gawin ang preview. Hindi ito sine-save."],
+    camera: ["Camera para sa preview lang", "Ligtas na ipapadala ang litrato mo sa AI service para gawin ang preview. Hindi ito sine-save ng kiosk."],
     delete: ["Buburahin sa loob ng 60 segundo", "Buburahin ang litrato mo kapag tapos ka na o walang galaw."],
     keep: ["Ikaw ang pipili ng itatabi", "Walang sine-save maliban kung pindutin mo ang Save."],
     agree: "Sumasang-ayon ako, magpatuloy", decline: "Hindi, bumalik",
+    notice: {
+      open: "Basahin ang buong privacy notice", close: "Isara", title: "Privacy notice",
+      consentLine: "Sa pagpindot ng \"Sumasang-ayon ako\", pumapayag ka sa pagproseso na nakasaad sa privacy notice.",
+      sections: (p) => {
+        const who = p.controller || "ang salon na nagpapatakbo ng kiosk na ito";
+        const dpo = [p.dpoName, p.dpoEmail, p.dpoPhone].filter(Boolean).join(" · ");
+        return [
+          ["Sino kami", `Ipinapaliwanag dito kung paano pinoproseso ng ${who} (ang personal information controller) ang iyong personal na datos sa kiosk na ito, ayon sa Data Privacy Act of 2012 (Republic Act No. 10173).`],
+          ["Ano ang kinukuha namin", "Isang litrato ng mukha mo mula sa camera ng kiosk, at ang istilo at kulay ng buhok na pipiliin mo. Hindi namin hinihingi ang pangalan, numero o email mo."],
+          ["Bakit namin ito ginagamit", "Para lang ipakita sa iyo kung paano babagay ang istilo at kulay, at kung gusto mo, para i-print ito o ipadala sa phone mo. Hindi ito ginagamit sa marketing, pagkilala sa iyo, o profiling."],
+          ["Batayan sa batas", "Ang pahintulot mo, na ibinibigay mo kapag pinindot mo ang \"Sumasang-ayon ako, magpatuloy\". Puwede kang tumanggi at kausapin pa rin ang aming staff tungkol sa buhok mo."],
+          ["Sino pa ang tumatanggap nito", `Para magawa ang preview, ipinapadala ang litrato mo sa isang encrypted na koneksyon sa AI service na ${p.aiProvider}. Ibig sabihin, napoproseso ang litrato mo sa labas ng Pilipinas. Ayon sa business terms ng provider, hindi nito ginagamit ang litrato mo para i-train ang AI nito, at puwede itong itago nang hanggang 30 araw para lang bantayan ang maling paggamit.`],
+          ["Gaano katagal namin itatago", `Itinatabi lang ng kiosk ang litrato at preview mo habang ginagamit mo ito. Binubura ang mga ito kapag tapos ka na, pinindot mo ang "Magsimula ulit" o "Burahin na ang litrato ko", o pagkalipas ng mga isang minutong walang galaw. Kung pipiliin mo ang "Ipadala sa phone", itatago online ang preview nang ${p.shareMinutes} minuto para gumana ang link, at pagkatapos ay buburahin. Bilang lang na walang pangalan ang itinatago namin (anong istilo at kulay ang pinili, at kung na-print), walang litrato at walang makakapagpakilala sa iyo.`],
+          ["Paano namin ito pinoprotektahan", "Dumadaan lang ang litrato sa mga encrypted na koneksyon, hindi kailanman sine-save sa kiosk, at random at nag-e-expire ang mga link sa phone."],
+          ["Mga karapatan mo", "May karapatan kang malaman, tumutol, makita ang datos mo, ipatama, ipabura o ipa-block ito, data portability, at humingi ng danyos. Puwede mong bawiin ang pahintulot mo anumang oras sa pagpindot ng \"Burahin na ang litrato ko\" o sa pag-alis lang. Kung wala ka pang 18, magpaalam muna sa magulang o guardian bago gamitin ang kiosk."],
+          ["Makipag-ugnayan", `Data Protection Officer: ${dpo}. Puwede ka ring magreklamo sa National Privacy Commission (privacy.gov.ph).`],
+        ];
+      },
+    },
   },
   scan: {
     h1: "Humarap sa", h2: "camera.", hint: "Ayusin ang buhok palayo sa mukha. Tanggalin ang cap at salamin para sa pinakamahusay na resulta.",
