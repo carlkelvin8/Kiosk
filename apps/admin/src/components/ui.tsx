@@ -45,12 +45,14 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** The label is the control's accessible name; the hint is its description (not part of the name). */
-export function Field({ label, children, hint }: { label: string; children: ReactElement<{ id?: string; "aria-describedby"?: string }>; hint?: string }) {
+export function Field({ label, children, hint, unit, extra }: { label: string; children: ReactElement<{ id?: string; "aria-describedby"?: string }>; hint?: string; unit?: string; extra?: ReactNode }) {
   const id = useId(); const hintId = `${id}-hint`;
+  const control = cloneElement(children, { id, ...(hint ? { "aria-describedby": hintId } : {}) });
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {cloneElement(children, { id, ...(hint ? { "aria-describedby": hintId } : {}) })}
+      {unit ? <div className="unitwrap">{control}<span className="unit" aria-hidden="true">{unit}</span></div> : control}
+      {extra}
       {hint && <small id={hintId}>{hint}</small>}
     </div>
   );
