@@ -117,3 +117,4 @@ input:disabled, select:disabled { opacity: .6; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .swatchrow { display: inline-flex; align-items: center; gap: 8px; } .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .switch span { transition: none; } }
+.fill[data-level="low"], .fill[data-level="empty"] { background: var(--warn); }

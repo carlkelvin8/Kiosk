@@ -1,0 +1,92 @@
+import { useState, type FormEvent } from "react";
+import { Button } from "@hairapp/ui";
+import { useAuth, useLoad } from "../api/context";
+import { summarizeUsage } from "../api/types";
+import { Pager, usePaged } from "../components/Pager";
+import { TopBar } from "../components/Shell";
+import { Empty, ErrorNote, Field, Modal, useAction } from "../components/ui";
+
+const money = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toFixed(2)}`;
+const NOTE = { none: "No budget recorded yet.", ok: "Enough budget for now.", low: "Running low. Reload your OpenAI credits soon.", empty: "Budget used up. Reload your OpenAI credits." } as const;
+
+export function Usage() {
+  const { api, canEdit } = useAuth();
+  const u = useLoad(() => api.usage(), [api], 30_000);
+  const { run, busy } = useAction();
+  const [amount, setAmount] = useState("");
+  const [price, setPrice] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ id: string; amountUsd: number } | null>(null);
+  const days = usePaged(u.data?.days ?? [], 10);
+  const s = u.data ? summarizeUsage(u.data, new Date().toISOString().slice(0, 10)) : null;
+  const left = s && s.loaded ? Math.min(100, Math.max(0, (s.remaining / s.loaded) * 100)) : 0;
+  const amountOk = Number(amount) > 0 && Number(amount) <= 10_000;
+  const priceValue = price ?? String(u.data?.costPerImageUsd ?? "");
+  const priceOk = Number(priceValue) > 0 && Number(priceValue) <= 10;
+
+  const addReload = (e: FormEvent) => { e.preventDefault(); if (!amountOk) return; void run(async () => { await api.addReload(Number(amount)); setAmount(""); await u.reload(); }, "Reload recorded"); };
+  const savePrice = (e: FormEvent) => { e.preventDefault(); if (!priceOk) return; void run(async () => { await api.setCostPerImage(Number(priceValue)); setPrice(null); await u.reload(); }, "Price saved"); };
+
+  return (
+    <>
+      <TopBar title="Usage" subtitle="AI image generations and the estimated credit left. The exact balance is in your OpenAI billing page." />
+      <ErrorNote message={u.error} retry={u.reload} />
+      {s && (
+        <>
+          <div className="kpis">
+            <div className="kpi"><span className="muted">Credit left (estimate)</span><span className="big">{s.loaded ? money(s.remaining) : "–"}</span><span className="muted note">{s.loaded ? `of ${money(s.loaded)} · about ${s.imagesLeft} images` : "Record a reload to start"}</span></div>
+            <div className="kpi"><span className="muted">Spent (estimate)</span><span className="big">{money(s.spent)}</span><span className="muted note">{s.since ? `Since ${s.since}` : "Not tracking yet"}</span></div>
+            <div className="kpi"><span className="muted">Images today</span><span className="big">{s.imagesToday}</span><span className="muted note">{s.imagesMonth} this month</span></div>
+            <div className="kpi"><span className="muted">Images generated</span><span className="big">{s.imagesTotal}</span><span className="muted note">All recorded days</span></div>
+          </div>
+          <section className="card" aria-label="Budget status">
+            <p className={s.level === "low" || s.level === "empty" ? "errnote" : "sub"} role="status">{NOTE[s.level]}</p>
+            <div className="track" role="meter" aria-label="Credit left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left)}><div className="fill" data-level={s.level} style={{ width: `${left}%` }} /></div>
+          </section>
+        </>
+      )}
+      {u.data && canEdit && (
+        <section className="card settings" aria-labelledby="budget-h">
+          <h2 id="budget-h">Budget</h2>
+          <div className="setrow">
+            <div className="setinfo"><h3>Record a reload</h3><p className="sub">After you buy credits in OpenAI, enter the amount here. This does not charge anything.</p></div>
+            <form onSubmit={addReload} noValidate className="formgrid">
+              <Field label="Amount (USD)"><input inputMode="decimal" placeholder="5.00" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+              <div className="btnrow end"><Button auto type="submit" disabled={busy || !amountOk}>Add reload</Button></div>
+            </form>
+          </div>
+          <div className="setrow">
+            <div className="setinfo"><h3>Price per image</h3><p className="sub">Used for the estimate. Compare with your OpenAI usage page and adjust. Changes apply to new images only.</p></div>
+            <form onSubmit={savePrice} noValidate className="formgrid">
+              <Field label="USD per image"><input inputMode="decimal" value={priceValue} onChange={(e) => setPrice(e.target.value)} /></Field>
+              <div className="btnrow end"><Button auto type="submit" disabled={busy || !priceOk || price === null}>Save price</Button></div>
+            </form>
+          </div>
+          {u.data.reloads.length > 0 && (
+            <div className="tablewrap"><table className="table"><thead><tr><th>Reload date</th><th>Amount</th><th><span className="sr">Action</span></th></tr></thead>
+              <tbody>{u.data.reloads.map((r) => (
+                <tr key={r.id}><td>{new Date(r.at).toLocaleString()}</td><td><strong>{money(r.amountUsd)}</strong></td>
+                  <td><Button variant="secondary" auto className="danger" aria-label={`Remove reload of ${money(r.amountUsd)}`} onClick={() => setUndo(r)}>Remove</Button></td></tr>
+              ))}</tbody></table></div>
+          )}
+        </section>
+      )}
+      {u.data && (
+        <section className="card" aria-labelledby="daily-h">
+          <h2 id="daily-h">Daily generations</h2>
+          {u.data.days.length === 0 ? <Empty>No images generated yet.</Empty> : (
+            <div className="tablewrap"><table className="table"><thead><tr><th>Day</th><th>Images</th><th>Estimated cost</th></tr></thead>
+              <tbody>{days.rows.map((d) => <tr key={d.day}><td>{d.day}</td><td>{d.images}</td><td className="muted">{money(d.costUsd)}</td></tr>)}</tbody></table></div>
+          )}
+          <Pager {...days} noun="days" />
+        </section>
+      )}
+      {undo && (
+        <Modal title="Remove this reload?" onClose={() => setUndo(null)}>
+          <p>The {money(undo.amountUsd)} entry is removed from the budget. Your OpenAI account is not affected.</p>
+          <div className="btnrow"><Button variant="secondary" auto onClick={() => setUndo(null)}>Cancel</Button>
+            <Button auto className="danger-solid" onClick={async () => { await run(() => api.deleteReload(undo.id), "Reload removed"); setUndo(null); void u.reload(); }}>Remove reload</Button></div>
+        </Modal>
+      )}
+    </>
+  );
+}
