@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { HAIR_COLORS } from "../catalog";
+import { colorById, colorLabel } from "../catalog";
 import { Headline, Screen, StepHeader } from "../components/common";
 
 export function Result() {
@@ -18,7 +18,7 @@ export function Result() {
   const [shareFailed, setShareFailed] = useState(false);
   const [touched, setTouched] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const color = HAIR_COLORS.find((c) => c.id === state.colorId)!;
+  const color = colorById(state.colorId);
 
   useEffect(() => { deps.catalog.load().then((l) => setStyleName(l.find((x) => x.id === state.styleId)?.name ?? "")).catch(() => {}); }, [deps.catalog, state.styleId]);
   useEffect(() => {
@@ -74,7 +74,7 @@ export function Result() {
         </>}
         {ready && !touched && <span className="k-hint" aria-hidden="true">{t.result.drag}</span>}
         <span className="k-tag k-before">{t.result.before}</span><span className="k-tag k-aftertag">{t.result.after}</span>
-        <div className="k-bar"><strong>{styleName}</strong><span>{t.colors[color.id] ?? color.name}</span></div>
+        <div className="k-bar"><strong>{styleName}</strong><span>{colorLabel(color, t.colorGroups, t.colors)}</span></div>
       </div>
       <div className="k-actions">
         <button className="k-tile k-tile-primary" disabled={!ready} onClick={print}><Icon name="printer" />{t.result.print}</button>
@@ -100,7 +100,7 @@ export function Result() {
           </div>
         </div>
       )}
-      {state.previewUrl && <div className="k-print-sheet" aria-hidden="true"><img src={state.previewUrl} alt="" /><p>{styleName} · {color.name}</p></div>}
+      {state.previewUrl && <div className="k-print-sheet" aria-hidden="true"><img src={state.previewUrl} alt="" /><p>{styleName} · {colorLabel(color, t.colorGroups, t.colors)}</p></div>}
     </Screen>
   );
 }

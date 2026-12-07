@@ -1,6 +1,7 @@
 import type { Dict } from "./en";
 // First-pass Filipino copy; have a native speaker review before launch.
 export const fil: Dict = {
+  posterAlt: "Ricky Reyes",
   brand: "Hairapp AI",
   step: (n, name) => `Hakbang ${n} ng 4 · ${name}`,
   stepNames: { privacy: "Privacy", scan: "I-scan", styles: "Istilo", result: "Resulta" },
@@ -42,6 +43,7 @@ export const fil: Dict = {
     scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", shareFailed: "Hindi nagawa ang link para sa phone. Subukan ulit o i-print na lang.", sharing: "Gumagawa ng link…",
   },
   idle: { title: "Nandiyan ka pa ba?", body: (s) => `Buburahin ang litrato mo sa loob ng ${s} segundo.`, stay: "Nandito pa ako" },
-  colors: { "natural-black": "Natural na itim", "dark-brown": "Maitim na kayumanggi", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" },
+  colors: {},
+  colorGroups: { trendy: "Uso", fashion: "Fashion", coverage: "Pantakip sa puti", lifestyle: "Lifestyle", natural: "Natural", linen: "Linen", cool: "Cool", coolBrown: "Cool brown", brownRed: "Brown-red", purple: "Purple", base: "Base at balance", tool: "Ultra at toner" },
   theme: { toLight: "Lumipat sa light mode", toDark: "Lumipat sa dark mode" },
 };

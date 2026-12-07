@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { HAIR_COLORS, LENGTHS, TEXTURES, styleThumb, type HairStyle } from "../catalog";
+import { COLOR_GROUPS, HAIR_COLORS, LENGTHS, TEXTURES, colorById, colorLabel, styleThumb, type ColorGroup, type HairStyle } from "../catalog";
 import { HairThumb, Headline, Screen, StepHeader } from "../components/common";
 
 export function Gallery() {
@@ -11,6 +11,7 @@ export function Gallery() {
   const [styles, setStyles] = useState<HairStyle[] | null>(null);
   const [length, setLength] = useState<string>("any");
   const [texture, setTexture] = useState<string>("any");
+  const [group, setGroup] = useState<ColorGroup>(() => colorById(state.colorId).group);
 
   useEffect(() => { let off = false; deps.catalog.load().then((s) => !off && setStyles(s)).catch(() => !off && setStyles([])); return () => { off = true; }; }, [deps.catalog]);
 
@@ -19,7 +20,8 @@ export function Gallery() {
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   useEffect(() => { if (!state.styleId && styles?.length) selectStyle(styles[0].id); }, [styles, state.styleId, selectStyle]);
 
-  const color = HAIR_COLORS.find((c) => c.id === state.colorId)!;
+  const color = colorById(state.colorId);
+  const label = (c: typeof color) => colorLabel(c, t.colorGroups, t.colors);
   const hero = styles?.find((s) => s.id === state.styleId);
 
   return (
@@ -43,11 +45,14 @@ export function Gallery() {
         ))}
       </div>
       <div className="stack" style={{ gap: "1.4rem" }}>
-        <div className="k-colorhead"><strong>{t.styles.color}</strong><span>{t.colors[color.id] ?? color.name}</span></div>
-        <div className="k-swatches">
-          {HAIR_COLORS.map((c) => (
-            <button key={c.id} className="k-swatch" aria-label={t.colors[c.id] ?? c.name} aria-pressed={state.colorId === c.id}
-              style={{ background: c.hex }} onClick={() => selectColor(c.id)} />
+        <div className="k-colorhead"><strong>{t.styles.color}</strong><span data-testid="color-name">{label(color)}</span></div>
+        <div className="k-cgroups"><Chips label={t.styles.color} value={group} onChange={(g) => setGroup(g as ColorGroup)} options={COLOR_GROUPS.map((g) => [g, t.colorGroups[g]] as [string, string])} /></div>
+        <div className="k-swatches" role="group" aria-label={t.colorGroups[group]}>
+          {HAIR_COLORS.filter((c) => c.group === group).map((c) => (
+            <button key={c.id} type="button" className="k-swatchbtn" aria-label={label(c)} aria-pressed={state.colorId === c.id} onClick={() => selectColor(c.id)}>
+              <span className="k-swatch" style={{ backgroundColor: c.hex }} aria-hidden="true" />
+              <span className="k-swatch-name">{c.code ?? c.name}</span>
+            </button>
           ))}
         </div>
       </div>

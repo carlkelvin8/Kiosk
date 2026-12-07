@@ -31,7 +31,7 @@ export class ApiCatalog implements CatalogSource {
 
 export class HttpProvider implements HairstylePreviewProvider {
   constructor(private api: KioskApi) {}
-  generate({ photo, styleId, colorHex }: PreviewRequest) { return this.api.preview(photo, styleId, colorHex); }
+  generate({ photo, styleId, colorHex, colorName }: PreviewRequest) { return this.api.preview(photo, styleId, colorHex, colorName); }
 }
 
 export class ApiShare implements ShareService {

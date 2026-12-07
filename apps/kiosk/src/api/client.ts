@@ -65,8 +65,9 @@ export class KioskApi {
     const f = new FormData(); f.set("preview", preview, "preview.jpg");
     return (await this.call("/share", { method: "POST", body: f })).json();
   }
-  async preview(photo: Blob, styleId: string, colorHex: string): Promise<Blob> {
+  async preview(photo: Blob, styleId: string, colorHex: string, colorName?: string): Promise<Blob> {
     const f = new FormData(); f.set("photo", photo, "photo.jpg"); f.set("styleId", styleId); f.set("colorHex", colorHex);
+    if (colorName) f.set("colorName", colorName.slice(0, 120));
     return (await this.call("/preview", { method: "POST", body: f })).blob();
   }
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { HAIR_COLORS, type CatalogSource } from "../catalog";
+import { DEFAULT_COLOR_ID, colorById, type CatalogSource } from "../catalog";
 import type { CameraService, FaceCheck } from "../camera/types";
 import type { HairstylePreviewProvider } from "../provider/types";
 import type { Printer, ShareService } from "../services";
@@ -27,7 +27,7 @@ export interface SessionState {
   shareUrl: string | null; printed: boolean; sentToPhone: boolean;
 }
 const initial: SessionState = {
-  screen: "welcome", lang: "en", consent: false, styleId: null, colorId: HAIR_COLORS[0].id,
+  screen: "welcome", lang: "en", consent: false, styleId: null, colorId: DEFAULT_COLOR_ID,
   photoUrl: null, previewUrl: null, previewStatus: "idle", shareUrl: null, printed: false, sentToPhone: false,
 };
 
@@ -66,7 +66,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
     if (c.consent && startedAt.current) {
       deps.sessions.log({
         startedAt: new Date(startedAt.current).toISOString(), endedAt: new Date().toISOString(),
-        styleId: c.styleId, colorHex: c.styleId ? HAIR_COLORS.find((x) => x.id === c.colorId)?.hex ?? null : null,
+        styleId: c.styleId, colorHex: c.styleId ? colorById(c.colorId).hex : null,
         printed: c.printed, sentToPhone: c.sentToPhone,
       });
     }
@@ -88,8 +88,8 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
     const id = ++gen.current;
     setState((s) => ({ ...s, previewStatus: "loading" }));
     try {
-      const hex = HAIR_COLORS.find((c) => c.id === colorId)!.hex;
-      const out = await deps.provider.generate({ photo: blob, styleId, colorHex: hex });
+      const c = colorById(colorId);
+      const out = await deps.provider.generate({ photo: blob, styleId, colorHex: c.hex, colorName: c.code ? `${c.hint} (salon dye ${c.code})` : c.hint });
       if (id !== gen.current) return; // stale or wiped
       preview.current = out;
       const url = track(URL.createObjectURL(out));

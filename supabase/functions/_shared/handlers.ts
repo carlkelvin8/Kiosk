@@ -141,8 +141,15 @@ const COLOR_NAMES: Record<string, string> = {
 };
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
 
-export function hairPrompt(styleName: string, colorHex: string): string {
-  const color = COLOR_NAMES[colorHex.toUpperCase()] ?? `the color ${colorHex}`;
+/** Kiosk-sent shade description ("rich red-copper, level 6 (salon dye 6-45)"): plain words only, so it cannot steer the prompt. */
+export function cleanColorName(v: unknown): string | undefined {
+  if (typeof v !== "string") return undefined;
+  const t = v.replace(/\s+/g, " ").replace(/[^A-Za-z0-9 .,()'&/+-]/g, "").replace(/ +/g, " ").trim().slice(0, 120);
+  return t || undefined;
+}
+
+export function hairPrompt(styleName: string, colorHex: string, colorName?: string): string {
+  const color = colorName ? `${colorName} (swatch ${colorHex})` : COLOR_NAMES[colorHex.toUpperCase()] ?? `the color ${colorHex}`;
   return [
     `Edit this photo of a person. Change ONLY their hairstyle to a "${styleName}" and their hair color to ${color}.`,
     "Keep the face, facial features, skin tone, expression, head pose, clothing, background and lighting exactly the same.",
@@ -177,7 +184,7 @@ async function providerError(name: string, upstream: Response): Promise<HttpErro
 }
 
 /** Calls Gemini's image-editing model. The key stays server-side; nothing is stored or logged. */
-async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
+async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string, colorName?: string): Promise<Response> {
   const model = ctx.env.previewModel || DEFAULT_GEMINI_MODEL;
   let upstream: Response;
   try {
@@ -185,7 +192,7 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
       method: "POST", signal: AbortSignal.timeout(45_000),
       headers: { "content-type": "application/json", "x-goog-api-key": ctx.env.previewKey! },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: hairPrompt(styleName, colorHex) }, { inline_data: { mime_type: mime, data: toBase64(bytes) } }] }],
+        contents: [{ parts: [{ text: hairPrompt(styleName, colorHex, colorName) }, { inline_data: { mime_type: mime, data: toBase64(bytes) } }] }],
         generationConfig: { responseModalities: ["IMAGE"] },
       }),
     });
@@ -204,12 +211,12 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
 const DEFAULT_OPENAI_MODEL = "gpt-image-2.5-sunburst"; // gpt-image-1 was shut down on 23 Oct 2026
 
 /** OpenAI image edit. The key stays server-side; nothing is stored or logged. A PREVIEW_MODEL meant for Gemini is ignored here. */
-async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
+async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string, colorName?: string): Promise<Response> {
   const m = ctx.env.previewModel;
   const model = m && /^gpt-image/.test(m) ? m : DEFAULT_OPENAI_MODEL;
   const out = new FormData();
   out.set("model", model);
-  out.set("prompt", hairPrompt(styleName, colorHex));
+  out.set("prompt", hairPrompt(styleName, colorHex, colorName));
   out.set("image", new Blob([bytes as unknown as BlobPart], { type: mime }), `photo.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`);
   out.set("size", "1024x1024"); out.set("quality", "medium");
   // Only gpt-image-1/1.5 accept high input fidelity; newer models keep the face on their own and reject the parameter.
@@ -240,16 +247,17 @@ async function preview(req: Request, kioskId: string, ctx: Ctx) {
   if (!UUID.test(styleId)) throw new HttpError(400, "invalid_styleId");
   const colorHex = str(form.get("colorHex"), 7);
   if (!HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
+  const colorName = cleanColorName(form.get("colorName"));
   const styleName = await ctx.store.styleName(styleId);
   if (!styleName) throw new HttpError(404, "unknown_style");
   // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
   if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) throw new HttpError(429, "daily_limit");
-  if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex);
-  if (provider === "openai") return openai(ctx, bytes, type, styleName, colorHex);
+  if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex, colorName);
+  if (provider === "openai") return openai(ctx, bytes, type, styleName, colorHex, colorName);
 
   const out = new FormData();
   out.set("photo", new Blob([bytes as unknown as BlobPart], { type }), "photo");
-  out.set("style", styleName); out.set("styleId", styleId); out.set("colorHex", colorHex);
+  out.set("style", styleName); out.set("styleId", styleId); out.set("colorHex", colorHex); if (colorName) out.set("colorName", colorName);
   let upstream: Response;
   try {
     upstream = await ctx.fetch(ctx.env.previewUrl!, {

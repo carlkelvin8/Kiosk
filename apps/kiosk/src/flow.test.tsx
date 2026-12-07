@@ -40,7 +40,8 @@ async function toResult() {
   await u.click(shutter);
   await u.click(await screen.findByRole("button", { name: "Medium" }));
   await u.click(screen.getByRole("button", { name: "Layered bob" }));
-  await u.click(screen.getByRole("button", { name: "Burgundy" }));
+  await u.click(screen.getByRole("button", { name: "Brown-red" }));
+  await u.click(screen.getByRole("button", { name: "Brown-red 6-45" }));
   await u.click(screen.getByRole("button", { name: "See Layered bob" }));
   await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
   return u;
@@ -51,7 +52,7 @@ describe("kiosk flow", () => {
     render(<App deps={makeDeps()} />);
     await toResult();
     expect(screen.getAllByText("Layered bob").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Burgundy").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Brown-red 6-45").length).toBeGreaterThan(0);
   });
 
   it("requires consent: camera is never started on the Privacy screen", async () => {
@@ -219,7 +220,7 @@ describe("anonymous session events", () => {
     expect(log).toHaveBeenCalledTimes(1);
     const e = log.mock.calls[0][0];
     expect(Object.keys(e).sort()).toEqual(["colorHex", "endedAt", "printed", "sentToPhone", "startedAt", "styleId"]);
-    expect(e).toMatchObject({ styleId: "layered-bob", colorHex: "#8E2A4D", printed: true, sentToPhone: false });
+    expect(e).toMatchObject({ styleId: "layered-bob", colorHex: "#440706", printed: true, sentToPhone: false });
     expect(JSON.stringify(e)).not.toMatch(/blob:|data:image/);
     expect(Date.parse(e.endedAt)).toBeGreaterThanOrEqual(Date.parse(e.startedAt));
   });

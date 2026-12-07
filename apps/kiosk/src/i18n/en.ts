@@ -1,5 +1,6 @@
 export const en = {
   brand: "Hairapp AI",
+  posterAlt: "Ricky Reyes",
   step: (n: number, name: string) => `Step ${n} of 4 · ${name}`,
   stepNames: { privacy: "Privacy", scan: "Scan", styles: "Styles", result: "Result" },
   welcome: { l1: "Try it before", l2: "you cut it.", sub: "Scan your face and preview new styles and colors in seconds.", cta: "Touch to start" },
@@ -40,7 +41,9 @@ export const en = {
     scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…", shareFailed: "We couldn't create the phone link. Please try again, or print instead.",
   },
   idle: { title: "Still there?", body: (s: number) => `Your photo will be deleted in ${s} seconds.`, stay: "I'm still here" },
-  colors: { "natural-black": "Natural black", "dark-brown": "Dark brown", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" } as Record<string, string>,
+  /** Optional per-language names by color id; the palette name is used otherwise. */
+  colors: {} as Record<string, string>,
+  colorGroups: { trendy: "Trendy", fashion: "Fashion", coverage: "Grey coverage", lifestyle: "Lifestyle", natural: "Natural", linen: "Linen", cool: "Cool", coolBrown: "Cool brown", brownRed: "Brown-red", purple: "Purple", base: "Base & balance", tool: "Ultra & toners" } as Record<string, string>,
   theme: { toLight: "Switch to light mode", toDark: "Switch to dark mode" },
 };
 export type Dict = typeof en;
