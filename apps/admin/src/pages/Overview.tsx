@@ -4,7 +4,7 @@ import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { daily, dayLabels, dayOf, daysAgo, periodStats, popularStyles, previewSummary } from "../api/insights";
 import { needsAttention, type FleetKiosk } from "../api/types";
-import { AreaChart, Delta, SegmentBar, StatTile } from "../components/charts";
+import { AreaChart, BarList, Delta, DonutChart, SegmentBar, StatTile } from "../components/charts";
 import { AddKioskModal, PushUpdateModal } from "../components/KioskModals";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
@@ -42,6 +42,16 @@ export function Overview() {
   const o = stats.data;
   const refreshAll = () => { void stats.reload(); void fleet.reload(); void alerts.reload(); };
   const count = (s: FleetKiosk["status"]) => list.filter((k) => k.status === s).length;
+  const versions = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const k of list) m.set(k.version ?? "Unknown", (m.get(k.version ?? "Unknown") ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value }));
+  }, [list]);
+  const sites = useMemo(() => {
+    const m = new Map<string, { online: number; total: number }>();
+    for (const k of list) { const key = k.site || "No site"; const x = m.get(key) ?? { online: 0, total: 0 }; x.total++; if (k.status !== "offline") x.online++; m.set(key, x); }
+    return [...m].map(([site, x]) => ({ site, ...x })).sort((a, b) => b.total - a.total || a.site.localeCompare(b.site)).slice(0, 8);
+  }, [list]);
 
   return (
     <>
@@ -132,17 +142,40 @@ export function Overview() {
           </div>
           <Pager {...paged} noun="kiosks" />
         </section>
-        <section className="card stackcol" aria-labelledby="al-h">
-          <div className="cardhead"><h2 id="al-h">Alerts</h2>{(alerts.data?.length ?? 0) > 0 && <span className="chip">{alerts.data!.length}</span>}</div>
-          <ErrorNote message={alerts.error} retry={alerts.reload} />
-          {alerts.data && alerts.data.length === 0 && <Empty>All clear. No alerts.</Empty>}
-          <ul className="alerts scroll" tabIndex={0} aria-label="Alert list">
-            {alertPage.rows.map((a, i) => (
-              <li key={`${a.kioskId}-${a.kind}-${i}`}><span className="dot" data-status={a.kind === "update" ? "updating" : "offline"} aria-hidden="true" /><div><strong>{a.kioskName}</strong><small>{a.message}</small></div></li>
-            ))}
-          </ul>
-          <Pager {...alertPage} noun="alerts" />
-        </section>
+        <div className="stackcol sidecards">
+          <section className="card" aria-labelledby="health-h">
+            <div><h2 id="health-h">Fleet health</h2><p className="sub">Every kiosk right now.</p></div>
+            <DonutChart name="Kiosks by status" noun="kiosks" parts={[{ label: "Online", value: count("online"), tone: "ok" }, { label: "Updating", value: count("updating"), tone: "info" }, { label: "Offline", value: count("offline"), tone: "warn" }]} size={140} />
+          </section>
+          <section className="card" aria-labelledby="al-h">
+            <div className="cardhead"><h2 id="al-h">Alerts</h2>{(alerts.data?.length ?? 0) > 0 && <span className="chip">{alerts.data!.length}</span>}</div>
+            <ErrorNote message={alerts.error} retry={alerts.reload} />
+            {alerts.data && alerts.data.length === 0 && <Empty>All clear. No alerts.</Empty>}
+            <ul className="alerts scroll" tabIndex={0} aria-label="Alert list">
+              {alertPage.rows.map((a, i) => (
+                <li key={`${a.kioskId}-${a.kind}-${i}`}><span className="dot" data-status={a.kind === "update" ? "updating" : "offline"} aria-hidden="true" /><div><strong>{a.kioskName}</strong><small>{a.message}</small></div></li>
+              ))}
+            </ul>
+            <Pager {...alertPage} noun="alerts" />
+          </section>
+          <section className="card" aria-labelledby="ver-h">
+            <div><h2 id="ver-h">Versions in use</h2><p className="sub">Kiosks on each app version.</p></div>
+            {versions.length ? <BarList name="Kiosks by version" noun="kiosks" items={versions} /> : <Empty>No kiosks yet.</Empty>}
+          </section>
+          <section className="card grow" aria-labelledby="site-h">
+            <div><h2 id="site-h">Sites</h2><p className="sub">Kiosks online at each location.</p></div>
+            <ul className="sites">
+              {sites.map((s) => (
+                <li key={s.site}>
+                  <span className="sitename">{s.site}</span>
+                  <span className="sitebar" aria-hidden="true"><span style={{ width: `${(s.online / s.total) * 100}%` }} /></span>
+                  <span className="num">{s.online}<small>/ {s.total} online</small></span>
+                </li>
+              ))}
+            </ul>
+            {list.length === 0 && <Empty>No kiosks yet.</Empty>}
+          </section>
+        </div>
       </div>
       {modal === "add" && <AddKioskModal onClose={() => setModal(null)} onAdded={refreshAll} />}
       {modal === "push" && <PushUpdateModal onClose={() => { setModal(null); refreshAll(); }} />}
