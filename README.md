@@ -26,6 +26,14 @@ Both apps fall back to demo mode when `VITE_SUPABASE_URL` is not set. Add `?them
 3. Copy `.env.example` to `.env` and fill in the `VITE_*` values (`VITE_PREVIEW=http` turns on the real preview).
 4. In the admin, add a kiosk to get a one-time pairing code. On the kiosk, hold the logo for 5 seconds, enter the staff PIN (`VITE_STAFF_PIN`), then enter the code.
 
+## Running costs and limits
+
+- **AI previews cost money.** Each preview is one Gemini image call (about $0.04). The kiosk waits 700 ms after the last tap before asking, and each kiosk is capped per day (Admin, Settings, "AI previews per kiosk per day", default 300). The Gemini key needs API billing; a Google AI Plus/Pro subscription does not include it.
+- **Heartbeats** run every 60 s per kiosk and carry commands and acknowledgements in one request. A kiosk shows as offline after 150 s of silence.
+- **Printer and paper** cannot be read by a browser, so staff set them in the staff panel (hold the logo 5 s, PIN, then the two checkboxes). The dashboard alerts use those flags.
+- **Hairstyle photos** in `apps/kiosk/public/styles` are Pexels stock photos (credits in `CREDITS.md`). An image uploaded in Admin, Hairstyles takes priority.
+- **Offline**: session events (anonymous) queue on the kiosk and are sent when the network is back; the style catalog is cached.
+
 ## Deploy the front-ends
 
 ```bash
