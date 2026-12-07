@@ -13,6 +13,7 @@ export function Scan() {
   const t = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<"starting" | "live" | "denied">("starting");
+  const [camErr, setCamErr] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [rep, setRep] = useState<FrameReport>({ face: false, light: false, still: false });
   const [fallback, setFallback] = useState(false);
@@ -22,7 +23,7 @@ export function Scan() {
   // Start the camera. Re-runs on "Try again". Stops the stream on leave.
   useEffect(() => {
     let dead = false; let stream: MediaStream | null = null;
-    setStatus("starting"); setCount(null); setFallback(false);
+    setStatus("starting"); setCount(null); setFallback(false); setCamErr("");
     deps.camera.start().then((s) => {
       if (dead) { s.getTracks().forEach((x) => x.stop()); return; }
       stream = s; attachStream(s);
@@ -30,7 +31,7 @@ export function Scan() {
       s.getTracks().forEach((tr) => tr.addEventListener?.("ended", () => !dead && setStatus("denied")));
       if (video.current) { video.current.srcObject = s; void video.current.play().catch(() => {}); }
       setStatus("live");
-    }).catch(() => !dead && setStatus("denied"));
+    }).catch((e: unknown) => { if (dead) return; setCamErr(String((e as Error)?.name || "Error").slice(0, 40)); setStatus("denied"); });
     const fb = setTimeout(() => setFallback(true), DEFAULTS.scanReadyFallbackMs);
     return () => { dead = true; clearTimeout(fb); stream?.getTracks().forEach((x) => x.stop()); attachStream(null); };
   }, [deps.camera, attachStream, attempt]);
@@ -91,6 +92,7 @@ export function Scan() {
         {status === "starting" && <p className="k-cam-msg" role="status">{t.scan.starting}</p>}
         {status === "denied" && (
           <div className="k-cam-err" role="alert"><p>{t.scan.denied}</p>
+            {camErr && <p className="k-note" data-testid="cam-error">Code: {camErr}</p>}
             <button type="button" className="k-pillbtn" onClick={() => setAttempt((n) => n + 1)}>{t.scan.again}</button></div>
         )}
         {status === "live" && <p className="k-coach" role="status" data-ok={ready}>{coach}</p>}

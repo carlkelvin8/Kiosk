@@ -115,12 +115,13 @@ describe("usability and regressions", () => {
 
   it("camera denied shows a friendly message and Try again recovers", async () => {
     const deps = makeDeps(); let fail = true;
-    deps.camera = { start: async () => { if (fail) throw new Error("denied"); return { getTracks: () => [{ stop }] } as unknown as MediaStream; } };
+    deps.camera = { start: async () => { if (fail) throw Object.assign(new Error("denied"), { name: "NotReadableError" }); return { getTracks: () => [{ stop }] } as unknown as MediaStream; } };
     render(<App deps={deps} />);
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/ask staff/i);
+    expect(screen.getByTestId("cam-error")).toHaveTextContent("Code: NotReadableError");
     fail = false;
     await u.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Capture photo" })).toBeEnabled());
