@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { AddKioskModal } from "../components/KioskModals";
+import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, Field, Modal, StatusBadge, relTime, useAction } from "../components/ui";
 
@@ -11,6 +12,7 @@ export function Kiosks() {
   const [showRetired, setShowRetired] = useState(false);
   const [adding, setAdding] = useState(false);
   const list = useLoad(() => api.fleet(showRetired), [api, showRetired], 15_000);
+  const paged = usePaged(list.data ?? [], 10);
   return (
     <>
       <TopBar title="Kiosks" subtitle="Every kiosk in the fleet. Open one to rename it, pair it or send a command.">
@@ -22,7 +24,7 @@ export function Kiosks() {
           <table className="table">
             <thead><tr><th>Kiosk</th><th>Status</th><th>Last seen</th><th>Version</th><th>Printer</th></tr></thead>
             <tbody>
-              {(list.data ?? []).map((k) => (
+              {paged.rows.map((k) => (
                 <tr key={k.id}>
                   <td><Link className="rowlink" to={`/kiosks/${k.id}`}><strong>{k.name}</strong></Link><small>{k.site}</small></td>
                   <td><StatusBadge status={k.status} /></td>
@@ -35,9 +37,10 @@ export function Kiosks() {
           </table>
           {!list.loading && (list.data ?? []).length === 0 && <Empty>No kiosks yet. Add one to get a pairing code.</Empty>}
         </div>
-        <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} /> Show retired kiosks</label>
+        <Pager {...paged} noun="kiosks" />
+        <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => { setShowRetired(e.target.checked); paged.setPage(0); }} /> Show retired kiosks</label>
       </section>
-      {adding && <AddKioskModal onClose={() => setAdding(false)} onAdded={list.reload} />}
+      {adding && <AddKioskModal onClose={() => setAdding(false)} onAdded={(id) => { paged.reveal((k) => k.id === id); void list.reload(); }} />}
     </>
   );
 }

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
+import { Pager } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, fmtDuration } from "../components/ui";
 
-const PAGE = 20;
+const PAGE = 10;
 
 export function Sessions() {
   const { api } = useAuth();
@@ -35,11 +35,7 @@ export function Sessions() {
           </table>
           {!r.loading && total === 0 && <Empty>No sessions recorded yet.</Empty>}
         </div>
-        <nav className="pager" aria-label="Pagination">
-          <Button variant="secondary" auto disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-          <span className="muted" aria-live="polite">Page {page + 1} of {pages} · {total} sessions</span>
-          <Button variant="secondary" auto disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>Next</Button>
-        </nav>
+        <Pager page={page} pages={pages} total={total} size={PAGE} noun="sessions" setPage={setPage} />
       </section>
     </>
   );

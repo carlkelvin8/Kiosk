@@ -3,6 +3,7 @@ import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { needsAttention, type FleetKiosk } from "../api/types";
 import { AddKioskModal, PushUpdateModal } from "../components/KioskModals";
+import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, StatusBadge, fmtDuration, relTime, useAction } from "../components/ui";
 
@@ -20,6 +21,7 @@ export function Overview() {
   const { run } = useAction();
 
   const rows = useMemo(() => (fleet.data ?? []).filter((k) => (tab === "all" ? true : tab === "online" ? k.status === "online" || k.status === "updating" : needsAttention(k))), [fleet.data, tab]);
+  const paged = usePaged(rows, 10);
   const o = stats.data;
   const refreshAll = () => { void stats.reload(); void fleet.reload(); void alerts.reload(); };
 
@@ -47,7 +49,7 @@ export function Overview() {
             <h2 id="fleet-h">Kiosk fleet</h2>
             <div className="tabs" role="tablist" aria-label="Filter kiosks">
               {([["all", "All"], ["online", "Online"], ["attention", "Needs attention"]] as const).map(([k, label]) => (
-                <button key={k} role="tab" aria-selected={tab === k} className="tab" onClick={() => setTab(k)}>{label}</button>
+                <button key={k} role="tab" aria-selected={tab === k} className="tab" onClick={() => { setTab(k); paged.setPage(0); }}>{label}</button>
               ))}
             </div>
           </div>
@@ -56,7 +58,7 @@ export function Overview() {
             <table className="table">
               <thead><tr><th>Kiosk</th><th>Status</th><th>Last seen</th><th>Version</th><th><span className="sr">Action</span></th></tr></thead>
               <tbody>
-                {rows.map((k: FleetKiosk) => (
+                {paged.rows.map((k: FleetKiosk) => (
                   <tr key={k.id}>
                     <td><strong>{k.name}</strong><small>{k.site}</small></td>
                     <td><StatusBadge status={k.status} /></td>
@@ -69,6 +71,7 @@ export function Overview() {
             </table>
             {!fleet.loading && rows.length === 0 && <Empty>{tab === "attention" ? "Nothing needs attention." : "No kiosks to show."}</Empty>}
           </div>
+          <Pager {...paged} noun="kiosks" />
         </section>
 
         <div className="stackcol">

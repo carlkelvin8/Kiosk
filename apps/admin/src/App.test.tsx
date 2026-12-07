@@ -114,6 +114,8 @@ describe("kiosks", () => {
     expect(within(await screen.findByText("Kiosk 16").then((e) => e.closest("tr")!)).getByText("Offline")).toBeInTheDocument();
     api.simulateHeartbeat((await api.fleet()).find((k) => k.name === "Kiosk 16")!.id);
     await nav(u, "Overview"); await nav(u, "Kiosks");
+    await screen.findByText(/Page 1 of/);
+    while (!screen.queryByText("Kiosk 16")) await u.click(screen.getByRole("button", { name: "Next" }));
     expect(within((await screen.findByText("Kiosk 16")).closest("tr")!).getByText("Online")).toBeInTheDocument();
   });
   it("renames a kiosk, resets pairing after confirmation, and can retire it", async () => {
@@ -183,12 +185,12 @@ describe("hairstyles", () => {
 });
 
 describe("sessions", () => {
-  it("paginates 20 at a time without personal data columns", async () => {
+  it("paginates 10 at a time without personal data columns", async () => {
     const u = await open();
     await nav(u, "Sessions");
-    const total = (await api.sessions(0, 1)).total; const pages = Math.ceil(total / 20);
+    const total = (await api.sessions(0, 1)).total; const pages = Math.ceil(total / 10);
     expect(await screen.findByText(`Page 1 of ${pages} · ${total} sessions`)).toBeInTheDocument();
-    expect(screen.getAllByRole("row")).toHaveLength(21);
+    expect(screen.getAllByRole("row")).toHaveLength(11);
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     await u.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText(new RegExp(`Page 2 of ${pages}`))).toBeInTheDocument();

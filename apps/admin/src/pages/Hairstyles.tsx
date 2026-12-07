@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import type { Category, Style } from "../api/types";
+import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, Field, Icon, Modal, useAction } from "../components/ui";
 import { styleThumb } from "../styleThumb";
@@ -21,6 +22,7 @@ export function Hairstyles() {
   const all = styles.data ?? [];
   const q = query.trim().toLowerCase();
   const list = all.filter((s) => (cat === "ALL" || s.category === cat) && s.name.toLowerCase().includes(q));
+  const paged = usePaged(list, 12);
 
   return (
     <>
@@ -30,14 +32,14 @@ export function Hairstyles() {
       <ErrorNote message={styles.error} retry={styles.reload} />
       <div className="toolbar">
         <div className="tabs" role="tablist" aria-label="Category">
-          {CATS.map(([k, label]) => <button key={k} role="tab" aria-selected={cat === k} className="tab" onClick={() => setCat(k)}>{label}</button>)}
+          {CATS.map(([k, label]) => <button key={k} role="tab" aria-selected={cat === k} className="tab" onClick={() => { setCat(k); paged.setPage(0); }}>{label}</button>)}
         </div>
-        <input type="search" className="search" aria-label="Search hairstyles" placeholder="Search hairstyles" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" className="search" aria-label="Search hairstyles" placeholder="Search hairstyles" value={query} onChange={(e) => { setQuery(e.target.value); paged.setPage(0); }} />
       </div>
       {!styles.loading && <p className="sub">{list.length} shown · {all.filter((s) => s.enabled).length} of {all.length} on kiosks</p>}
       {!styles.loading && list.length === 0 && <Empty>{q ? "No hairstyles match your search." : "No hairstyles in this category."}</Empty>}
       <ul className="stylegrid">
-        {list.map((s) => {
+        {paged.rows.map((s) => {
           const photo = styleThumb(s);
           return (
             <li key={s.id} className="stylecard" data-off={!s.enabled}>
@@ -61,7 +63,8 @@ export function Hairstyles() {
           );
         })}
       </ul>
-      {edit && <StyleModal style={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void styles.reload(); }} />}
+      <Pager {...paged} noun="hairstyles" />
+      {edit && <StyleModal style={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={(id) => { if (edit === "new") { setQuery(""); paged.reveal((s) => s.id === id); } setEdit(null); void styles.reload(); }} />}
       {perKiosk && <PerKioskModal style={perKiosk} onClose={() => setPerKiosk(null)} />}
       {del && (
         <Modal title={`Delete ${del.name}?`} onClose={() => setDel(null)}>
@@ -74,7 +77,7 @@ export function Hairstyles() {
   );
 }
 
-function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose: () => void; onSaved: () => void }) {
+function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose: () => void; onSaved: (id: string) => void }) {
   const { api } = useAuth(); const { run, busy } = useAction();
   const [name, setName] = useState(style?.name ?? ""); const [category, setCategory] = useState<Category>(style?.category ?? "UNISEX");
   const [length, setLength] = useState(style?.length ?? ""); const [texture, setTexture] = useState(style?.texture ?? "");
@@ -88,7 +91,7 @@ function StyleModal({ style, onClose, onSaved }: { style: Style | null; onClose:
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const r = await run(() => api.saveStyle({ id: style?.id, name, category, enabled, thumbnailUrl: thumb, length: length || null, texture: texture || null }), "Saved");
-    if (r) onSaved();
+    if (r) onSaved(r.id);
   };
   return (
     <Modal title={style ? "Edit hairstyle" : "Add hairstyle"} onClose={onClose}>

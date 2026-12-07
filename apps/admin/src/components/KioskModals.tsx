@@ -4,12 +4,12 @@ import { useAuth } from "../api/context";
 import type { KioskDetail } from "../api/types";
 import { Field, Modal, useAction, useToast } from "./ui";
 
-export function AddKioskModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
+export function AddKioskModal({ onClose, onAdded }: { onClose: () => void; onAdded: (id: string) => void }) {
   const { api } = useAuth();
   const { run, busy } = useAction(); const toast = useToast();
   const [name, setName] = useState(""); const [site, setSite] = useState("");
   const [made, setMade] = useState<KioskDetail | null>(null);
-  const submit = async (e: FormEvent) => { e.preventDefault(); const k = await run(() => api.addKiosk(name, site)); if (k) { setMade(k); onAdded(); } };
+  const submit = async (e: FormEvent) => { e.preventDefault(); const k = await run(() => api.addKiosk(name, site)); if (k) { setMade(k); onAdded(k.id); } };
   if (made) {
     return (
       <Modal title="Kiosk added" onClose={onClose}>
