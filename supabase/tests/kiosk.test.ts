@@ -240,6 +240,8 @@ describe("gemini preview", () => {
     ctx.fetch = reply({}, 429); r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
     expect(r.status).toBe(503); expect(await r.json()).toEqual({ error: "provider_busy" });
     ctx.fetch = reply({}, 500); expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx)).status).toBe(502);
+    ctx.fetch = reply({ error: { code: 403, status: "PERMISSION_DENIED" } }, 403); r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
+    expect(r.status).toBe(502); expect(await r.json()).toEqual({ error: "provider_auth" });
   });
   it("does not leak the key in errors, and rejects bad input before calling Google", async () => {
     const { ctx, auth, calls } = await paired({ previewKey: "super-secret-key" });
@@ -366,7 +368,7 @@ describe("openai preview", () => {
     const b = await paired({ previewProvider: "openai" });
     expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: b.auth }), b.ctx)).status).toBe(501);
   });
-  it("maps 429 to busy, 400 to no_image, 401 and empty replies to failures, and never leaks the key", async () => {
+  it("maps 429 to busy, no credit to 402, bad key to provider_auth, 400 to no_image, and never leaks the key", async () => {
     const run = async (status: number, body: unknown) => {
       const { ctx, auth, calls } = await paired({ previewProvider: "openai", previewKey: "sk-secret" });
       reply(ctx, calls, body, status);
@@ -376,7 +378,11 @@ describe("openai preview", () => {
     };
     expect(await run(429, { error: {} })).toEqual([503, "provider_busy"]);
     expect(await run(400, { error: { code: "moderation_blocked" } })).toEqual([502, "no_image"]);
-    expect(await run(401, { error: {} })).toEqual([502, "provider_failed"]);
+    expect(await run(429, { error: { code: "insufficient_quota", type: "insufficient_quota" } })).toEqual([402, "provider_no_credit"]);
+    expect(await run(400, { error: { code: "billing_hard_limit_reached" } })).toEqual([402, "provider_no_credit"]);
+    expect(await run(429, { error: { code: "credit_balance_exhausted" } })).toEqual([402, "provider_no_credit"]);
+    expect(await run(401, { error: { code: "invalid_api_key" } })).toEqual([502, "provider_auth"]);
+    expect(await run(500, "not json")).toEqual([502, "provider_failed"]);
     expect(await run(200, { data: [] })).toEqual([502, "no_image"]);
   });
 });

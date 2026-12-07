@@ -147,6 +147,24 @@ function toBase64(bytes: Uint8Array): string {
 }
 function fromBase64(b64: string): Uint8Array { const s = atob(b64); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
 
+/**
+ * Turns a provider's error reply into our error, and logs the provider's error code (never the key or the photo)
+ * so "no credits" and "bad key" can be told apart from a real rate limit in the function logs.
+ */
+async function providerError(name: string, upstream: Response): Promise<HttpError> {
+  let code = "";
+  try {
+    const e = (await upstream.json())?.error;
+    code = String(e?.code ?? e?.status ?? e?.type ?? "").slice(0, 60);
+  } catch { /* not JSON */ }
+  console.error("preview provider error", name, upstream.status, code);
+  if (upstream.status === 401 || upstream.status === 403 || /invalid_api_key|PERMISSION_DENIED|UNAUTHENTICATED/.test(code)) return new HttpError(502, "provider_auth");
+  if (/insufficient_quota|billing|credit_balance/.test(code)) return new HttpError(402, "provider_no_credit");
+  if (upstream.status === 429) return new HttpError(503, "provider_busy");
+  if (upstream.status === 400) return new HttpError(502, "no_image"); // usually the safety system refused the photo
+  return new HttpError(502, "provider_failed");
+}
+
 /** Calls Gemini's image-editing model. The key stays server-side; nothing is stored or logged. */
 async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
   const model = ctx.env.previewModel || DEFAULT_GEMINI_MODEL;
@@ -161,8 +179,7 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
       }),
     });
   } catch { throw new HttpError(504, "provider_timeout"); }
-  if (upstream.status === 429) throw new HttpError(503, "provider_busy");
-  if (!upstream.ok) throw new HttpError(502, "provider_failed");
+  if (!upstream.ok) throw await providerError("gemini", upstream);
   let data: { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string }; inline_data?: { mime_type?: string; data?: string } }> } }> };
   try { data = await upstream.json(); } catch { throw new HttpError(502, "provider_failed"); }
   for (const p of data.candidates?.[0]?.content?.parts ?? []) {
@@ -190,9 +207,7 @@ async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
       method: "POST", body: out, signal: AbortSignal.timeout(90_000), headers: { Authorization: `Bearer ${ctx.env.previewKey!}` },
     });
   } catch { throw new HttpError(504, "provider_timeout"); }
-  if (upstream.status === 429) throw new HttpError(503, "provider_busy");
-  if (upstream.status === 400) throw new HttpError(502, "no_image"); // usually the safety system refused the photo
-  if (!upstream.ok) throw new HttpError(502, "provider_failed");
+  if (!upstream.ok) throw await providerError("openai", upstream);
   let data: { data?: Array<{ b64_json?: string }> };
   try { data = await upstream.json(); } catch { throw new HttpError(502, "provider_failed"); }
   const b64 = data.data?.[0]?.b64_json;
