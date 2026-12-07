@@ -7,7 +7,7 @@ import type { Lang } from "../i18n";
 import type { SessionLog } from "../api/adapters";
 
 export const PREVIEW_DEBOUNCE_MS = 700;
-export type Screen = "welcome" | "privacy" | "scan" | "gallery" | "result";
+export type Screen = "welcome" | "privacy" | "audience" | "scan" | "gallery" | "result";
 export type PreviewStatus = "idle" | "loading" | "ready" | "error" | "unavailable";
 
 export interface Deps {
@@ -80,7 +80,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const go = useCallback((screen: Screen) => {
     if (screen === "welcome") return wipe();
     if (screen !== "scan") stopStream();
-    setState((s) => (screen === "scan" && !s.consent ? { ...s, screen: "privacy" } : { ...s, screen }));
+    setState((s) => ((screen === "scan" || screen === "audience") && !s.consent ? { ...s, screen: "privacy" } : { ...s, screen }));
   }, [wipe]);
 
   const generate = useCallback(async (styleId: string, colorId: string) => {
@@ -120,7 +120,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const actions = useMemo(() => ({
     deps, go, wipe,
     setLang: (lang: Lang) => setState((s) => ({ ...s, lang })),
-    agree: () => { startedAt.current = Date.now(); setState((s) => ({ ...s, consent: true, screen: "scan" })); },
+    agree: () => { startedAt.current = Date.now(); setState((s) => ({ ...s, consent: true, screen: "audience" })); },
     attachStream: (s: MediaStream | null) => { stream.current = s; },
     capture: (blob: Blob) => {
       stopStream();

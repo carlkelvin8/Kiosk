@@ -189,7 +189,7 @@ export function Scan() {
       <div className="k-capture">
         <button type="button" className="k-shutter" aria-label={t.scan.captureLabel} disabled={!canCapture} onClick={start}><span /></button>
         <span className="k-cap-label">{t.scan.capture}</span>
-        <button type="button" className="k-back" onClick={() => go("privacy")}><Icon name="arrow" />{t.scan.back}</button>
+        <button type="button" className="k-back" onClick={() => go("audience")}><Icon name="arrow" />{t.scan.back}</button>
       </div></>} />
     </Screen>
   );

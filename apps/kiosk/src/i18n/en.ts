@@ -4,7 +4,8 @@ export const en = {
   posterAlt: "Ricky Reyes",
   offline: "No internet. Previews will work again once the kiosk is back online.",
   step: (n: number, name: string) => `Step ${n} of 4 · ${name}`,
-  stepNames: { privacy: "Privacy", scan: "Scan", styles: "Styles", result: "Result" },
+  audience: { h1: "Who is it", h2: "for?", all: "Show all styles" },
+  stepNames: { privacy: "Privacy", audience: "Styles for", scan: "Scan", styles: "Styles", result: "Result" },
   welcome: { l1: "Try it before", l2: "you cut it.", sub: "Scan your face and preview new styles and colors in seconds.", cta: "Touch to start" },
   privacy: {
     h1: "Your face.", h2: "Your data.",

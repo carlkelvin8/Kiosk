@@ -6,6 +6,7 @@ import { I18nProvider, useT } from "./i18n";
 import { DEFAULTS } from "./config/consent";
 import { Welcome } from "./screens/Welcome";
 import { Privacy } from "./screens/Privacy";
+import { Audience } from "./screens/Audience";
 import { Scan } from "./screens/Scan";
 import { Gallery } from "./screens/Gallery";
 import { Result } from "./screens/Result";
@@ -71,6 +72,7 @@ function Flow({ idleMs: idleDefault, promptMs, pairApi }: { idleMs: number; prom
       {sc === "welcome" && pairApi && (unpaired || !loadIdentity()) && <PairScreen api={pairApi} lost={unpaired} />}
       {sc === "welcome" && <Welcome onStaff={() => setStaff(true)} />}
       {sc === "privacy" && <Privacy />}
+      {sc === "audience" && <Audience />}
       {sc === "scan" && <Scan />}
       {sc === "gallery" && <Gallery />}
       {sc === "result" && <Result />}

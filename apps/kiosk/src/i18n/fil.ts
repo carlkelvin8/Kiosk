@@ -5,7 +5,8 @@ export const fil: Dict = {
   offline: "Walang internet. Gagana ulit ang preview kapag naka-online na ang kiosk.",
   brand: "Hairapp AI",
   step: (n, name) => `Hakbang ${n} ng 4 · ${name}`,
-  stepNames: { privacy: "Privacy", scan: "I-scan", styles: "Istilo", result: "Resulta" },
+  audience: { h1: "Para", h2: "kanino?", all: "Ipakita lahat ng istilo" },
+  stepNames: { privacy: "Privacy", audience: "Para kanino", scan: "I-scan", styles: "Istilo", result: "Resulta" },
   welcome: { l1: "Subukan muna", l2: "bago gupitin.", sub: "I-scan ang mukha mo at tingnan ang mga bagong istilo at kulay sa ilang segundo.", cta: "Pindutin para magsimula" },
   privacy: {
     h1: "Mukha mo.", h2: "Data mo.",

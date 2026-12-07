@@ -75,6 +75,11 @@ body { background: var(--bg); }
 .k-style { padding: .8rem; border-radius: 2.4rem; border: .4rem solid transparent; background: var(--surface); color: var(--text); display: flex; flex-direction: column; gap: .8rem; text-align: left; cursor: pointer; font-family: var(--font-body); }
 .k-style[aria-pressed="true"] { border-color: var(--accent); }
 .k-filter { display: flex; gap: .8rem; justify-content: center; flex-wrap: nowrap; }
+/* Men or women, asked before the camera: two large photo cards. */
+.k-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; flex: 1 1 0; min-height: 0; }
+.k-whocard { display: flex; flex-direction: column; gap: 1.2rem; min-height: 0; padding: 1.2rem; border-radius: 3.2rem; border: .4rem solid var(--line2); background: var(--surface); color: var(--text); font: 700 4rem var(--font-head); cursor: pointer; }
+.k-whocard:active { border-color: var(--accent); }
+.k-whocard img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: 55% top; border-radius: 2.2rem; }
 /* Styles screen: keep the three filter rows tight so the style cards stay visible. */
 .k-filters { display: flex; flex-direction: column; gap: 1.2rem; flex: none; }
 .k-filters .k-tab { min-height: 6rem; font-size: 2.4rem; }

@@ -19,15 +19,14 @@ export function Gallery() {
     .filter((s) => forAudience(s, state.audience))
     .filter((s) => (length === "any" || s.length === length) && (texture === "any" || s.texture === texture))
     .sort(byAudience(state.audience));
-  useEffect(() => { if (!state.styleId && styles?.length) selectStyle(styles[0].id); }, [styles, state.styleId, selectStyle]);
-
-  // Switching to Men or Women must not leave a style from the other one selected.
-  const pickAudience = (audience: Audience) => {
-    selectAudience(audience);
-    const fits = (styles ?? []).filter((s) => forAudience(s, audience)).sort(byAudience(audience));
-    const current = styles?.find((s) => s.id === state.styleId);
-    if (fits.length && (!current || !forAudience(current, audience))) selectStyle(fits[0].id);
-  };
+  // Keep a style from the chosen list selected: the first one, unless the current pick already belongs to it.
+  useEffect(() => {
+    if (!styles?.length) return;
+    const current = styles.find((x) => x.id === state.styleId);
+    if (current && forAudience(current, state.audience)) return;
+    const first = styles.filter((x) => forAudience(x, state.audience)).sort(byAudience(state.audience))[0];
+    if (first) selectStyle(first.id);
+  }, [styles, state.styleId, state.audience, selectStyle]);
 
   const color = colorById(state.colorId);
   const label = (c: typeof color) => colorLabel(c, t.colorGroups, t.colors);
@@ -44,7 +43,7 @@ export function Gallery() {
       <div className="k-filters">
       <div className="k-tabs" role="group" aria-label={t.styles.audienceLabel}>
         {([["all", t.styles.everyone], ["MEN", t.styles.men], ["WOMEN", t.styles.women]] as const).map(([v, text]) => (
-          <button key={v} type="button" className="k-tab" aria-pressed={state.audience === v} onClick={() => pickAudience(v)}>{text}</button>
+          <button key={v} type="button" className="k-tab" aria-pressed={state.audience === v} onClick={() => selectAudience(v)}>{text}</button>
         ))}
       </div>
       <Chips label={t.styles.lengthLabel} value={length} onChange={setLength} options={[["any", t.styles.any], ...LENGTHS.map((l) => [l, t.styles[l]] as [string, string])]} />

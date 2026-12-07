@@ -7,6 +7,7 @@ test("kiosk happy path: welcome to result, then wipe", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: /Your face/ })).toBeVisible();
   await page.getByRole("button", { name: "I agree, continue" }).tap();
+  await page.getByRole("button", { name: "Women" }).tap();
 
   await expect(page.getByRole("heading", { name: /Face the/ })).toBeVisible();
   const shutter = page.getByRole("button", { name: "Capture photo" });

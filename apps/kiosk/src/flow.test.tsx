@@ -35,6 +35,7 @@ async function toResult() {
   const u = userEvent.setup();
   await u.click(screen.getByRole("button", { name: /Touch to start/ }));
   await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+  await u.click(screen.getByRole("button", { name: "Show all styles" }));
   const shutter = await screen.findByRole("button", { name: "Capture photo" });
   await waitFor(() => expect(shutter).toBeEnabled());
   await u.click(shutter);
@@ -90,6 +91,7 @@ describe("kiosk flow", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     expect(screen.getByRole("heading", { name: /Face the/ })).toBeInTheDocument();
   }, 15000);
 
@@ -109,6 +111,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     await screen.findByRole("button", { name: "Capture photo" });
     await new Promise((r) => setTimeout(r, 400)); // let detector ticks and state changes settle
     expect(start).toHaveBeenCalledTimes(1);
@@ -121,6 +124,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/camera is busy/i);
     expect(screen.getByTestId("cam-error")).toHaveTextContent("Code: NotReadableError");
     fail = false;
@@ -134,6 +138,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     const shutter = await screen.findByRole("button", { name: "Capture photo" });
     await waitFor(() => expect(shutter).toBeEnabled());
     await u.click(shutter);
@@ -161,6 +166,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     const shutter = await screen.findByRole("button", { name: "Capture photo" });
     await waitFor(() => expect(shutter).toBeEnabled());
     await u.click(shutter);
@@ -178,6 +184,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     const shutter = await screen.findByRole("button", { name: "Capture photo" });
     await waitFor(() => expect(shutter).toBeEnabled());
     await u.click(shutter);
@@ -200,6 +207,7 @@ describe("usability and regressions", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     const shutter = await screen.findByRole("button", { name: "Capture photo" });
     await waitFor(() => expect(shutter).toBeEnabled());
     await u.click(shutter);
@@ -236,8 +244,28 @@ describe("anonymous session events", () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
     await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    await u.click(screen.getByRole("button", { name: "Show all styles" }));
     await waitFor(() => expect(log).toHaveBeenCalledTimes(1), { timeout: 2000 });
     expect(log.mock.calls[0][0].styleId).toBeNull();
+  });
+
+  it("asks men or women before the camera and preselects from that list", async () => {
+    const deps = makeDeps();
+    const generate = vi.fn(deps.provider.generate);
+    deps.provider = { generate };
+    render(<App deps={deps} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole("button", { name: /Touch to start/ }));
+    await u.click(screen.getByRole("button", { name: "I agree, continue" }));
+    expect(screen.queryByRole("button", { name: "Capture photo" })).not.toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Women" }));
+    const shutter = await screen.findByRole("button", { name: "Capture photo" });
+    await waitFor(() => expect(shutter).toBeEnabled());
+    await u.click(shutter);
+    expect(await screen.findByRole("button", { name: "See Layered bob" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Women" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(generate).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(generate.mock.calls[0][0]).toMatchObject({ styleId: "layered-bob" });
   });
 
   it("shows men's or women's styles, with unisex in both, and moves the selection with it", async () => {
