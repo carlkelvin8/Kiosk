@@ -346,7 +346,7 @@ describe("openai preview", () => {
   const reply = (ctx: { fetch: typeof fetch }, calls: Array<{ url: string; init?: RequestInit }>, body: unknown, status = 200) => {
     ctx.fetch = (async (url: string, init?: RequestInit) => { calls.push({ url, init }); return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }); }) as typeof fetch;
   };
-  it("posts a multipart edit with the key in a header, a hair-only prompt and high input fidelity", async () => {
+  it("posts a multipart edit with the key in a header, a hair-only prompt and the current default model", async () => {
     const { ctx, auth, calls } = await paired({ previewProvider: "openai", previewKey: "sk-test-key", previewModel: "gemini-2.5-flash-image" });
     reply(ctx, calls, { data: [{ b64_json: B64 }] });
     const r = await handleKiosk(req("POST", "/preview", { form: f(), headers: auth }), ctx);
@@ -354,17 +354,16 @@ describe("openai preview", () => {
     expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47, 9, 8, 7]);
     expect(calls[0].url).toBe("https://api.openai.com/v1/images/edits");
     const sent = calls[0].init!.body as FormData;
-    expect(sent.get("model")).toBe("gpt-image-1"); // a Gemini model name must not leak into the OpenAI call
-    expect(sent.get("input_fidelity")).toBe("high");
+    expect(sent.get("model")).toBe("gpt-image-2.5-sunburst"); expect(sent.get("input_fidelity")).toBeNull(); // a Gemini model name must not leak into the OpenAI call
     expect(String(sent.get("prompt"))).toBe(hairPrompt("Pixie cut", "#8E2A4D"));
     expect((calls[0].init!.headers as Record<string, string>).Authorization).toBe("Bearer sk-test-key");
     expect(sent.get("image")).toBeInstanceOf(Blob);
   });
   it("honours a gpt-image model name and is 501 without a key", async () => {
-    const a = await paired({ previewProvider: "openai", previewKey: "k", previewModel: "gpt-image-1-mini" });
+    const a = await paired({ previewProvider: "openai", previewKey: "k", previewModel: "gpt-image-1.5" });
     reply(a.ctx, a.calls, { data: [{ b64_json: B64 }] });
     await handleKiosk(req("POST", "/preview", { form: f(), headers: a.auth }), a.ctx);
-    expect((a.calls[0].init!.body as FormData).get("model")).toBe("gpt-image-1-mini");
+    expect((a.calls[0].init!.body as FormData).get("model")).toBe("gpt-image-1.5"); expect((a.calls[0].init!.body as FormData).get("input_fidelity")).toBe("high");
     const b = await paired({ previewProvider: "openai" });
     expect((await handleKiosk(req("POST", "/preview", { form: f(), headers: b.auth }), b.ctx)).status).toBe(501);
   });

@@ -152,16 +152,18 @@ function fromBase64(b64: string): Uint8Array { const s = atob(b64); const out = 
  * so "no credits" and "bad key" can be told apart from a real rate limit in the function logs.
  */
 async function providerError(name: string, upstream: Response): Promise<HttpError> {
-  let code = "";
+  let code = "", detail = "";
   try {
     const e = (await upstream.json())?.error;
     code = String(e?.code ?? e?.status ?? e?.type ?? "").slice(0, 60);
+    // A 400's message names the bad parameter; other messages can echo part of the key, so they are not logged.
+    if (upstream.status === 400) detail = String(e?.param ?? "").slice(0, 40) + " " + String(e?.message ?? "").slice(0, 200);
   } catch { /* not JSON */ }
-  console.error("preview provider error", name, upstream.status, code);
+  console.error("preview provider error", name, upstream.status, code, detail);
   if (upstream.status === 401 || upstream.status === 403 || /invalid_api_key|PERMISSION_DENIED|UNAUTHENTICATED/.test(code)) return new HttpError(502, "provider_auth");
   if (/insufficient_quota|billing|credit_balance/.test(code)) return new HttpError(402, "provider_no_credit");
   if (upstream.status === 429) return new HttpError(503, "provider_busy");
-  if (upstream.status === 400) return new HttpError(502, "no_image"); // usually the safety system refused the photo
+  if (upstream.status === 400 && /moderation|safety|content_policy/.test(code)) return new HttpError(502, "no_image"); // the safety system refused the photo
   return new HttpError(502, "provider_failed");
 }
 
@@ -190,7 +192,7 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
   throw new HttpError(502, "no_image"); // blocked by safety filters, or no face found
 }
 
-const DEFAULT_OPENAI_MODEL = "gpt-image-1";
+const DEFAULT_OPENAI_MODEL = "gpt-image-2.5-sunburst"; // gpt-image-1 was shut down on 23 Oct 2026
 
 /** OpenAI image edit. The key stays server-side; nothing is stored or logged. A PREVIEW_MODEL meant for Gemini is ignored here. */
 async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: string, colorHex: string): Promise<Response> {
@@ -200,7 +202,9 @@ async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
   out.set("model", model);
   out.set("prompt", hairPrompt(styleName, colorHex));
   out.set("image", new Blob([bytes as unknown as BlobPart], { type: mime }), `photo.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`);
-  out.set("size", "1024x1024"); out.set("quality", "medium"); out.set("input_fidelity", "high"); // high fidelity keeps the face
+  out.set("size", "1024x1024"); out.set("quality", "medium");
+  // Only gpt-image-1/1.5 accept high input fidelity; newer models keep the face on their own and reject the parameter.
+  if (/^gpt-image-1(\.5)?(-\d|$)/.test(model)) out.set("input_fidelity", "high");
   let upstream: Response;
   try {
     upstream = await ctx.fetch("https://api.openai.com/v1/images/edits", {
