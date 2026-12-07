@@ -11,7 +11,7 @@ export const CONSENT_ROWS = [
  */
 const env = (k: string) => ((import.meta.env as Record<string, string | undefined>)[k] ?? "").trim();
 export const PRIVACY = {
-  controller: env("VITE_PRIVACY_CONTROLLER"), // empty: "the salon operating this kiosk"
+  controller: env("VITE_PRIVACY_CONTROLLER") || "HuntechPH",
   dpoName: env("VITE_DPO_NAME"),
   dpoEmail: env("VITE_DPO_EMAIL") || "ajt9222@gmail.com",
   dpoPhone: env("VITE_DPO_PHONE"),
