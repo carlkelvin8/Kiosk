@@ -50,6 +50,10 @@ $$);
 
 Share links are Storage signed URLs, so they stop working at expiry even if this job is late. The job removes the files and rows.
 
+As a safety net, every kiosk heartbeat (once a minute per function instance) runs the same cleanup, so customer images are still removed while kiosks are online even if this job was never scheduled. Schedule it anyway: it also covers quiet hours when no kiosk is calling. To check it is running, look at `select * from cron.job_run_details order by start_time desc limit 5;`.
+
+The schedule needs your service-role key, so it cannot be part of a migration.
+
 ### Point a kiosk at it
 
 Create `apps/kiosk/.env.local`:
