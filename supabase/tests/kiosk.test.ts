@@ -289,3 +289,51 @@ describe("hardening", () => {
     expect(store.shares).toHaveLength(1);
   });
 });
+
+describe("review fixes", () => {
+  const hb = { version: "1.4.0", status: "online", uptime: 120 };
+  const C1 = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  it("heartbeat returns pending commands, and redelivers them until acknowledged", async () => {
+    const { ctx, auth, store } = await paired();
+    store.commands.push({ id: C1, kioskId: K1, type: "reload" });
+    const a = await (await handleKiosk(req("POST", "/heartbeat", { json: hb, headers: auth }), ctx)).json();
+    expect(a.commands).toEqual([{ id: C1, type: "reload" }]);
+    const b = await (await handleKiosk(req("POST", "/heartbeat", { json: hb, headers: auth }), ctx)).json();
+    expect(b.commands).toEqual([]); // delivered just now: not repeated immediately
+    store.now = new Date(store.now.getTime() + 61_000); // the reply was lost and never acknowledged
+    const c = await (await handleKiosk(req("POST", "/heartbeat", { json: hb, headers: auth }), ctx)).json();
+    expect(c.commands).toEqual([{ id: C1, type: "reload" }]);
+    const d = await (await handleKiosk(req("POST", "/heartbeat", { json: { ...hb, ack: [C1] }, headers: auth }), ctx)).json();
+    expect(d.commands).toEqual([]);
+    store.now = new Date(store.now.getTime() + 120_000);
+    expect((await (await handleKiosk(req("POST", "/heartbeat", { json: hb, headers: auth }), ctx)).json()).commands).toEqual([]);
+  });
+  it("rejects a malformed ack list", async () => {
+    const { ctx, auth } = await paired();
+    expect((await handleKiosk(req("POST", "/heartbeat", { json: { ...hb, ack: ["x"] }, headers: auth }), ctx)).status).toBe(400);
+  });
+  it("a retried session event with the same id is stored once", async () => {
+    const { ctx, auth, store } = await paired();
+    const ev = { id: C1, startedAt: "2026-12-07T09:58:00Z", endedAt: "2026-12-07T09:59:00Z", styleId: null, colorHex: null, printed: false, sentToPhone: false };
+    for (let i = 0; i < 3; i++) expect((await handleKiosk(req("POST", "/sessions", { json: ev, headers: auth }), ctx)).status).toBe(201);
+    expect(store.sessions).toHaveLength(1);
+    expect((await handleKiosk(req("POST", "/sessions", { json: { ...ev, id: "nope" }, headers: auth }), ctx)).status).toBe(400);
+  });
+  it("stops paying for previews once the daily cap is reached", async () => {
+    const { ctx, auth, store, calls } = await paired({ previewKey: "k" });
+    store.config.preview_daily_cap = "2";
+    const go = () => handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE, colorHex: "#8E2A4D" }), headers: auth }), ctx);
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) codes.push((await go()).status);
+    expect(codes.slice(0, 2).every((c) => c !== 429)).toBe(true); expect(codes[2]).toBe(429); // upstream failures are billed attempts too
+    expect(calls).toHaveLength(2); // the third never reached the provider
+  });
+  it("a heartbeat also sweeps expired phone-link files", async () => {
+    const { ctx, auth, store, blobs } = await paired();
+    await blobs.put("k/x.jpg", JPEG, "image/jpeg");
+    store.shares.push({ kioskId: K1, token: "t", objectKey: "k/x.jpg", expiresAt: new Date(store.now.getTime() - 1000).toISOString() });
+    await handleKiosk(req("POST", "/heartbeat", { json: hb, headers: auth }), ctx);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(blobs.files.size).toBe(0); expect(store.shares).toHaveLength(0);
+  });
+});

@@ -42,10 +42,11 @@ export class SupabaseStore implements Store {
     must(await this.db.from("heartbeats").insert({ kiosk_id: kioskId, at: at.toISOString(), version: hb.version, status: hb.status, uptime_s: hb.uptimeS }));
   }
   async addSession(kioskId: string, s: SessionInput) {
-    const row = { kiosk_id: kioskId, started_at: s.startedAt, ended_at: s.endedAt, style_id: s.styleId, color_hex: s.colorHex, printed: s.printed, sent_to_phone: s.sentToPhone };
+    const row = { ...(s.id ? { id: s.id } : {}), kiosk_id: kioskId, started_at: s.startedAt, ended_at: s.endedAt, style_id: s.styleId, color_hex: s.colorHex, printed: s.printed, sent_to_phone: s.sentToPhone };
     const first = await this.db.from("session_events").insert(row);
     // A style removed since the kiosk cached its catalog must not lose the (anonymous) session.
     if (first.error?.code === "23503" && s.styleId) must(await this.db.from("session_events").insert({ ...row, style_id: null }));
+    else if (first.error?.code === "23505" && s.id) return; // the kiosk retried an event we already stored
     else must(first);
   }
   async styleName(styleId: string) {
@@ -56,19 +57,30 @@ export class SupabaseStore implements Store {
     must(await this.db.from("shared_results").insert({ kiosk_id: row.kioskId, token: row.token, object_key: row.objectKey, expires_at: row.expiresAt }));
   }
   async takeCommands(kioskId: string, at: Date) {
-    // Atomic claim: a command is returned to exactly one poll.
+    // Atomic claim. Delivered-but-unacknowledged commands come back after a minute, so a dropped response loses nothing.
+    const stale = new Date(at.getTime() - 60_000).toISOString();
     const d = must(await this.db.from("kiosk_commands").update({ delivered_at: at.toISOString() })
-      .eq("kiosk_id", kioskId).is("delivered_at", null).select("id, type, created_at"));
+      .eq("kiosk_id", kioskId).is("acked_at", null).or(`delivered_at.is.null,delivered_at.lt.${stale}`).select("id, type, created_at"));
     // PostgREST cannot ORDER a mutation's RETURNING rows (that caused a 500 on the live project), so sort here.
     return (d as Array<{ id: string; type: string; created_at: string }>)
       .sort((x, y) => x.created_at.localeCompare(y.created_at)).map(({ id, type }) => ({ id, type }));
+  }
+  async ackCommands(kioskId: string, ids: string[], at: Date) {
+    if (!ids.length) return;
+    must(await this.db.from("kiosk_commands").update({ acked_at: at.toISOString() }).eq("kiosk_id", kioskId).in("id", ids));
+  }
+  async usePreview(kioskId: string, cap: number) {
+    return must(await this.db.rpc("bump_preview_usage", { p_kiosk: kioskId, p_cap: cap })) as boolean;
   }
   async expiredShareKeys() {
     const d = must(await this.db.from("shared_results").select("object_key").lte("expires_at", new Date().toISOString()));
     return (d ?? []).map((r: { object_key: string }) => r.object_key);
   }
   async forgetShares(keys: string[]) { must(await this.db.from("shared_results").delete().in("object_key", keys)); }
-  async purgeOldHeartbeats() { must(await this.db.from("heartbeats").delete().lt("at", new Date(Date.now() - 7 * 86_400_000).toISOString())); }
+  async purgeOldHeartbeats() {
+    must(await this.db.from("heartbeats").delete().lt("at", new Date(Date.now() - 7 * 86_400_000).toISOString()));
+    must(await this.db.from("preview_usage").delete().lt("day", new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10)));
+  }
 }
 
 export class SupabaseBlobs implements Blobs {

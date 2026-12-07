@@ -33,7 +33,8 @@ export async function handleAdmin(req: Request, ctx: AdminCtx): Promise<Response
       if (!EMAIL.test(email) || password.length < 12 || !role) throw new HttpError(400, "invalid_input");
       const r = await ctx.store.createUser(email, password);
       if ("error" in r) throw new HttpError(409, "user_exists");
-      await ctx.store.addAdmin(r.id, email, role);
+      try { await ctx.store.addAdmin(r.id, email, role); }
+      catch (e) { await ctx.store.deleteUser(r.id).catch(() => {}); throw e; } // no orphan login without a role
       return json({ id: r.id, email, role }, 201, cors);
     }
     if (b.action === "delete") {

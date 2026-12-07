@@ -8,7 +8,8 @@ export class MemoryStore implements Store {
   sessions: Array<SessionInput & { kioskId: string }> = [];
   shares: Array<ShareRow> = [];
   heartbeats: Array<Heartbeat & { kioskId: string; at: Date }> = [];
-  commands: Array<{ id: string; kioskId: string; type: string; delivered?: Date }> = [];
+  commands: Array<{ id: string; kioskId: string; type: string; delivered?: Date; acked?: boolean }> = [];
+  usage = new Map<string, number>();
 
   async pairByCode(code: string, secretHash: string) {
     const k = [...this.kiosks.values()].find((x) => x.pairingCode === code && !x.retired && (!x.pairingExpires || x.pairingExpires > this.now));
@@ -25,13 +26,19 @@ export class MemoryStore implements Store {
     const k = this.kiosks.get(kioskId)!; k.lastSeen = at; k.version = hb.version; k.paperLow = hb.paperLow; k.printerOk = hb.printerOk;
     this.heartbeats.push({ ...hb, kioskId, at });
   }
-  async addSession(kioskId: string, s: SessionInput) { this.sessions.push({ ...s, kioskId }); }
+  async addSession(kioskId: string, s: SessionInput) { if (s.id && this.sessions.some((x) => x.id === s.id)) return; this.sessions.push({ ...s, kioskId }); }
   async styleName(id: string) { return this.styles.find((s) => s.id === id)?.name ?? null; }
   async addShare(r: ShareRow) { this.shares.push(r); }
   async takeCommands(kioskId: string, at: Date) {
-    const out = this.commands.filter((c) => c.kioskId === kioskId && !c.delivered);
+    const out = this.commands.filter((c) => c.kioskId === kioskId && !c.acked && (!c.delivered || at.getTime() - c.delivered.getTime() > 60_000));
     out.forEach((c) => (c.delivered = at));
     return out.map(({ id, type }) => ({ id, type }));
+  }
+  async ackCommands(kioskId: string, ids: string[]) { this.commands.filter((c) => c.kioskId === kioskId && ids.includes(c.id)).forEach((c) => (c.acked = true)); }
+  async usePreview(kioskId: string, cap: number) {
+    const n = this.usage.get(kioskId) ?? 0;
+    if (n >= cap) return false;
+    this.usage.set(kioskId, n + 1); return true;
   }
   async expiredShareKeys() { const now = this.now.getTime(); return this.shares.filter((s) => Date.parse(s.expiresAt) <= now).map((s) => s.objectKey); }
   async forgetShares(keys: string[]) { this.shares = this.shares.filter((s) => !keys.includes(s.objectKey)); }

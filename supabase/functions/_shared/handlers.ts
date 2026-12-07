@@ -26,7 +26,7 @@ export async function handleKiosk(req: Request, ctx: Ctx): Promise<Response> {
       case "POST /sessions": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await session(req, k.id, ctx); break; }
       case "GET /commands": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = json({ commands: await ctx.store.takeCommands(k.id, ctx.now()) }); break; }
       case "POST /share": { const k = await auth(req, ctx, ip); limiter(ctx).check(`share:${k.id}`, 20); res = await share(req, k.id, ctx); break; }
-      case "POST /preview": { const k = await auth(req, ctx, ip); limiter(ctx).check(`prev:${k.id}`, 30); res = await preview(req, ctx); break; }
+      case "POST /preview": { const k = await auth(req, ctx, ip); limiter(ctx).check(`prev:${k.id}`, 30); res = await preview(req, k.id, ctx); break; }
       default: throw new HttpError(404, "not_found");
     }
     for (const [h, v] of Object.entries(cors)) res.headers.set(h, v);
@@ -73,8 +73,14 @@ async function heartbeat(req: Request, kioskId: string, ctx: Ctx) {
   const uptime = b.uptime;
   if (typeof uptime !== "number" || !Number.isInteger(uptime) || uptime < 0 || uptime > 3e8) throw new HttpError(400, "invalid_input");
   const hb: Heartbeat = { version: str(b.version, 40), status, uptimeS: uptime, printerOk: bool(b.printerOk, true), paperLow: bool(b.paperLow) };
-  await ctx.store.heartbeat(kioskId, hb, ctx.now());
-  return json({ ok: true });
+  const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20) : [];
+  if (!ack.every((x) => typeof x === "string" && UUID.test(x))) throw new HttpError(400, "invalid_input");
+  const now = ctx.now();
+  await ctx.store.heartbeat(kioskId, hb, now);
+  await ctx.store.ackCommands(kioskId, ack as string[], now);
+  sweep(ctx); // opportunistic cleanup, so expired customer images go even if the scheduler is not set up
+  // Commands ride on the heartbeat reply: one request per tick instead of two.
+  return json({ ok: true, commands: await ctx.store.takeCommands(kioskId, now) });
 }
 
 function isoDate(v: unknown, field: string): string {
@@ -96,7 +102,9 @@ async function session(req: Request, kioskId: string, ctx: Ctx) {
   const colorHex = b.colorHex == null ? null : str(b.colorHex, 7);
   if (colorHex && !HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
   // Only these fields are accepted. There is nowhere to put an image or personal data.
-  const ev: SessionInput = { startedAt, endedAt, styleId, colorHex, printed: bool(b.printed), sentToPhone: bool(b.sentToPhone) };
+  const id = b.id == null ? undefined : str(b.id, 36);
+  if (id && !UUID.test(id)) throw new HttpError(400, "invalid_id");
+  const ev: SessionInput = { ...(id ? { id } : {}), startedAt, endedAt, styleId, colorHex, printed: bool(b.printed), sentToPhone: bool(b.sentToPhone) };
   await ctx.store.addSession(kioskId, ev);
   return json({ ok: true }, 201);
 }
@@ -166,7 +174,7 @@ async function gemini(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
 }
 
 /** Preview proxy: Gemini by default when only a key is set, or any compatible HTTP service. Stores nothing. */
-async function preview(req: Request, ctx: Ctx) {
+async function preview(req: Request, kioskId: string, ctx: Ctx) {
   const provider = ctx.env.previewProvider ?? (ctx.env.previewUrl ? "http" : ctx.env.previewKey ? "gemini" : undefined);
   if (!provider || (provider === "http" && !ctx.env.previewUrl) || (provider === "gemini" && !ctx.env.previewKey)) throw new HttpError(501, "preview_not_configured");
   const form = await readForm(req);
@@ -179,6 +187,8 @@ async function preview(req: Request, ctx: Ctx) {
   if (!HEX.test(colorHex)) throw new HttpError(400, "invalid_colorHex");
   const styleName = await ctx.store.styleName(styleId);
   if (!styleName) throw new HttpError(404, "unknown_style");
+  // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
+  if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) throw new HttpError(429, "daily_limit");
   if (provider === "gemini") return gemini(ctx, bytes, type, styleName, colorHex);
 
   const out = new FormData();
@@ -196,17 +206,29 @@ async function preview(req: Request, ctx: Ctx) {
   return new Response(await upstream.arrayBuffer(), { status: 200, headers: { "content-type": ct, "cache-control": "no-store" } });
 }
 
+const sweepAt = new WeakMap<Ctx, number>();
+/** Deletes expired phone-link files and rows, then old heartbeats. Files first: if storage fails the rows survive and the next run retries. */
+async function runCleanup(ctx: Ctx): Promise<number> {
+  const keys = await ctx.store.expiredShareKeys();
+  if (keys.length) { await ctx.blobs.remove(keys); await ctx.store.forgetShares(keys); }
+  await ctx.store.purgeOldHeartbeats();
+  return keys.length;
+}
+/** Best effort, at most once a minute per instance. Never throws and never delays the caller. */
+function sweep(ctx: Ctx) {
+  const t = ctx.now().getTime();
+  if (t - (sweepAt.get(ctx) ?? 0) < 60_000) return;
+  sweepAt.set(ctx, t);
+  runCleanup(ctx).catch((e) => console.error("sweep error", (e as Error).message));
+}
+
 /** Called every minute (pg_cron or a scheduler) with the service-role key. Deletes expired rows and their files. */
 export async function handleCleanup(req: Request, ctx: Ctx): Promise<Response> {
   const auth = req.headers.get("authorization") ?? "";
   const key = ctx.env.serviceRoleKey;
   if (!key || req.method !== "POST" || !(await timingSafe(auth, `Bearer ${key}`))) return json({ error: "unauthorized" }, 401);
   try {
-    // Files first, rows second: if storage fails the rows survive and the next run retries.
-    const keys = await ctx.store.expiredShareKeys();
-    if (keys.length) { await ctx.blobs.remove(keys); await ctx.store.forgetShares(keys); }
-    await ctx.store.purgeOldHeartbeats();
-    return json({ removed: keys.length });
+    return json({ removed: await runCleanup(ctx) });
   } catch (e) {
     console.error("cleanup error", (e as Error).message);
     return json({ error: "server_error" }, 500);

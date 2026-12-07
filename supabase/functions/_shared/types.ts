@@ -1,7 +1,7 @@
 export interface KioskRow { id: string; name: string; retired: boolean; secretHash: string | null }
 export interface CatalogStyle { id: string; slug: string; name: string; category: "MEN" | "WOMEN" | "UNISEX"; thumbnailUrl: string | null; sortOrder: number; length?: string | null; texture?: string | null }
 export interface Heartbeat { version: string; status: "online" | "updating"; uptimeS: number; printerOk: boolean; paperLow: boolean }
-export interface SessionInput { startedAt: string; endedAt: string | null; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
+export interface SessionInput { id?: string; startedAt: string; endedAt: string | null; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
 export interface ShareRow { kioskId: string; token: string; objectKey: string; expiresAt: string }
 
 /** Everything the kiosk API needs from the database. SupabaseStore is the real one; tests use a memory one. */
@@ -14,7 +14,11 @@ export interface Store {
   addSession(kioskId: string, s: SessionInput): Promise<void>;
   styleName(styleId: string): Promise<string | null>;
   addShare(row: ShareRow): Promise<void>;
+  /** Pending commands, including ones delivered but never acknowledged for over a minute (a lost response must not lose a command). */
   takeCommands(kioskId: string, at: Date): Promise<Array<{ id: string; type: string }>>;
+  ackCommands(kioskId: string, ids: string[], at: Date): Promise<void>;
+  /** Counts one preview against today's per-kiosk cap. False when the cap is already reached. */
+  usePreview(kioskId: string, cap: number): Promise<boolean>;
   expiredShareKeys(): Promise<string[]>;
   forgetShares(keys: string[]): Promise<void>;
   purgeOldHeartbeats(): Promise<void>;
