@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth, useLoad } from "../api/context";
-import { busyTimes, daysAgo, funnel, popularColors } from "../api/insights";
+import { busyTimes, daysAgo, funnel, popularColors, popularStyles } from "../api/insights";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote } from "../components/ui";
 
@@ -12,6 +12,8 @@ export function Insights() {
   const [period, setPeriod] = useState(30);
   const r = useLoad(() => api.allSessions({ from: daysAgo(period - 1) }), [api, period]);
   const rows = r.data ?? [];
+  const styles = useLoad(() => api.styles(), [api]);
+  const [audience, setAudience] = useState<"all" | "MEN" | "WOMEN">("all");
   const times = busyTimes(rows);
   return (
     <>
@@ -25,6 +27,17 @@ export function Insights() {
           <section className="card grow2" aria-labelledby="funnel-h">
             <h2 id="funnel-h">From start to finish</h2>
             <Ranks items={funnel(rows).map(([label, n]) => ({ label, n, note: `${n} · ${Math.round((n / rows.length) * 100)}%` }))} max={rows.length} />
+          </section>
+          <section className="card grow2" aria-labelledby="styles-h">
+            <div className="cardhead">
+              <h2 id="styles-h">Popular hairstyles</h2>
+              <div className="tabs" role="tablist" aria-label="Styles for">
+                {([["all", "All"], ["MEN", "Men"], ["WOMEN", "Women"]] as const).map(([k, label]) => <button key={k} role="tab" aria-selected={audience === k} className="tab" onClick={() => setAudience(k)}>{label}</button>)}
+              </div>
+            </div>
+            <ErrorNote message={styles.error} retry={styles.reload} />
+            <Ranks items={popularStyles(rows, styles.data ?? [], audience).map((x) => ({ label: x.name, n: x.uses, note: String(x.uses) }))} />
+            {audience !== "all" && <p className="sub">Includes unisex styles.</p>}
           </section>
           <section className="card grow2" aria-labelledby="colors-h">
             <h2 id="colors-h">Popular colors</h2>

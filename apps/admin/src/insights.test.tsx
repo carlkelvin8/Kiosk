@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { DEMO_ADMIN, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
-import { colorName, funnel, popularColors, previewSummary, toCsv } from "./api/insights";
+import { colorName, funnel, popularColors, popularStyles, previewSummary, toCsv } from "./api/insights";
 import type { SessionRow } from "./api/types";
 
 const row = (over: Partial<SessionRow>): SessionRow => ({ id: "1", kioskName: "K", startedAt: "2026-12-07T10:00:00Z", durationS: 10, styleName: null, colorHex: null, printed: false, sentToPhone: false, ...over });
@@ -14,6 +14,13 @@ describe("insight helpers", () => {
     const rows = [row({ styleName: "Bob", colorHex: "#1B100D", printed: true }), row({ colorHex: "#1b100d" }), row({})];
     expect(popularColors(rows)).toEqual([{ hex: "#1B100D", name: "Natural 3-0", uses: 2 }]);
     expect(funnel(rows).map(([, n]) => n)).toEqual([3, 1, 1]);
+  });
+  it("ranks styles for men or women, counting unisex under both", () => {
+    const styles = [{ name: "Fade", category: "MEN" as const }, { name: "Bob", category: "WOMEN" as const }, { name: "Mullet", category: "UNISEX" as const }];
+    const rows = ["Fade", "Fade", "Bob", "Mullet", null].map((styleName) => ({ styleName }));
+    expect(popularStyles(rows, styles, "MEN").map((x) => x.name)).toEqual(["Fade", "Mullet"]);
+    expect(popularStyles(rows, styles, "WOMEN").map((x) => x.name)).toEqual(["Bob", "Mullet"]);
+    expect(popularStyles(rows, styles, "all")).toHaveLength(3);
   });
   it("summarizes preview results by reason and kiosk", () => {
     const s = previewSummary([

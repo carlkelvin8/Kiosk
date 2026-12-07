@@ -1,3 +1,4 @@
+import type { Category } from "./types";
 import { HAIR_COLORS } from "../../../kiosk/src/colors";
 import type { PreviewStat, SessionRow } from "./types";
 
@@ -72,3 +73,16 @@ export function downloadCsv(name: string, csv: string) {
 /** Local calendar day, YYYY-MM-DD. */
 export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return dayOf(d); };
+
+/** Most chosen styles for one audience. Unisex styles count under both men and women, as on the kiosk. */
+export function popularStyles(rows: Array<{ styleName: string | null }>, styles: Array<{ name: string; category: Category }>, audience: "all" | "MEN" | "WOMEN", n = 8) {
+  const category = new Map(styles.map((s) => [s.name, s.category]));
+  const uses = new Map<string, number>();
+  for (const { styleName } of rows) {
+    if (!styleName) continue;
+    const c = category.get(styleName);
+    if (audience !== "all" && c !== audience && c !== "UNISEX") continue;
+    uses.set(styleName, (uses.get(styleName) ?? 0) + 1);
+  }
+  return [...uses].map(([name, count]) => ({ name, uses: count })).sort((x, y) => y.uses - x.uses || x.name.localeCompare(y.name)).slice(0, n);
+}
