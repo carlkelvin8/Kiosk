@@ -101,3 +101,13 @@ supabase secrets set PREVIEW_PROVIDER=gemini PREVIEW_PROVIDER_KEY=<your key> PRE
 ```
 
 The key stays in Supabase secrets; the kiosk never sees it. Use a billing-enabled Google project: on the free tier Google may use submitted images to improve its products, which customers have not consented to. The model name is configurable because it has not been verified against the live API from this repo.
+
+## Actual AI spend on the Usage page
+
+The `ai-costs` function reads daily costs from OpenAI so the dashboard shows what was billed instead of an estimate.
+
+1. Create an **Admin key** in OpenAI (Settings → Organization → Admin keys). Give it read access to usage only if the form lets you choose.
+2. Save it as the Edge Function secret `OPENAI_ADMIN_KEY` (dashboard → Edge Functions → Secrets). Never put it in the repo or in any `VITE_` variable.
+3. Deploy: `supabase functions deploy ai-costs`.
+
+Costs cover the whole OpenAI organization, are cached for 5 minutes, and can lag behind. Without the secret the page keeps showing estimates.
