@@ -17,7 +17,7 @@ import { mockShare, browserPrinter } from "./services";
 import { KioskApi, loadIdentity } from "./api/client";
 import { ApiCatalog, ApiSessions, ApiShare, HttpProvider, noSessionLog } from "./api/adapters";
 import { useFleet } from "./api/fleet";
-import { StaffPanel } from "./components/StaffPanel";
+import { PairScreen, StaffPanel } from "./components/StaffPanel";
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 export const kioskApi = BASE ? new KioskApi(`${BASE.replace(/\/$/, "")}/functions/v1/kiosk`) : null;
@@ -47,7 +47,7 @@ function useCountdown(active: boolean, ms: number) {
   return left;
 }
 
-function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: number }) {
+function Flow({ idleMs: idleDefault, promptMs, pairApi }: { idleMs: number; promptMs: number; pairApi: KioskApi | null }) {
   const { state, wipe, deps } = useSession();
   const [staff, setStaff] = useState(false);
   const [unpaired, setUnpaired] = useState(false);
@@ -63,10 +63,10 @@ function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: num
     if (sc !== "welcome") return;
     void deps.catalog.load().then(() => { const s = deps.catalog.settings?.(); if (s) setIdleMs(Math.max(15, s.idleTimeoutS) * 1000); }).catch(() => {});
   }, [sc, deps.catalog]);
-  useFleet(kioskApi && loadIdentity() ? kioskApi : null, sc === "welcome", (ok) => setUnpaired(!ok));
+  useFleet(pairApi && loadIdentity() ? pairApi : null, sc === "welcome", (ok) => setUnpaired(!ok));
   return (
     <div className="kiosk-frame" data-testid="frame" data-screen={sc}>
-      {sc === "welcome" && unpaired && <div className="k-banner" role="alert">This kiosk is no longer connected to the server. Please ask staff to pair it again.</div>}
+      {sc === "welcome" && pairApi && (unpaired || !loadIdentity()) && <PairScreen api={pairApi} lost={unpaired} />}
       {sc === "welcome" && <Welcome onStaff={() => setStaff(true)} />}
       {sc === "privacy" && <Privacy />}
       {sc === "scan" && <Scan />}
@@ -83,12 +83,13 @@ function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: num
   );
 }
 
-function Shell(props: { idleMs: number; promptMs: number }) {
+function Shell(props: { idleMs: number; promptMs: number; pairApi: KioskApi | null }) {
   const { state } = useSession();
   return <I18nProvider lang={state.lang}><Flow {...props} /></I18nProvider>;
 }
 
-export function App({ deps, idleMs = DEFAULTS.idleMs, promptMs = DEFAULTS.promptMs }: { deps?: Deps; idleMs?: number; promptMs?: number }) {
+export function App({ deps, idleMs = DEFAULTS.idleMs, promptMs = DEFAULTS.promptMs, pairApi }: { deps?: Deps; idleMs?: number; promptMs?: number; pairApi?: KioskApi | null }) {
   const d = useMemo(() => deps ?? defaultDeps(), [deps]);
-  return <SessionProvider deps={d}><Shell idleMs={idleMs} promptMs={promptMs} /></SessionProvider>;
+  // Injected deps (tests, demos) never ask to pair; a real build with a server does, until it is paired.
+  return <SessionProvider deps={d}><Shell idleMs={idleMs} promptMs={promptMs} pairApi={deps ? pairApi ?? null : kioskApi} /></SessionProvider>;
 }

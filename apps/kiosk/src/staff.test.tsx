@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { StaffPanel } from "./components/StaffPanel";
+import { App } from "./App";
+import { ApiError, type KioskApi } from "./api/client";
+import { seedCatalog } from "./catalog";
+import { alwaysReady } from "./camera/detector";
+import type { Deps } from "./session/session";
 
 describe("staff panel", () => {
   it("locks out after 5 wrong PINs, even for the right PIN", async () => {
@@ -34,5 +39,44 @@ describe("staff panel", () => {
     expect(JSON.parse(localStorage.getItem("hairappHw")!)).toEqual({ printerOk: false, paperLow: true });
     await user.click(screen.getByLabelText("Paper low"));
     expect(JSON.parse(localStorage.getItem("hairappHw")!)).toEqual({ printerOk: false, paperLow: false });
+  });
+});
+
+describe("pairing screen", () => {
+  const deps = (): Deps => ({
+    catalog: seedCatalog, detector: () => alwaysReady,
+    camera: { start: async () => ({ getTracks: () => [] }) as unknown as MediaStream },
+    provider: { generate: async () => new Blob(["p"], { type: "image/jpeg" }) },
+    share: { share: async () => ({ url: "https://example.test/r/x" }) },
+    printer: { print: async () => {} }, sessions: { log: () => {} },
+  });
+  const fakeApi = (pair: (code: string) => Promise<unknown>) => ({ pair, heartbeat: async () => [] }) as unknown as KioskApi;
+
+  it("asks an unpaired device for a code right away, with no PIN, and explains a bad code", async () => {
+    localStorage.removeItem("hairappKiosk");
+    const pair = vi.fn(async () => { throw new ApiError(404, "invalid_code"); });
+    const user = userEvent.setup();
+    render(<App deps={deps()} pairApi={fakeApi(pair)} />);
+    const dialog = screen.getByRole("dialog", { name: "Pair this kiosk" });
+    expect(dialog).toHaveTextContent("Set up this kiosk");
+    expect(screen.queryByLabelText("Staff PIN")).not.toBeInTheDocument();
+    const pairBtn = screen.getByRole("button", { name: "Pair this kiosk" });
+    expect(pairBtn).toBeDisabled();
+    await user.type(screen.getByLabelText("Pairing code"), "kysk2468{Enter}");
+    expect(pair).toHaveBeenCalledWith("KYSK2468");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid or already used code.");
+  });
+
+  it("stays out of the way once the device is paired", () => {
+    localStorage.setItem("hairappKiosk", JSON.stringify({ id: "3e409c8e-2b8c-49ee-a67b-f85eeba8441f", secret: "s", name: "Kiosk 1" }));
+    render(<App deps={deps()} pairApi={fakeApi(vi.fn())} />);
+    expect(screen.queryByRole("dialog", { name: "Pair this kiosk" })).not.toBeInTheDocument();
+    localStorage.removeItem("hairappKiosk");
+  });
+
+  it("never asks to pair when the app runs without a server", () => {
+    localStorage.removeItem("hairappKiosk");
+    render(<App deps={deps()} />);
+    expect(screen.queryByRole("dialog", { name: "Pair this kiosk" })).not.toBeInTheDocument();
   });
 });

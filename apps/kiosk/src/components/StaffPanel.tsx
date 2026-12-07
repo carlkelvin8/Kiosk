@@ -13,6 +13,34 @@ export function useLongPress(onTrigger: () => void, ms = 5000) {
   };
 }
 
+/** Pairs with a one-time code from Admin and reloads. Returns an error message for the screen, or null on success. */
+export async function pairWithCode(api: KioskApi, code: string): Promise<string | null> {
+  try { saveIdentity(await api.pair(code.trim().toUpperCase())); location.reload(); return null; }
+  catch (e) { return e instanceof ApiError && e.status === 404 ? "Invalid or already used code." : e instanceof ApiError && e.status === 429 ? "Too many tries. Wait a minute." : "Could not reach the server."; }
+}
+
+/**
+ * Shown by itself on a device that has a server configured but no working pairing (new device, cleared browser,
+ * or a kiosk deleted in Admin), so staff only need the code. The one-time code is the secret, so no PIN is asked.
+ */
+export function PairScreen({ api, lost }: { api: KioskApi; lost: boolean }) {
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async () => { setBusy(true); setMsg(""); const err = await pairWithCode(api, code); if (err) setMsg(err); setBusy(false); };
+  return (
+    <div className="k-modal k-staff" role="dialog" aria-modal="true" aria-label="Pair this kiosk">
+      <form className="k-modal-card" onSubmit={(e) => { e.preventDefault(); if (!busy && code.trim().length >= 8) void submit(); }}>
+        <h2>{lost ? "Pair this kiosk again" : "Set up this kiosk"}</h2>
+        <p className="lead">{lost ? "This kiosk was disconnected from the server." : "This device is not connected yet."} Enter the pairing code from Admin → Kiosks.</p>
+        <input className="k-input" aria-label="Pairing code" autoCapitalize="characters" autoComplete="off" autoFocus placeholder="Pairing code" value={code} onChange={(e) => setCode(e.target.value)} />
+        <Button type="submit" disabled={busy || code.trim().length < 8}>Pair this kiosk</Button>
+        {msg && <p className="k-note" role="alert">{msg}</p>}
+      </form>
+    </div>
+  );
+}
+
 /** Staff PIN, then: pair this kiosk, force reload, show version. The PIN is a casual-use gate; the pairing code is the real secret. */
 export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: string | undefined; onClose: () => void }) {
   const [entered, setEntered] = useState("");
@@ -29,9 +57,8 @@ export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: s
   const pair = async () => {
     if (!api) return;
     setBusy(true); setMsg("");
-    try { saveIdentity(await api.pair(code.trim().toUpperCase())); location.reload(); }
-    catch (e) { setMsg(e instanceof ApiError && e.status === 404 ? "Invalid or already used code." : e instanceof ApiError && e.status === 429 ? "Too many tries. Wait a minute." : "Could not reach the server."); }
-    finally { setBusy(false); }
+    const err = await pairWithCode(api, code); if (err) setMsg(err);
+    setBusy(false);
   };
 
   return (

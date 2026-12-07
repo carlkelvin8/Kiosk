@@ -147,4 +147,3 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .kiosk-frame > * { animation: none !important; } .k-count, .k-flash, .k-hint { animation: none !important; } }
 .k-input { width: 100%; min-height: 9rem; border-radius: 2.4rem; border: .3rem solid var(--line2); background: var(--bg); color: var(--text); font: 600 3.6rem var(--font-body); text-align: center; letter-spacing: .2em; text-transform: uppercase; user-select: text; }
 .k-staff { z-index: 20; }
-.k-banner { position: absolute; top: 2rem; left: 2rem; right: 2rem; z-index: 5; padding: 1.4rem 2rem; border-radius: 1.6rem; background: var(--hx-danger, #b3261e); color: #fff; font-size: 2.2rem; text-align: center; }
