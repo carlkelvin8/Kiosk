@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
+import { daysAgo, downloadCsv, previewSummary, toCsv } from "../api/insights";
 import { summarizeUsage } from "../api/types";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
@@ -17,6 +18,11 @@ export function Usage() {
   const [price, setPrice] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ id: string; amountUsd: number } | null>(null);
   const days = usePaged(u.data?.days ?? [], 10);
+  const [period, setPeriod] = useState(7);
+  const stats = useLoad(() => api.previewStats(daysAgo(period - 1)), [api, period], 30_000);
+  const results = previewSummary(stats.data ?? []);
+  const kioskPage = usePaged(results.kiosks, 10);
+  const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images", "Estimated cost USD"], (u.data?.days ?? []).map((d) => [d.day, d.images, Number(d.costUsd.toFixed(4))])));
   const s = u.data ? summarizeUsage(u.data, new Date().toISOString().slice(0, 10)) : null;
   const left = s && s.loaded ? Math.min(100, Math.max(0, (s.remaining / s.loaded) * 100)) : 0;
   const amountOk = Number(amount) > 0 && Number(amount) <= 10_000;
@@ -44,6 +50,22 @@ export function Usage() {
           </section>
         </>
       )}
+      <section className="card" aria-labelledby="res-h">
+        <div className="cardhead">
+          <h2 id="res-h">Preview results</h2>
+          <label className="inline">Period <select value={period} onChange={(e) => { setPeriod(Number(e.target.value)); kioskPage.setPage(0); }}><option value={1}>Today</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select></label>
+        </div>
+        <ErrorNote message={stats.error} retry={stats.reload} />
+        {results.ok + results.failed === 0 ? <Empty>No previews recorded in this period.</Empty> : (
+          <>
+            <p>{results.ok} succeeded, {results.failed} failed ({Math.round((results.ok / (results.ok + results.failed)) * 100)}% success).</p>
+            {results.reasons.length > 0 && <ul className="checklist">{results.reasons.map((r) => <li key={r.code}><strong>{r.n}</strong> · {r.label}</li>)}</ul>}
+            <div className="tablewrap"><table className="table"><thead><tr><th>Kiosk</th><th>Succeeded</th><th>Failed</th><th>Estimated cost</th></tr></thead>
+              <tbody>{kioskPage.rows.map((k) => <tr key={k.id}><td><strong>{k.name}</strong></td><td>{k.ok}</td><td>{k.failed}</td><td className="muted">{money(k.ok * (u.data?.costPerImageUsd ?? 0))}</td></tr>)}</tbody></table></div>
+            <Pager {...kioskPage} noun="kiosks" />
+          </>
+        )}
+      </section>
       {u.data && canEdit && (
         <section className="card settings" aria-labelledby="budget-h">
           <h2 id="budget-h">Budget</h2>
@@ -72,7 +94,7 @@ export function Usage() {
       )}
       {u.data && (
         <section className="card" aria-labelledby="daily-h">
-          <h2 id="daily-h">Daily generations</h2>
+          <div className="cardhead"><h2 id="daily-h">Daily generations</h2><Button variant="secondary" auto disabled={!u.data.days.length} onClick={exportDays}>Export CSV</Button></div>
           {u.data.days.length === 0 ? <Empty>No images generated yet.</Empty> : (
             <div className="tablewrap"><table className="table"><thead><tr><th>Day</th><th>Images</th><th>Estimated cost</th></tr></thead>
               <tbody>{days.rows.map((d) => <tr key={d.day}><td>{d.day}</td><td>{d.images}</td><td className="muted">{money(d.costUsd)}</td></tr>)}</tbody></table></div>

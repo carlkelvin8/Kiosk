@@ -118,3 +118,5 @@ input:disabled, select:disabled { opacity: .6; }
 .swatchrow { display: inline-flex; align-items: center; gap: 8px; } .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .switch span { transition: none; } }
 .fill[data-level="low"], .fill[data-level="empty"] { background: var(--warn); }
+.warnbox { border: 2px solid var(--warn); gap: 6px; } .warnbox p { margin: 0; font-weight: 600; }
+.inline { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
