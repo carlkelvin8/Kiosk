@@ -29,10 +29,10 @@ describe("deriveStatus", () => {
 });
 
 describe("validateSettings", () => {
-  const ok = { idleTimeoutS: 60, photoRetentionMin: 15, defaultLanguage: "en", defaultTheme: "dark" } as const;
+  const ok = { idleTimeoutS: 60, photoRetentionMin: 15, previewDailyCap: 300, defaultLanguage: "en", defaultTheme: "dark" } as const;
   it("accepts defaults and rejects out-of-range or non-integer values", () => {
     expect(validateSettings(ok)).toBeNull();
-    for (const bad of [{ idleTimeoutS: 14 }, { idleTimeoutS: 601 }, { idleTimeoutS: 60.5 }, { idleTimeoutS: NaN }, { photoRetentionMin: 4 }, { photoRetentionMin: 61 }]) {
+    for (const bad of [{ idleTimeoutS: 14 }, { idleTimeoutS: 601 }, { idleTimeoutS: 60.5 }, { idleTimeoutS: NaN }, { photoRetentionMin: 4 }, { photoRetentionMin: 61 }, { previewDailyCap: 9 }, { previewDailyCap: 5001 }, { previewDailyCap: 1.5 }]) {
       expect(validateSettings({ ...ok, ...bad })).not.toBeNull();
     }
   });
@@ -71,7 +71,7 @@ describe("DemoAdminApi", () => {
     await expect(api.addKiosk("x", "")).rejects.toThrow("forbidden");
     await expect(api.pushUpdate("2.0")).rejects.toThrow("forbidden");
     await expect(api.saveStyle({ name: "x", category: "MEN", enabled: true })).rejects.toThrow("forbidden");
-    await expect(api.saveSettings({ idleTimeoutS: 60, photoRetentionMin: 15, defaultLanguage: "en", defaultTheme: "dark" })).rejects.toThrow("forbidden");
+    await expect(api.saveSettings({ idleTimeoutS: 60, photoRetentionMin: 15, previewDailyCap: 300, defaultLanguage: "en", defaultTheme: "dark" })).rejects.toThrow("forbidden");
   });
   it("signed-out calls are refused", async () => {
     const api = new DemoAdminApi(() => base);

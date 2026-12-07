@@ -209,6 +209,17 @@ describe("settings and users", () => {
     expect(await screen.findByText("Settings saved")).toBeInTheDocument();
     expect((await api.settings()).idleTimeoutS).toBe(90);
   });
+  it("limits and saves the daily AI preview cap", async () => {
+    const u = await open();
+    await nav(u, "Settings");
+    const cap = await screen.findByLabelText(/AI previews per kiosk per day/);
+    await u.clear(cap); await u.type(cap, "5");
+    expect(await screen.findByRole("alert")).toHaveTextContent("10 to 5000");
+    await u.clear(cap); await u.type(cap, "120");
+    await u.click(screen.getByRole("button", { name: "Save settings" }));
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+    expect((await api.settings()).previewDailyCap).toBe(120);
+  });
   it("creates a viewer (short passwords blocked), changes a role, and removes a user", async () => {
     const u = await open();
     await nav(u, "Settings");
