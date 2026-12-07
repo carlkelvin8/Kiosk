@@ -15,13 +15,15 @@ test("kiosk happy path: welcome to result, then wipe", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: /Choose your/ })).toBeVisible();
   await page.getByRole("button", { name: "Medium" }).tap();
-  await page.getByRole("button", { name: "Layered bob" }).tap();
-  await page.getByRole("button", { name: "Burgundy" }).tap();
+  await page.getByRole("button", { name: "Layered bob", exact: true }).tap();
+  const swatch = page.locator(".k-swatchbtn").nth(1);
+  const color = (await swatch.getAttribute("aria-label"))!;
+  await swatch.tap();
   await page.getByRole("button", { name: "See Layered bob" }).tap();
 
   await expect(page.getByRole("heading", { name: /Looking/ })).toBeVisible();
   await expect(page.getByRole("slider", { name: /Compare/ })).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator(".k-bar")).toContainText("Burgundy");
+  await expect(page.locator(".k-bar")).toContainText(color);
   await page.screenshot({ path: "test-results/result.png" });
 
   await page.getByRole("button", { name: "Delete my photo now" }).tap();
