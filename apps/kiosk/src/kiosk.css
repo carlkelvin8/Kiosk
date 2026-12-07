@@ -160,3 +160,76 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .kiosk-frame > * { animation: none !important; } .k-count, .k-flash, .k-hint { animation: none !important; } }
 .k-input { width: 100%; min-height: 9rem; border-radius: 2.4rem; border: .3rem solid var(--line2); background: var(--bg); color: var(--text); font: 600 3.6rem var(--font-body); text-align: center; letter-spacing: .2em; text-transform: uppercase; user-select: text; }
 .k-staff { z-index: 20; }
+
+/* ---------- landscape kiosks ----------
+   Portrait: .k-split and its parts are display: contents, so screens stack as before.
+   Landscape: a 1280x720 reference frame; top + bottom form the left column, main fills the right. */
+.k-split, .k-top, .k-main, .k-bottom { display: contents; }
+@media (orientation: landscape) {
+  html { font-size: min(calc(100vw / 128), calc(100vh / 72)); }
+  .kiosk-frame { width: 128rem; height: 72rem; padding: 3.6rem 5.6rem 4rem; gap: 2.8rem; }
+  .k-split {
+    display: grid; flex: 1 1 0; min-height: 0;
+    grid-template-columns: minmax(0, 50rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "top main" "bottom main"; column-gap: 5.6rem; row-gap: 2.4rem;
+  }
+  .k-top, .k-bottom { display: flex; flex-direction: column; gap: 2.4rem; min-height: 0; min-width: 0; }
+  .k-top { grid-area: top; min-height: auto; }
+  .k-bottom { grid-area: bottom; justify-content: flex-end; }
+  .k-main { grid-area: main; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow-y: auto; }
+  .k-top:empty { display: none; }
+  .k-top:empty ~ .k-bottom { grid-row: 1 / -1; }
+  .kiosk-frame h1 { font-size: 6.4rem !important; }
+  .kiosk-frame .hx-btn { min-height: 10rem; }
+
+  /* Welcome: poster on the right, headline and start button on the left */
+  .kiosk-frame[data-screen="welcome"] h1 { font-size: 8rem !important; }
+  .k-main > .k-poster { height: 100%; max-height: 100%; width: auto; max-width: 100%; align-self: center; object-fit: contain; }
+  .kiosk-frame[data-screen="welcome"] .k-bottom { justify-content: center; gap: 4rem; }
+
+  /* Privacy: consent rows on the right */
+  .k-main > .k-consent { margin: auto 0; gap: 1.4rem; }
+  .k-consent .k-row { padding: 2rem 2.4rem; }
+  .k-consent .k-ico { width: 6.4rem; height: 6.4rem; }
+  .k-consent .k-row-title { font-size: 3rem; }
+  .k-consent .k-row-sub { font-size: 2.4rem; }
+
+  /* Scan: camera fills the right column; keep the guides centred in it */
+  .k-main > .k-cam { height: auto; flex: 1 1 0; }
+  .k-main > .k-cam .k-face { left: calc(50% - 15rem); top: calc(50% - 21rem); }
+  .k-main > .k-cam .k-scanline { left: calc(50% - 19.4rem); }
+  .kiosk-frame[data-screen="scan"] .k-bottom { justify-content: center; }
+  .kiosk-frame[data-screen="scan"] .k-capture { margin-top: 0; gap: .8rem; }
+  .kiosk-frame[data-screen="scan"] .k-shutter { width: 12.8rem; height: 12.8rem; }
+  .kiosk-frame[data-screen="scan"] .k-shutter span { width: 9.2rem; height: 9.2rem; }
+  .kiosk-frame[data-screen="scan"] .k-back { min-height: 6rem; }
+  .k-camdebug { max-height: 24rem; margin-top: 0; max-width: 100%; }
+
+  /* Styles: style grid on the right; filters, colors and the button on the left */
+  .k-main > .k-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 0; }
+  .kiosk-frame[data-screen="gallery"] .k-titlerow { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+  .kiosk-frame[data-screen="gallery"] .k-titlerow h1 { font-size: 4.8rem !important; }
+  .kiosk-frame[data-screen="gallery"] .k-titlerow .k-pillbtn { min-height: 6.4rem; font-size: 2.4rem; }
+  .kiosk-frame[data-screen="gallery"] .k-main { gap: 1.2rem; }
+  .kiosk-frame[data-screen="gallery"] .k-main > .k-filter { justify-content: flex-start; flex: none; }
+  .kiosk-frame[data-screen="gallery"] .k-bottom > .hx-btn { min-height: 8.4rem; }
+  .kiosk-frame[data-screen="gallery"] .k-cgroups .k-filter { flex-wrap: nowrap; }
+  .kiosk-frame[data-screen="gallery"] .k-bottom { justify-content: flex-start; }
+  .k-bottom > .k-colors { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .k-bottom > .k-colors .k-swatchbtn { width: 9.6rem; }
+  .k-bottom > .k-colors .k-swatch { width: 7.2rem; height: 7.2rem; }
+  .kiosk-frame[data-screen="gallery"] .k-bottom > .hx-btn { margin-top: 0 !important; flex: none; }
+
+  /* Result: before/after on the right, actions on the left */
+  .k-main > .k-compare { height: auto; flex: 1 1 0; }
+  .kiosk-frame[data-screen="result"] .k-bottom { justify-content: flex-start; }
+  .kiosk-frame[data-screen="result"] h1 { font-size: 5.6rem !important; }
+  .kiosk-frame[data-screen="result"] .k-tile { min-height: 11rem; font-size: 2.4rem; gap: .6rem; }
+  .kiosk-frame[data-screen="result"] .k-tile .hx-icon { width: 3.6rem; height: 3.6rem; }
+  .kiosk-frame[data-screen="result"] .k-foot { margin-top: auto; }
+  .kiosk-frame[data-screen="result"] .k-foot .hx-btn { min-height: 7.2rem; font-size: 2.6rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .k-note { font-size: 2rem; }
+  .kiosk-frame[data-screen="result"] .k-link { min-height: 5rem; }
+
+  .k-modal-card { max-width: 72rem; }
+}

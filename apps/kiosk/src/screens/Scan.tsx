@@ -4,7 +4,7 @@ import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { DEFAULTS } from "../config/consent";
 import { saveCameraChoice, loadCameraChoice, type CameraDevice, type FrameReport } from "../camera/types";
-import { Headline, Screen, StepHeader } from "../components/common";
+import { Headline, Screen, Split, StepHeader } from "../components/common";
 
 const CHECK = <svg className="hx-icon k-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>;
 /** No frame within this long after the camera opens means "on but black" (wrong or dead camera). */
@@ -159,8 +159,9 @@ export function Scan() {
   return (
     <Screen name="scan">
       <StepHeader step={2} name={t.stepNames.scan} />
+      <Split top={<>
       <Headline a={t.scan.h1} b={t.scan.h2} size={72} />
-      <p className="lead" style={{ fontSize: "2.8rem" }}>{t.scan.hint}</p>
+      <p className="lead" style={{ fontSize: "2.8rem" }}>{t.scan.hint}</p></>} main={
       <div className="k-cam" data-ready={ready}>
         <video ref={video} className="k-video" autoPlay playsInline muted aria-hidden="true" />
         <i className="k-face" /><i className="k-br k-tl k-s" /><i className="k-br k-tr k-s" /><i className="k-br k-bl k-s" /><i className="k-br k-brr k-s" />
@@ -183,13 +184,13 @@ export function Scan() {
         {status === "live" && paused && !noFrames && <p className="k-cam-msg" role="status">{t.scan.err.paused}</p>}
         {status === "live" && !noFrames && !paused && <p className="k-coach" role="status" data-ok={ready}>{coach}</p>}
         <div className="k-chips">{chip(rep.face, t.scan.face, "face")}{chip(rep.light, t.scan.light, "light")}{chip(rep.still, t.scan.still, "still")}</div>
-      </div>
+      </div>} bottom={<>
       {debug && <CameraDebug video={video} stream={stream} frames={frames} cams={cams} err={camErr} noFrames={noFrames} onPick={choose} />}
       <div className="k-capture">
         <button type="button" className="k-shutter" aria-label={t.scan.captureLabel} disabled={!canCapture} onClick={start}><span /></button>
         <span className="k-cap-label">{t.scan.capture}</span>
         <button type="button" className="k-back" onClick={() => go("privacy")}><Icon name="arrow" />{t.scan.back}</button>
-      </div>
+      </div></>} />
     </Screen>
   );
 }

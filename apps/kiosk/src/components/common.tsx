@@ -12,6 +12,20 @@ export function Headline({ a, b, size }: { a: string; b: string; size: number })
   return <h1 style={{ fontSize: `${size / 10}rem` }}>{a} <span className="accent">{b}</span></h1>;
 }
 
+/**
+ * Portrait: the three parts just stack in order (top, main, bottom).
+ * Landscape: top and bottom form the left column, main fills the right.
+ */
+export function Split({ top, main, bottom }: { top?: ReactNode; main: ReactNode; bottom?: ReactNode }) {
+  return (
+    <div className="k-split">
+      <div className="k-top">{top}</div>
+      <div className="k-main">{main}</div>
+      <div className="k-bottom">{bottom}</div>
+    </div>
+  );
+}
+
 export function Screen({ children, name }: { children: ReactNode; name: string }) {
   return <section className="k-screen" data-screen={name}>{children}</section>;
 }

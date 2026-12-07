@@ -1,7 +1,7 @@
 import { Button, Icon, Pill, ThemeToggle } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { Screen } from "../components/common";
+import { Screen, Split } from "../components/common";
 import { useLongPress } from "../components/StaffPanel";
 
 export function Welcome({ onStaff }: { onStaff?: () => void }) {
@@ -18,14 +18,14 @@ export function Welcome({ onStaff }: { onStaff?: () => void }) {
           <ThemeToggle labels={t.theme} />
         </div>
       </div>
-      <img className="k-poster" src={`${import.meta.env.BASE_URL}brand/poster.jpg`} alt={t.posterAlt} />
+      <Split main={<img className="k-poster" src={`${import.meta.env.BASE_URL}brand/poster.jpg`} alt={t.posterAlt} />} bottom={<>
       <div className="stack" style={{ gap: "2rem" }}>
         <h1 style={{ fontSize: "8.4rem", lineHeight: 0.98 }}>{t.welcome.l1}<br /><span className="accent">{t.welcome.l2}</span></h1>
         <p className="lead">{t.welcome.sub}</p>
       </div>
       <Button className="k-pulse" onClick={() => go("privacy")} style={{ minHeight: "12.8rem", fontSize: "4.4rem" }}>
         {t.welcome.cta}<Icon name="arrow" />
-      </Button>
+      </Button></>} />
     </Screen>
   );
 }

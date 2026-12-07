@@ -3,7 +3,7 @@ import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { COLOR_GROUPS, HAIR_COLORS, LENGTHS, TEXTURES, colorById, colorLabel, styleThumb, type ColorGroup, type HairStyle } from "../catalog";
-import { HairThumb, Headline, Screen, StepHeader } from "../components/common";
+import { HairThumb, Headline, Screen, Split, StepHeader } from "../components/common";
 
 export function Gallery() {
   const { state, deps, selectStyle, selectColor, go, retake } = useSession();
@@ -27,10 +27,11 @@ export function Gallery() {
   return (
     <Screen name="gallery">
       <StepHeader step={3} name={t.stepNames.styles} />
+      <Split top={<>
       <div className="k-titlerow">
         <Headline a={t.styles.h1} b={t.styles.h2} size={60} />
         <button type="button" className="k-pillbtn" onClick={retake}><Icon name="camera" />{t.styles.retake}</button>
-      </div>
+      </div></>} main={<>
       <Chips label={t.styles.lengthLabel} value={length} onChange={setLength} options={[["any", t.styles.any], ...LENGTHS.map((l) => [l, t.styles[l]] as [string, string])]} />
       <Chips label={t.styles.textureLabel} value={texture} onChange={setTexture} options={[["any", t.styles.any], ...TEXTURES.map((x) => [x, t.styles[x]] as [string, string])]} />
       <div className="k-grid">
@@ -43,8 +44,8 @@ export function Gallery() {
             <span className="k-style-name">{s.name}</span>
           </button>
         ))}
-      </div>
-      <div className="stack" style={{ gap: "1.4rem" }}>
+      </div></>} bottom={<>
+      <div className="stack k-colors" style={{ gap: "1.4rem" }}>
         <div className="k-colorhead"><strong>{t.styles.color}</strong><span data-testid="color-name">{label(color)}</span></div>
         <div className="k-cgroups"><Chips label={t.styles.color} value={group} onChange={(g) => setGroup(g as ColorGroup)} options={COLOR_GROUPS.map((g) => [g, t.colorGroups[g]] as [string, string])} /></div>
         <div className="k-swatches" role="group" aria-label={t.colorGroups[group]}>
@@ -56,7 +57,7 @@ export function Gallery() {
           ))}
         </div>
       </div>
-      <Button arrow disabled={!hero} onClick={() => go("result")} style={{ marginTop: "auto" }}>{t.styles.see(hero?.name ?? "")}</Button>
+      <Button arrow disabled={!hero} onClick={() => go("result")} style={{ marginTop: "auto" }}>{t.styles.see(hero?.name ?? "")}</Button></>} />
     </Screen>
   );
 }
