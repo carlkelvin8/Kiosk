@@ -51,7 +51,7 @@ export const en = {
     pickCamera: "Camera",
   },
   styles: {
-    h1: "Choose your", h2: "look.", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
+    h1: "Choose your", h2: "look.", audienceLabel: "Styles for", everyone: "All", men: "Men", women: "Women", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
     retake: "Retake", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
   result: {

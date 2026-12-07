@@ -240,6 +240,21 @@ describe("anonymous session events", () => {
     expect(log.mock.calls[0][0].styleId).toBeNull();
   });
 
+  it("shows men's or women's styles, with unisex in both, and moves the selection with it", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult(); // Layered bob (women) is selected
+    await u.click(screen.getByRole("button", { name: "Try another style" }));
+    await screen.findByRole("heading", { name: /Choose your/ });
+    await u.click(screen.getByRole("button", { name: "Men" }));
+    expect(screen.getByRole("button", { name: "Taper fade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mullet" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Layered bob" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "See Textured crop" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Women" }));
+    expect(screen.getByRole("button", { name: "See Layered bob" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Taper fade" })).not.toBeInTheDocument();
+  });
+
   it("filters the gallery by length and texture and explains empty results", async () => {
     render(<App deps={makeDeps()} />);
     const u = await toResult();

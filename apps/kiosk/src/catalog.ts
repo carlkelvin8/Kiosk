@@ -1,6 +1,9 @@
 export type Category = "MEN" | "WOMEN" | "UNISEX";
 export type HairLength = "short" | "medium" | "long";
 export type HairTexture = "straight" | "wavy" | "curly" | "coily";
+/** Who the customer is browsing for. Unisex styles show under both. Never logged or sent anywhere. */
+export type Audience = "all" | "MEN" | "WOMEN";
+export const forAudience = (s: { category: Category }, a: Audience) => a === "all" || s.category === a || s.category === "UNISEX";
 export const LENGTHS: HairLength[] = ["short", "medium", "long"];
 export const TEXTURES: HairTexture[] = ["straight", "wavy", "curly", "coily"];
 export interface HairStyle { id: string; slug?: string; name: string; category: Category; thumbnailUrl?: string | null; sortOrder?: number; length?: string | null; texture?: string | null }

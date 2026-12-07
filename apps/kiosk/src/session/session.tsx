@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_COLOR_ID, colorById, type CatalogSource } from "../catalog";
+import { DEFAULT_COLOR_ID, colorById, type Audience, type CatalogSource } from "../catalog";
 import type { CameraService, FaceCheck } from "../camera/types";
 import type { HairstylePreviewProvider } from "../provider/types";
 import type { Printer, ShareService } from "../services";
@@ -22,12 +22,12 @@ export interface Deps {
 
 export interface SessionState {
   screen: Screen; lang: Lang; consent: boolean;
-  styleId: string | null; colorId: string;
+  styleId: string | null; colorId: string; audience: Audience;
   photoUrl: string | null; previewUrl: string | null; previewStatus: PreviewStatus;
   shareUrl: string | null; printed: boolean; sentToPhone: boolean;
 }
 const initial: SessionState = {
-  screen: "welcome", lang: "en", consent: false, styleId: null, colorId: DEFAULT_COLOR_ID,
+  screen: "welcome", lang: "en", consent: false, styleId: null, colorId: DEFAULT_COLOR_ID, audience: "all",
   photoUrl: null, previewUrl: null, previewStatus: "idle", shareUrl: null, printed: false, sentToPhone: false,
 };
 
@@ -35,7 +35,7 @@ export interface Session {
   state: SessionState; deps: Deps;
   go(s: Screen): void; setLang(l: Lang): void; agree(): void;
   attachStream(s: MediaStream | null): void; capture(blob: Blob): void;
-  selectStyle(id: string): void; selectColor(id: string): void; retry(): void;
+  selectStyle(id: string): void; selectColor(id: string): void; selectAudience(a: Audience): void; retry(): void;
   retake(): void; shareToPhone(): Promise<void>; markPrinted(): void; getPreviewBlob(): Blob | null;
   /** Wipe every trace of the customer: photo, preview, selections, camera. Back to Welcome. */
   wipe(): void;
@@ -139,6 +139,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
     // A changed selection invalidates the shown preview immediately (no stale "After" image under a new name).
     selectStyle: (styleId: string) => setState((s) => s.styleId === styleId ? s : ({ ...s, styleId, previewStatus: s.photoUrl ? "loading" : s.previewStatus })),
     selectColor: (colorId: string) => setState((s) => s.colorId === colorId ? s : ({ ...s, colorId, previewStatus: s.photoUrl ? "loading" : s.previewStatus })),
+    selectAudience: (audience: Audience) => setState((s) => ({ ...s, audience })),
     retry: () => { const c = stateRef.current; if (c.styleId) void generate(c.styleId, c.colorId); },
     getPreviewBlob: () => preview.current,
     markPrinted: () => setState((s) => ({ ...s, printed: true })),

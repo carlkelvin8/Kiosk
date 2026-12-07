@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { COLOR_GROUPS, HAIR_COLORS, LENGTHS, TEXTURES, colorById, colorLabel, styleThumb, type ColorGroup, type HairStyle } from "../catalog";
+import { COLOR_GROUPS, HAIR_COLORS, LENGTHS, TEXTURES, colorById, colorLabel, forAudience, styleThumb, type Audience, type ColorGroup, type HairStyle } from "../catalog";
 import { HairThumb, Headline, Screen, Split, StepHeader } from "../components/common";
 
 export function Gallery() {
-  const { state, deps, selectStyle, selectColor, go, retake } = useSession();
+  const { state, deps, selectStyle, selectColor, selectAudience, go, retake } = useSession();
   const t = useT();
   const [styles, setStyles] = useState<HairStyle[] | null>(null);
   const [length, setLength] = useState<string>("any");
@@ -16,9 +16,18 @@ export function Gallery() {
   useEffect(() => { let off = false; deps.catalog.load().then((s) => !off && setStyles(s)).catch(() => !off && setStyles([])); return () => { off = true; }; }, [deps.catalog]);
 
   const list = (styles ?? [])
+    .filter((s) => forAudience(s, state.audience))
     .filter((s) => (length === "any" || s.length === length) && (texture === "any" || s.texture === texture))
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    .sort(byAudience(state.audience));
   useEffect(() => { if (!state.styleId && styles?.length) selectStyle(styles[0].id); }, [styles, state.styleId, selectStyle]);
+
+  // Switching to Men or Women must not leave a style from the other one selected.
+  const pickAudience = (audience: Audience) => {
+    selectAudience(audience);
+    const fits = (styles ?? []).filter((s) => forAudience(s, audience)).sort(byAudience(audience));
+    const current = styles?.find((s) => s.id === state.styleId);
+    if (fits.length && (!current || !forAudience(current, audience))) selectStyle(fits[0].id);
+  };
 
   const color = colorById(state.colorId);
   const label = (c: typeof color) => colorLabel(c, t.colorGroups, t.colors);
@@ -32,8 +41,15 @@ export function Gallery() {
         <Headline a={t.styles.h1} b={t.styles.h2} size={60} />
         <button type="button" className="k-pillbtn" onClick={retake}><Icon name="camera" />{t.styles.retake}</button>
       </div></>} main={<>
+      <div className="k-filters">
+      <div className="k-tabs" role="group" aria-label={t.styles.audienceLabel}>
+        {([["all", t.styles.everyone], ["MEN", t.styles.men], ["WOMEN", t.styles.women]] as const).map(([v, text]) => (
+          <button key={v} type="button" className="k-tab" aria-pressed={state.audience === v} onClick={() => pickAudience(v)}>{text}</button>
+        ))}
+      </div>
       <Chips label={t.styles.lengthLabel} value={length} onChange={setLength} options={[["any", t.styles.any], ...LENGTHS.map((l) => [l, t.styles[l]] as [string, string])]} />
       <Chips label={t.styles.textureLabel} value={texture} onChange={setTexture} options={[["any", t.styles.any], ...TEXTURES.map((x) => [x, t.styles[x]] as [string, string])]} />
+      </div>
       <div className="k-grid">
         {styles === null && <p className="lead">{t.styles.loading}</p>}
         {styles && !styles.length && <p className="lead">{t.styles.empty}</p>}
@@ -61,6 +77,10 @@ export function Gallery() {
     </Screen>
   );
 }
+
+/** When browsing for men or women, their own styles come first and unisex ones follow. */
+const byAudience = (audience: Audience) => (a: HairStyle, b: HairStyle) =>
+  (audience === "all" ? 0 : Number(a.category === "UNISEX") - Number(b.category === "UNISEX")) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 
 function Chips({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<[string, string]> }) {
   return (
