@@ -1,18 +1,25 @@
 import type { ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Brand, ThemeToggle } from "@hairapp/ui";
+import { ThemeToggle } from "@hairapp/ui";
 import { useAuth } from "../api/context";
 import { Icon } from "./ui";
 
-const NAV: Array<[string, string, ReactNode]> = [
-  ["/", "Overview", <Icon key="o"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></Icon>],
-  ["/kiosks", "Kiosks", <Icon key="k"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></Icon>],
-  ["/hairstyles", "Hairstyles", <Icon key="h"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12" /></Icon>],
-  ["/sessions", "Sessions", <Icon key="s" d="M4 19V9M10 19V5M16 19v-7M22 19H2" />],
-  ["/insights", "Insights", <Icon key="i" d="M3 3v18h18M7 15l4-5 3 3 5-7" />],
-  ["/usage", "Usage", <Icon key="u" d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
-  ["/activity", "Activity", <Icon key="a" d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4" />],
-  ["/settings", "Settings", <Icon key="t" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />],
+/** Sidebar sections, in the order people use them. */
+const NAV: Array<{ title: string; links: Array<[string, string, ReactNode]> }> = [
+  { title: "Monitor", links: [
+    ["/", "Overview", <Icon key="o"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></Icon>],
+    ["/sessions", "Sessions", <Icon key="s" d="M4 19V9M10 19V5M16 19v-7M22 19H2" />],
+    ["/insights", "Insights", <Icon key="i" d="M3 3v18h18M7 15l4-5 3 3 5-7" />],
+    ["/usage", "Usage", <Icon key="u" d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
+  ] },
+  { title: "Manage", links: [
+    ["/kiosks", "Kiosks", <Icon key="k"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></Icon>],
+    ["/hairstyles", "Hairstyles", <Icon key="h"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12" /></Icon>],
+  ] },
+  { title: "System", links: [
+    ["/activity", "Activity", <Icon key="a" d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4" />],
+    ["/settings", "Settings", <Icon key="t" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />],
+  ] },
 ];
 
 export function Shell() {
@@ -22,17 +29,27 @@ export function Shell() {
     <div className="shell">
       <aside className="side">
         <div className="side-top">
-          <span className="brandrow"><Brand /><span className="tag">Admin</span></span>
+          <span className="brandrow">
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="40" height="40" />
+            <span className="brandtext"><strong>Hairapp AI</strong><small>Admin console</small></span>
+          </span>
           <nav aria-label="Main">
-            {NAV.filter(([to]) => to !== "/activity" || me?.role === "admin").map(([to, label, icon]) => (
-              <NavLink key={to} to={to} end={to === "/"} className="navlink">{icon}{label}</NavLink>
+            {NAV.map((group) => (
+              <div key={group.title} className="navgroup" role="group" aria-label={group.title}>
+                <span className="navtitle" aria-hidden="true">{group.title}</span>
+                {group.links.filter(([to]) => to !== "/activity" || me?.role === "admin").map(([to, label, icon]) => (
+                  <NavLink key={to} to={to} end={to === "/"} className="navlink">{icon}{label}</NavLink>
+                ))}
+              </div>
             ))}
           </nav>
         </div>
         <div className="me">
           <span className="avatar" aria-hidden="true">{initials}</span>
           <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "admin" ? "Admin" : "Staff (read only)"}</small></div>
-          <button type="button" className="linkbtn" onClick={async () => { await api.signOut(); setMe(null); }}>Sign out</button>
+          <button type="button" className="signout" aria-label="Sign out" title="Sign out" onClick={async () => { await api.signOut(); setMe(null); }}>
+            <Icon d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+          </button>
         </div>
       </aside>
       <main className="main"><Outlet /></main>

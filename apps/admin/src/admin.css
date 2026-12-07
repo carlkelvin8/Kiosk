@@ -7,19 +7,31 @@ h1 { font-size: 36px; } h2 { font-size: 22px; } h3 { font-size: 17px; font-famil
 code { background: var(--surface2); padding: 2px 6px; border-radius: 6px; }
 
 .shell { max-width: 100vw; overflow-x: clip; display: flex; flex-wrap: wrap; min-height: 100vh; align-items: stretch; }
-.side { flex: 1 1 240px; max-width: 260px; padding: 28px 20px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-.side-top { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-.brandrow { display: flex; align-items: center; gap: 10px; } .brandrow .hx-brand { font-size: 24px; } .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
-.side nav { display: flex; flex-direction: column; gap: 6px; }
-.navlink { min-height: 48px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
-.navlink:hover { background: var(--surface2); }
-.navlink.active { background: var(--accent); color: var(--onaccent); }
-.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.me { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--surface2); flex-wrap: wrap; }
-.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--second); color: var(--onaccent); display: flex; align-items: center; justify-content: center; font-weight: 700; }
-.me-text { display: flex; flex-direction: column; min-width: 0; flex: 1; } .me-text span { overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 15px; } .me-text small { color: var(--muted); font-size: 13px; }
+/* The sidebar stays in view while the page scrolls, so the menu and sign out are always reachable. */
+.side { flex: 1 1 248px; max-width: 264px; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; padding: 22px 14px 14px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.side-top { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.brandrow { display: flex; align-items: center; gap: 12px; padding: 0 8px; } .brandrow img { flex: none; border-radius: 10px; }
+.brandtext { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; } .brandtext strong { font: 700 20px var(--font-head); } .brandtext small { color: var(--muted); font-size: 13px; }
+.side nav { display: flex; flex-direction: column; gap: 18px; }
+.navgroup { display: flex; flex-direction: column; gap: 2px; }
+.navtitle { padding: 0 12px 6px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+.navlink { position: relative; min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
+.navlink:hover { background: var(--surface2); color: var(--text); }
+.navlink.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
+.navlink.active .ico { color: var(--accent-text); }
+.navlink.active::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--accent); }
+.side :focus-visible { outline-offset: -2px; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.me { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); }
+.avatar { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--second); color: var(--onaccent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.me-text { display: flex; flex-direction: column; min-width: 0; flex: 1; } .me-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; } .me-text small { color: var(--muted); font-size: 12px; }
+.signout { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 0; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.signout:hover { background: var(--surface3); color: var(--text); }
 .main { flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px; }
-@media (max-width: 720px) { .main { padding: 20px 16px; } .side { max-width: 100%; min-width: 0; flex-basis: 100%; padding: 16px; gap: 12px; } .side nav { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; } .navlink { flex: none; padding: 0 12px; gap: 8px; white-space: nowrap; } .side-top { gap: 12px; }
+@media (max-width: 720px) { .main { padding: 20px 16px; }
+  .side { position: static; height: auto; max-width: 100%; min-width: 0; flex-basis: 100%; padding: 14px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); } .side-top { gap: 12px; }
+  .side nav { flex-direction: row; overflow-x: auto; gap: 4px; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; } .navgroup { display: contents; } .navtitle { display: none; }
+  .navlink { flex: none; gap: 8px; white-space: nowrap; } .navlink.active::before { top: auto; bottom: 2px; left: 12px; right: 12px; width: auto; height: 3px; }
   .card { padding: 16px; border-radius: 20px; } .kpi { padding: 18px; } .kpi .big { font-size: 36px; } .table { min-width: 480px; } .bars { gap: 6px; } }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
