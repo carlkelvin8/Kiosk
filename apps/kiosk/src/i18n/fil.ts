@@ -24,6 +24,7 @@ export const fil: Dict = {
       NotReadableError: "Busy o hindi sumasagot ang camera. Staff: isara ang ibang camera app o isaksak ulit ang camera.",
       OverconstrainedError: "Hindi kaya ng camera ang hinihinging mode. Staff: pumili ng ibang camera.",
       NoCameraApi: "Hindi magamit ng browser na ito ang camera. Staff: gumamit ng updated na Google Chrome.",
+      Timeout: "Hindi sumasagot ang camera. Staff: payagan ang camera sa site na ito (lock icon), isara ang ibang camera app, o isaksak ulit.",
       noFrames: "Naka-on ang camera pero walang larawan. Staff: pumili ng ibang camera sa ibaba o isaksak ulit.",
       paused: "Huminto saglit ang camera. Hinihintay na bumalik…",
     },

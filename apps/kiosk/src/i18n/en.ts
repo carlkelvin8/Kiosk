@@ -22,6 +22,7 @@ export const en = {
       NotReadableError: "The camera is busy or not responding. Staff: close other camera apps or replug the camera.",
       OverconstrainedError: "This camera does not support the requested mode. Staff: pick another camera.",
       NoCameraApi: "This browser cannot use the camera. Staff: use an up-to-date Google Chrome.",
+      Timeout: "The camera did not answer. Staff: allow the camera for this site (lock icon), close other camera apps, or replug the camera.",
       noFrames: "The camera is on but sends no picture. Staff: pick another camera below or replug it.",
       paused: "The camera paused. Waiting for it to come back…",
     },

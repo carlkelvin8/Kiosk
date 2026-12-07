@@ -9,7 +9,9 @@ import { Headline, Screen, StepHeader } from "../components/common";
 const CHECK = <svg className="hx-icon k-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>;
 /** No frame within this long after the camera opens means "on but black" (wrong or dead camera). */
 export const NO_FRAMES_MS = 3000;
-const ERR_KEYS = ["NotAllowedError", "NotFoundError", "NotReadableError", "OverconstrainedError", "NoCameraApi"] as const;
+/** getUserMedia that never settles (hidden permission prompt, stuck USB driver) becomes a "Timeout" error after this. */
+export const START_TIMEOUT_MS = 10000;
+const ERR_KEYS = ["NotAllowedError", "NotFoundError", "NotReadableError", "OverconstrainedError", "NoCameraApi", "Timeout"] as const;
 type ErrKey = (typeof ERR_KEYS)[number];
 
 type VideoWithRvfc = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number; cancelVideoFrameCallback?: (h: number) => void };
@@ -55,8 +57,12 @@ export function Scan() {
   useEffect(() => {
     let dead = false; let s: MediaStream | null = null;
     setStatus("starting"); setCount(null); setFallback(false); setCamErr(""); setNoFrames(false); setPaused(false); frames.current = 0;
+    let late = false;
+    refreshCams(); // list cameras now too, so ?debug=1 shows them even if opening hangs
+    const giveUp = setTimeout(() => { if (dead) return; late = true; setCamErr("Timeout"); setStatus("denied"); refreshCams(); }, START_TIMEOUT_MS);
     deps.camera.start(pick).then((got) => {
-      if (dead) { got.getTracks().forEach((x) => x.stop()); return; }
+      clearTimeout(giveUp);
+      if (dead || late) { got.getTracks().forEach((x) => x.stop()); return; }
       s = got; stream.current = got; attachStream(got);
       for (const tr of got.getTracks()) {
         // Unplugged or permission revoked mid-session: show the message, not a frozen frame.
@@ -73,11 +79,12 @@ export function Scan() {
       setStatus("live");
       refreshCams();
     }).catch((e: unknown) => {
-      if (dead) return;
+      clearTimeout(giveUp);
+      if (dead || late) return;
       setCamErr(String((e as Error)?.name || "Error").slice(0, 40)); setStatus("denied"); refreshCams();
     });
     const fb = setTimeout(() => setFallback(true), DEFAULTS.scanReadyFallbackMs);
-    return () => { dead = true; clearTimeout(fb); s?.getTracks().forEach((x) => x.stop()); stream.current = null; attachStream(null); };
+    return () => { dead = true; clearTimeout(fb); clearTimeout(giveUp); s?.getTracks().forEach((x) => x.stop()); stream.current = null; attachStream(null); };
   }, [deps.camera, attachStream, attempt, pick, refreshCams]);
 
   // Frame watchdog: count real frames; none within NO_FRAMES_MS means the camera is open but black.
