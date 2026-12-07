@@ -1,4 +1,5 @@
-import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Reload, type Usage } from "./types";
+import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Reload, type Usage, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { dayOf } from "./insights";
 
 const NAMES: Array<[string, import("./types").Category]> = [
   ["Textured crop", "MEN"], ["Side part", "MEN"], ["Taper fade", "MEN"], ["Pompadour", "MEN"], ["Buzz cut", "MEN"], ["Undercut", "MEN"],
@@ -25,6 +26,8 @@ export class DemoAdminApi implements AdminApi {
     { id: "u1", ...DEMO_ADMIN, role: "admin" }, { id: "u2", ...DEMO_VIEWER, role: "viewer" },
   ];
   private price = 0.07;
+  private log: ActivityRow[] = [];
+  private note(action: string, target: string, label: string) { this.log.push({ id: this.log.length + 1, at: this.now().toISOString(), actor: this.me?.email ?? "Server", action, target, label }); }
   private reloads: Reload[] = [];
   private latest: string | null = null;
   private seq = 100;
@@ -63,7 +66,7 @@ export class DemoAdminApi implements AdminApi {
     const days = [...per].sort((a, b) => b[0].localeCompare(a[0])).map(([day, images]) => ({ day, images, costUsd: images * this.price }));
     return { costPerImageUsd: this.price, days, reloads: [...this.reloads].reverse() };
   }
-  async addReload(amountUsd: number) { this.admin(); this.reloads.push({ id: `r${++this.seq}`, amountUsd, at: this.now().toISOString() }); }
+  async addReload(amountUsd: number) { this.admin(); this.reloads.push({ id: `r${++this.seq}`, amountUsd, at: this.now().toISOString() }); this.note("insert", "ai_reloads", `$${amountUsd}`); }
   async deleteReload(id: string) { this.admin(); this.reloads = this.reloads.filter((r) => r.id !== id); }
   async setCostPerImage(usd: number) { this.admin(); this.price = usd; }
 
@@ -157,19 +160,40 @@ export class DemoAdminApi implements AdminApi {
   async disabledKiosks(styleId: string) { this.staff(); return [...(this.off.get(styleId) ?? [])]; }
   async setKioskStyle(styleId: string, kioskId: string, enabled: boolean) { this.admin(); const s = this.off.get(styleId) ?? new Set(); if (enabled) s.delete(kioskId); else s.add(kioskId); this.off.set(styleId, s); }
 
-  async sessions(page: number, pageSize: number) {
+  async sessions(page: number, pageSize: number, range: Range = {}) {
     this.staff();
-    const all = [...this.events].sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
-    const rows: SessionRow[] = all.slice(page * pageSize, (page + 1) * pageSize).map((e) => ({
-      id: e.id, kioskName: this.kiosks.find((k) => k.id === e.kioskId)?.name ?? "?", startedAt: e.startedAt.toISOString(),
-      durationS: e.endedAt ? Math.round((e.endedAt.getTime() - e.startedAt.getTime()) / 1000) : null,
-      styleName: this.styleList.find((s) => s.id === e.styleId)?.name ?? null, colorHex: e.colorHex, printed: e.printed, sentToPhone: e.sentToPhone,
-    }));
-    return { rows, total: all.length };
+    const all = await this.allSessions(range);
+    return { rows: all.slice(page * pageSize, (page + 1) * pageSize), total: all.length };
+  }
+  async allSessions(range: Range = {}) {
+    this.staff();
+    return [...this.events].sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+      .filter((e) => (!range.from || dayOf(e.startedAt) >= range.from) && (!range.to || dayOf(e.startedAt) <= range.to))
+      .map((e): SessionRow => ({
+        id: e.id, kioskName: this.kiosks.find((k) => k.id === e.kioskId)?.name ?? "?", startedAt: e.startedAt.toISOString(),
+        durationS: e.endedAt ? Math.round((e.endedAt.getTime() - e.startedAt.getTime()) / 1000) : null,
+        styleName: this.styleList.find((s) => s.id === e.styleId)?.name ?? null, colorHex: e.colorHex, printed: e.printed, sentToPhone: e.sentToPhone,
+      }));
+  }
+  async previewStats(from?: string): Promise<PreviewStat[]> {
+    this.staff();
+    const today = dayOf(this.now());
+    if (from && today < from) return [];
+    return [
+      { day: today, kioskId: "k1", kioskName: "Kiosk 01", outcome: "ok", n: 18 },
+      { day: today, kioskId: "k1", kioskName: "Kiosk 01", outcome: "provider_timeout", n: 2 },
+      { day: today, kioskId: "k2", kioskName: "Kiosk 02", outcome: "ok", n: 9 },
+    ];
+  }
+  async activity() { this.admin(); return [...this.log].reverse(); }
+  async changePassword(next: string) {
+    this.staff();
+    if (next.length < 12) throw new Error("Password must be at least 12 characters.");
+    this.users.find((u) => u.id === this.me!.id)!.password = next;
   }
 
   async settings() { this.staff(); return { ...this.cfg }; }
-  async saveSettings(s: Settings) { this.admin(); const e = validateSettings(s); if (e) throw new Error(e); this.cfg = { ...s }; }
+  async saveSettings(s: Settings) { this.admin(); const e = validateSettings(s); if (e) throw new Error(e); this.cfg = { ...s }; this.note("update", "settings", "kiosk settings"); }
   async admins() { this.admin(); return this.users.map(({ id, email, role }) => ({ id, email, role })); }
   async createAdmin(email: string, password: string, role: Role) {
     this.admin(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email."); if (password.length < 12) throw new Error("Password must be at least 12 characters.");

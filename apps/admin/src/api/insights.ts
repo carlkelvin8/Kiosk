@@ -1,0 +1,74 @@
+import { HAIR_COLORS } from "../../../kiosk/src/colors";
+import type { PreviewStat, SessionRow } from "./types";
+
+/** Salon name of a swatch ("Rose Brown", "Natural 3-0"); the hex itself when it is not in the dye chart. */
+export function colorName(hex: string): string {
+  const c = HAIR_COLORS.find((x) => x.hex.toLowerCase() === hex.toLowerCase());
+  if (!c) return hex;
+  return c.code ? `${c.group.charAt(0).toUpperCase()}${c.group.slice(1).replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)} ${c.code}` : c.name;
+}
+
+export function popularColors(rows: SessionRow[], n = 8) {
+  const count = new Map<string, number>();
+  for (const r of rows) if (r.colorHex) count.set(r.colorHex.toUpperCase(), (count.get(r.colorHex.toUpperCase()) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1]).slice(0, n).map(([hex, uses]) => ({ hex, name: colorName(hex), uses }));
+}
+
+export function funnel(rows: SessionRow[]) {
+  return [
+    ["Sessions started", rows.length],
+    ["Chose a style", rows.filter((r) => r.styleName).length],
+    ["Printed or sent to phone", rows.filter((r) => r.printed || r.sentToPhone).length],
+  ] as Array<[string, number]>;
+}
+
+/** Session counts per local hour of day (0-23) and per weekday (Sunday first). */
+export function busyTimes(rows: SessionRow[]) {
+  const hours = Array<number>(24).fill(0), days = Array<number>(7).fill(0);
+  for (const r of rows) { const d = new Date(r.startedAt); hours[d.getHours()]++; days[d.getDay()]++; }
+  return { hours, days };
+}
+
+export const OUTCOME_LABEL: Record<string, string> = {
+  ok: "Success", provider_timeout: "AI took too long", provider_failed: "AI service error", provider_busy: "AI service busy",
+  provider_auth: "API key rejected", provider_no_credit: "Out of AI credits", no_image: "Photo refused or no face found",
+  daily_limit: "Kiosk hit its daily limit", server_error: "Server error",
+};
+
+export function previewSummary(stats: PreviewStat[]) {
+  const outcomes = new Map<string, number>(), kiosks = new Map<string, { name: string; ok: number; failed: number }>();
+  let ok = 0, failed = 0;
+  for (const s of stats) {
+    const good = s.outcome === "ok";
+    if (good) ok += s.n; else { failed += s.n; outcomes.set(s.outcome, (outcomes.get(s.outcome) ?? 0) + s.n); }
+    const k = kiosks.get(s.kioskId) ?? { name: s.kioskName, ok: 0, failed: 0 };
+    if (good) k.ok += s.n; else k.failed += s.n;
+    kiosks.set(s.kioskId, k);
+  }
+  return {
+    ok, failed,
+    reasons: [...outcomes].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, label: OUTCOME_LABEL[code] ?? code, n })),
+    kiosks: [...kiosks].map(([id, k]) => ({ id, ...k })).sort((a, b) => b.ok + b.failed - (a.ok + a.failed)),
+  };
+}
+
+/** CSV with quoting, and a leading apostrophe on cells a spreadsheet would run as a formula. */
+export function toCsv(header: string[], rows: Array<Array<string | number | boolean | null>>): string {
+  const cell = (v: string | number | boolean | null) => {
+    let s = v === null ? "" : String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+
+export function downloadCsv(name: string, csv: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/** Local calendar day, YYYY-MM-DD. */
+export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return dayOf(d); };

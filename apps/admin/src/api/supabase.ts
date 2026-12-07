@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Usage } from "./types";
+import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type Usage, type Range, type PreviewStat, type ActivityRow } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -103,13 +103,40 @@ export class SupabaseAdminApi implements AdminApi {
     else ok(await this.db.from("kiosk_styles").upsert({ style_id: styleId, kiosk_id: kioskId, enabled: false }));
   }
 
-  async sessions(page: number, pageSize: number) {
-    const r = await this.db.from("session_events").select("id, started_at, ended_at, color_hex, printed, sent_to_phone, kiosks(name), hair_styles(name)", { count: "exact" })
-      .order("started_at", { ascending: false }).range(page * pageSize, page * pageSize + pageSize - 1);
+  async sessions(page: number, pageSize: number, range: Range = {}) {
+    let q = this.db.from("session_events").select("id, started_at, ended_at, color_hex, printed, sent_to_phone, kiosks(name), hair_styles(name)", { count: "exact" });
+    if (range.from) q = q.gte("started_at", new Date(`${range.from}T00:00:00`).toISOString());
+    if (range.to) q = q.lte("started_at", new Date(`${range.to}T23:59:59.999`).toISOString());
+    const r = await q.order("started_at", { ascending: false }).range(page * pageSize, page * pageSize + pageSize - 1);
     const rows: SessionRow[] = (ok(r) as Row[]).map((e) => ({
       id: e.id, kioskName: e.kiosks?.name ?? "?", startedAt: e.started_at, durationS: e.ended_at ? Math.round((Date.parse(e.ended_at) - Date.parse(e.started_at)) / 1000) : null,
       styleName: e.hair_styles?.name ?? null, colorHex: e.color_hex, printed: e.printed, sentToPhone: e.sent_to_phone }));
     return { rows, total: r.count ?? 0 };
+  }
+  async allSessions(range: Range = {}) {
+    const all: SessionRow[] = [];
+    for (let page = 0; page < 20; page++) { // the API returns at most 1000 rows a call; 20,000 is the ceiling
+      const { rows, total } = await this.sessions(page, 1000, range);
+      all.push(...rows);
+      if (!rows.length || all.length >= total) break;
+    }
+    return all;
+  }
+  async previewStats(from?: string): Promise<PreviewStat[]> {
+    let q = this.db.from("preview_outcomes").select("day, kiosk_id, outcome, n");
+    if (from) q = q.gte("day", from);
+    const rows = ok(await q.order("day", { ascending: false }).limit(1000)) as Row[];
+    const names = new Map((await this.fleet(true)).map((k) => [k.id, k.name]));
+    return rows.map((r) => ({ day: r.day, kioskId: r.kiosk_id, kioskName: names.get(r.kiosk_id) ?? "Deleted kiosk", outcome: r.outcome, n: r.n }));
+  }
+  async activity(): Promise<ActivityRow[]> {
+    return (ok(await this.db.from("activity_log").select("id, at, actor, action, target, label").order("id", { ascending: false }).limit(500)) as Row[])
+      .map((r) => ({ id: r.id, at: r.at, actor: r.actor, action: r.action, target: r.target, label: r.label }));
+  }
+  async changePassword(next: string) {
+    if (next.length < 12) throw new Error("Password must be at least 12 characters.");
+    const { error } = await this.db.auth.updateUser({ password: next });
+    if (error) throw new Error(error.message);
   }
 
   async usage(): Promise<Usage> {

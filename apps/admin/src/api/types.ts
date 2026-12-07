@@ -17,6 +17,10 @@ export interface HeartbeatRow { at: string; version: string | null; status: stri
 export interface Reload { id: string; amountUsd: number; at: string }
 export interface UsageDay { day: string; images: number; costUsd: number }
 export interface Usage { costPerImageUsd: number; days: UsageDay[]; reloads: Reload[] }
+/** Inclusive local days, YYYY-MM-DD. */
+export interface Range { from?: string; to?: string }
+export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
+export interface ActivityRow { id: number; at: string; actor: string; action: string; target: string; label: string }
 export type CommandType = "restart" | "reload";
 
 export const ONLINE_WINDOW_S = 150;
@@ -83,7 +87,13 @@ export interface AdminApi {
   disabledKiosks(styleId: string): Promise<string[]>;
   setKioskStyle(styleId: string, kioskId: string, enabled: boolean): Promise<void>;
 
-  sessions(page: number, pageSize: number): Promise<{ rows: SessionRow[]; total: number }>;
+  sessions(page: number, pageSize: number, range?: Range): Promise<{ rows: SessionRow[]; total: number }>;
+  /** Every session in the range, newest first, for export and insights. */
+  allSessions(range?: Range): Promise<SessionRow[]>;
+  previewStats(from?: string): Promise<PreviewStat[]>;
+  /** Admins only. */
+  activity(): Promise<ActivityRow[]>;
+  changePassword(next: string): Promise<void>;
 
   usage(): Promise<Usage>;
   addReload(amountUsd: number): Promise<void>;
