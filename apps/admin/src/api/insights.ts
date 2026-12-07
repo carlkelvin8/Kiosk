@@ -30,6 +30,28 @@ export function busyTimes(rows: SessionRow[]) {
   return { hours, days };
 }
 
+/** Sessions per weekday (Monday first) and local hour: rows[day][hour]. */
+export function weekHours(rows: SessionRow[]) {
+  const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+  for (const r of rows) { const d = new Date(r.startedAt); grid[(d.getDay() + 6) % 7][d.getHours()]++; }
+  return grid;
+}
+
+/** Who the chosen styles were for: men's, women's or unisex styles. Unknown styles are left out. */
+export function audienceSplit(rows: Array<{ styleName: string | null }>, styles: Array<{ name: string; category: Category }>) {
+  const category = new Map(styles.map((s) => [s.name, s.category]));
+  const out = { MEN: 0, WOMEN: 0, UNISEX: 0 };
+  for (const { styleName } of rows) { const c = styleName ? category.get(styleName) : undefined; if (c) out[c]++; }
+  return out;
+}
+
+/** How customers kept their picture: printed only, phone only, both, or not kept. */
+export function takeaway(rows: SessionRow[]) {
+  const out = { print: 0, phone: 0, both: 0, none: 0 };
+  for (const r of rows) out[r.printed && r.sentToPhone ? "both" : r.printed ? "print" : r.sentToPhone ? "phone" : "none"]++;
+  return out;
+}
+
 export const OUTCOME_LABEL: Record<string, string> = {
   ok: "Success", provider_timeout: "AI took too long", provider_failed: "AI service error", provider_busy: "AI service busy",
   provider_auth: "API key rejected", provider_no_credit: "Out of AI credits", no_image: "Photo refused or no face found",
