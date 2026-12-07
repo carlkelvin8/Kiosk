@@ -29,7 +29,7 @@ export function Shell() {
         </div>
         <div className="me">
           <span className="avatar" aria-hidden="true">{initials}</span>
-          <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "admin" ? "Admin" : "Viewer (read only)"}</small></div>
+          <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "admin" ? "Admin" : "Staff (read only)"}</small></div>
           <button type="button" className="linkbtn" onClick={async () => { await api.signOut(); setMe(null); }}>Sign out</button>
         </div>
       </aside>

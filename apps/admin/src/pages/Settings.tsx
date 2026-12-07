@@ -89,14 +89,14 @@ function AdminUsers({ meId }: { meId: string }) {
       <div className="tablewrap"><table className="table"><thead><tr><th>Email</th><th>Role</th><th><span className="sr">Actions</span></th></tr></thead>
         <tbody>{(users.data ?? []).map((u) => (
           <tr key={u.id}><td>{u.email}{u.id === meId && <small>You</small>}</td>
-            <td><select aria-label={`Role for ${u.email}`} value={u.role} disabled={u.id === meId} onChange={(e) => run(async () => { await api.setAdminRole(u.id, e.target.value as Role); await users.reload(); }, "Role updated")}><option value="admin">Admin</option><option value="viewer">Viewer</option></select></td>
+            <td><select aria-label={`Role for ${u.email}`} value={u.role} disabled={u.id === meId} onChange={(e) => run(async () => { await api.setAdminRole(u.id, e.target.value as Role); await users.reload(); }, "Role updated")}><option value="admin">Admin</option><option value="viewer">Staff</option></select></td>
             <td>{u.id !== meId && <Button variant="secondary" auto className="danger" aria-label={`Remove ${u.email}`} onClick={() => setRemove(u)}>Remove</Button>}</td></tr>
         ))}</tbody></table></div>
       <h3 className="addhead">Add a user</h3>
       <form onSubmit={add} noValidate className="formgrid">
         <Field label="Email"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" /></Field>
         <Field label="Temporary password" hint="At least 12 characters. Share it privately."><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
-        <Field label="Role" hint="Viewers can look but not change anything."><select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="viewer">Viewer</option><option value="admin">Admin</option></select></Field>
+        <Field label="Role" hint="Staff can look but not change anything."><select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="viewer">Staff</option><option value="admin">Admin</option></select></Field>
         <div className="btnrow end"><Button auto type="submit" disabled={busy || !email || password.length < 12}>Add user</Button></div>
       </form>
       {remove && (

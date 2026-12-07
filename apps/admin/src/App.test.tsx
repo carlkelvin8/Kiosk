@@ -260,7 +260,7 @@ describe("viewer role", () => {
     expect(screen.queryByRole("button", { name: "Add kiosk" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Push update" })).not.toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Restart Kiosk 01" })).toBeDisabled();
-    expect(screen.getByText("Viewer (read only)")).toBeInTheDocument();
+    expect(screen.getByText("Staff (read only)")).toBeInTheDocument();
     await nav(u, "Settings");
     expect(await screen.findByLabelText(/Idle timeout/)).toBeDisabled();
     expect(screen.queryByRole("heading", { name: "Dashboard users" })).not.toBeInTheDocument();
