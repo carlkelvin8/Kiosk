@@ -57,6 +57,7 @@ export function Settings() {
           </form>
         </section>
       )}
+      <MyPassword />
       {canEdit && <AdminUsers meId={me!.id} />}
       {canEdit && stats.data?.isSample && (
         <section className="card settings" aria-labelledby="sample-h">
@@ -73,6 +74,28 @@ export function Settings() {
         </Modal>
       )}
     </>
+  );
+}
+
+function MyPassword() {
+  const { api } = useAuth(); const { run, busy } = useAction();
+  const [next, setNext] = useState(""); const [again, setAgain] = useState("");
+  const mismatch = again !== "" && next !== again;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const ok = await run(async () => { await api.changePassword(next); return true; }, "Password changed");
+    if (ok) { setNext(""); setAgain(""); }
+  };
+  return (
+    <section className="card settings" aria-labelledby="pw-h">
+      <h2 id="pw-h">My password</h2>
+      <form onSubmit={submit} noValidate className="formgrid">
+        <Field label="New password" hint="At least 12 characters."><input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" /></Field>
+        <Field label="Repeat new password"><input type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" /></Field>
+        <div className="btnrow end"><Button auto type="submit" disabled={busy || next.length < 12 || next !== again}>Change password</Button></div>
+      </form>
+      {mismatch && <p className="errnote" role="alert">The two passwords do not match.</p>}
+    </section>
   );
 }
 
