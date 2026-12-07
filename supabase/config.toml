@@ -424,3 +424,7 @@ verify_jwt = false
 # Verifies the caller's session and admin role itself (so CORS preflight works).
 [functions.admin]
 verify_jwt = false
+
+# Checks the caller is staff itself (so CORS preflight works).
+[functions.ai-costs]
+verify_jwt = false
