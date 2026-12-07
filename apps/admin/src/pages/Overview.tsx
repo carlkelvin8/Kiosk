@@ -2,50 +2,103 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
-import { dayOf, previewSummary } from "../api/insights";
+import { daily, dayLabels, dayOf, daysAgo, periodStats, popularStyles, previewSummary } from "../api/insights";
 import { needsAttention, type FleetKiosk } from "../api/types";
+import { AreaChart, Delta, SegmentBar, StatTile } from "../components/charts";
 import { AddKioskModal, PushUpdateModal } from "../components/KioskModals";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, StatusBadge, fmtDuration, relTime, useAction } from "../components/ui";
 
 type Tab = "all" | "online" | "attention";
+const RANGES = [[7, "7 days"], [30, "30 days"], [90, "90 days"]] as const;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export function Overview() {
   const { api, canEdit } = useAuth();
+  const [range, setRange] = useState<number>(7);
   const stats = useLoad(() => api.overview(), [api], 15_000);
   const fleet = useLoad(() => api.fleet(), [api], 15_000);
-  const days = useLoad(() => api.sessionsByDay(7), [api], 60_000);
-  const popular = useLoad(() => api.popular(5), [api], 60_000);
+  // This period and the one before it, so every number can show its change.
+  const rows = useLoad(() => api.allSessions({ from: daysAgo(range * 2 - 1) }), [api, range], 60_000);
   const alerts = useLoad(() => api.alerts(), [api], 15_000);
   const [tab, setTab] = useState<Tab>("all");
   const [modal, setModal] = useState<"add" | "push" | null>(null);
   const { run } = useAction();
 
-  const rows = useMemo(() => (fleet.data ?? []).filter((k) => (tab === "all" ? true : tab === "online" ? k.status === "online" || k.status === "updating" : needsAttention(k))), [fleet.data, tab]);
-  const paged = usePaged(rows);
+  const all = rows.data ?? [];
+  const start = daysAgo(range - 1), prevStart = daysAgo(range * 2 - 1);
+  const cur = all.filter((r) => dayOf(new Date(r.startedAt)) >= start);
+  const prev = all.filter((r) => { const d = dayOf(new Date(r.startedAt)); return d >= prevStart && d < start; });
+  const now = periodStats(cur), before = periodStats(prev);
+  const days = daily(cur, range);
+  const vs = `vs previous ${range} days`;
+  const top = popularStyles(cur, [], "all", 5);
+
+  const list = useMemo(() => fleet.data ?? [], [fleet.data]);
+  const shown = useMemo(() => list.filter((k) => (tab === "all" ? true : tab === "online" ? k.status === "online" || k.status === "updating" : needsAttention(k))), [list, tab]);
+  const paged = usePaged(shown);
   const alertPage = usePaged(alerts.data ?? []);
   const o = stats.data;
   const refreshAll = () => { void stats.reload(); void fleet.reload(); void alerts.reload(); };
+  const count = (s: FleetKiosk["status"]) => list.filter((k) => k.status === s).length;
 
   return (
     <>
-      <TopBar title="Overview" subtitle="Fleet status and activity across all kiosks.">
+      <TopBar title="Overview" subtitle="How the kiosks are doing and what customers choose.">
         {o?.isSample && <span className="chip">Sample data</span>}
         {canEdit && <Button variant="secondary" auto onClick={() => setModal("add")}>Add kiosk</Button>}
         {canEdit && <Button auto onClick={() => setModal("push")}>Push update</Button>}
       </TopBar>
-      <ErrorNote message={stats.error} retry={stats.reload} />
-
+      <ErrorNote message={stats.error ?? rows.error} retry={() => { void stats.reload(); void rows.reload(); }} />
       <Warnings />
 
-      <div className="kpis">
-        <Kpi label="Kiosks online" note={o ? (o.needsAttention ? `${o.needsAttention} need${o.needsAttention === 1 ? "s" : ""} attention` : "All healthy") : ""}>
-          {o ? <>{o.kiosksOnline} <small>/ {o.kiosksTotal}</small></> : "–"}
-        </Kpi>
-        <Kpi label="Sessions today" note="Started at any kiosk">{o ? o.sessionsToday : "–"}</Kpi>
-        <Kpi label="Prints today" note="From the result screen">{o ? o.printsToday : "–"}</Kpi>
-        <Kpi label="Avg. session" note="Start to finish">{o ? fmtDuration(o.avgSessionS) : "–"}</Kpi>
+      <div className="filterbar">
+        <div className="segmented" role="radiogroup" aria-label="Period">
+          {RANGES.map(([d, label]) => <button key={d} type="button" role="radio" aria-checked={range === d} onClick={() => setRange(d)}><span className="hide-sm">Last </span>{label}</button>)}
+        </div>
+        <span className="muted small">{dayLabels(start, 30).full} to today</span>
+      </div>
+
+      <div className="kpis" data-loading={rows.loading}>
+        <StatTile label="Sessions" value={now.sessions.toLocaleString("en")} trend={days.map((d) => d.sessions)}>
+          <Delta now={now.sessions} before={before.sessions} vs={vs} />
+        </StatTile>
+        <StatTile label="Prints" value={now.prints.toLocaleString("en")} trend={days.map((d) => d.prints)}>
+          <Delta now={now.prints} before={before.prints} vs={vs} />
+        </StatTile>
+        <StatTile label="Conversion" value={pct(now.conversion)} trend={days.map((d) => (d.sessions ? d.converted / d.sessions : 0))}>
+          <Delta now={now.conversion} before={before.conversion} vs={vs} points />
+        </StatTile>
+        <StatTile label="Kiosks online" value={o ? <>{o.kiosksOnline} <small>/ {o.kiosksTotal}</small></> : "–"}>
+          <span className={o?.needsAttention ? "delta" : "muted"} data-tone={o?.needsAttention ? "bad" : undefined}>{o ? (o.needsAttention ? `${o.needsAttention} need${o.needsAttention === 1 ? "s" : ""} attention` : "All healthy") : ""}</span>
+        </StatTile>
+      </div>
+
+      <div className="cols">
+        <section className="card grow2" aria-labelledby="trend-h">
+          <div className="cardhead">
+            <div><h2 id="trend-h">Sessions over time</h2><p className="sub">Each day's kiosk sessions. Hover or use the arrow keys for a day.</p></div>
+            <dl className="minifacts">
+              <div><dt>Avg. session</dt><dd>{fmtDuration(now.avgS)}</dd></div>
+              <div><dt>Busiest day</dt><dd>{days.some((d) => d.sessions) ? dayLabels(days.reduce((a, b) => (b.sessions > a.sessions ? b : a)).day, 30).full : "–"}</dd></div>
+            </dl>
+          </div>
+          <AreaChart name="Sessions per day" noun="sessions" data={days.map((d) => ({ ...dayLabels(d.day, range), value: d.sessions }))} />
+        </section>
+        <section className="card stackcol" aria-labelledby="pop-h">
+          <div><h2 id="pop-h">Popular hairstyles</h2><p className="sub">Most chosen in the last {range} days.</p></div>
+          {!rows.loading && top.length === 0 && <Empty>No styles chosen yet.</Empty>}
+          <ol className="ranks">
+            {top.map((p, i) => (
+              <li key={p.name}>
+                <div className="rankhead"><span><span className="rank">{i + 1}</span>{p.name}</span><span className="num">{p.uses.toLocaleString("en")} <small>{pct(p.uses / Math.max(1, now.sessions))}</small></span></div>
+                <div className="track"><div className="fill" style={{ width: `${(p.uses / top[0].uses) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ol>
+          <Link to="/insights" className="rowlink small">See all insights</Link>
+        </section>
       </div>
 
       <div className="cols">
@@ -58,6 +111,7 @@ export function Overview() {
               ))}
             </div>
           </div>
+          {list.length > 0 && <SegmentBar name="Fleet status" parts={[{ label: "Online", value: count("online"), tone: "ok" }, { label: "Updating", value: count("updating"), tone: "info" }, { label: "Offline", value: count("offline"), tone: "warn" }]} />}
           <ErrorNote message={fleet.error} retry={fleet.reload} />
           <div className="tablewrap">
             <table className="table">
@@ -74,42 +128,21 @@ export function Overview() {
                 ))}
               </tbody>
             </table>
-            {!fleet.loading && rows.length === 0 && <Empty>{tab === "attention" ? "Nothing needs attention." : "No kiosks to show."}</Empty>}
+            {!fleet.loading && shown.length === 0 && <Empty>{tab === "attention" ? "Nothing needs attention." : "No kiosks to show."}</Empty>}
           </div>
           <Pager {...paged} noun="kiosks" />
         </section>
-
-        <div className="stackcol">
-          <section className="card" aria-labelledby="days-h">
-            <h2 id="days-h">Sessions, last 7 days</h2>
-            <ErrorNote message={days.error} retry={days.reload} />
-            <Bars data={days.data ?? []} />
-          </section>
-          <section className="card" aria-labelledby="pop-h">
-            <h2 id="pop-h">Popular hairstyles</h2>
-            <ErrorNote message={popular.error} retry={popular.reload} />
-            {popular.data && popular.data.length === 0 && <Empty>No sessions yet.</Empty>}
-            <ol className="ranks">
-              {(popular.data ?? []).map((p, i, all) => (
-                <li key={p.styleId}>
-                  <div className="rankhead"><span>{p.name}</span><span className="muted">#{i + 1} · {p.uses}</span></div>
-                  <div className="track"><div className="fill" style={{ width: `${(p.uses / all[0].uses) * 100}%` }} /></div>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <section className="card" aria-labelledby="al-h">
-            <h2 id="al-h">Alerts</h2>
-            <ErrorNote message={alerts.error} retry={alerts.reload} />
-            {alerts.data && alerts.data.length === 0 && <Empty>All clear. No alerts.</Empty>}
-            <ul className="alerts scroll" tabIndex={0} aria-label="Alert list">
-              {alertPage.rows.map((a, i) => (
-                <li key={`${a.kioskId}-${a.kind}-${i}`}><span className="dot" data-status={a.kind === "update" ? "updating" : "offline"} aria-hidden="true" /><div><strong>{a.kioskName}</strong><small>{a.message}</small></div></li>
-              ))}
-            </ul>
-            <Pager {...alertPage} noun="alerts" />
-          </section>
-        </div>
+        <section className="card stackcol" aria-labelledby="al-h">
+          <div className="cardhead"><h2 id="al-h">Alerts</h2>{(alerts.data?.length ?? 0) > 0 && <span className="chip">{alerts.data!.length}</span>}</div>
+          <ErrorNote message={alerts.error} retry={alerts.reload} />
+          {alerts.data && alerts.data.length === 0 && <Empty>All clear. No alerts.</Empty>}
+          <ul className="alerts scroll" tabIndex={0} aria-label="Alert list">
+            {alertPage.rows.map((a, i) => (
+              <li key={`${a.kioskId}-${a.kind}-${i}`}><span className="dot" data-status={a.kind === "update" ? "updating" : "offline"} aria-hidden="true" /><div><strong>{a.kioskName}</strong><small>{a.message}</small></div></li>
+            ))}
+          </ul>
+          <Pager {...alertPage} noun="alerts" />
+        </section>
       </div>
       {modal === "add" && <AddKioskModal onClose={() => setModal(null)} onAdded={refreshAll} />}
       {modal === "push" && <PushUpdateModal onClose={() => { setModal(null); refreshAll(); }} />}
@@ -127,30 +160,5 @@ function Warnings() {
     <section className="card warnbox" role="alert" aria-label="Warnings">
       <p>{p.failed} of {p.ok + p.failed} previews failed today, mostly: {p.reasons[0].label}. <Link to="/usage" className="rowlink">See details</Link></p>
     </section>
-  );
-}
-
-function Kpi({ label, note, children }: { label: string; note: string; children: React.ReactNode }) {
-  return <div className="kpi"><span className="muted">{label}</span><span className="big">{children}</span><span className="muted note">{note}</span></div>;
-}
-
-/** Plain-CSS bar chart. Today (the last bar) is highlighted. */
-export function Bars({ data }: { data: Array<{ day: string; sessions: number }> }) {
-  const max = Math.max(1, ...data.map((d) => d.sessions));
-  return (
-    <ul className="bars" aria-label="Sessions per day">
-      {data.map((d, i) => {
-        const [y, m, day] = d.day.split("-").map(Number);
-        const label = new Date(y, m - 1, day).toLocaleDateString("en", { weekday: "short" });
-        const today = i === data.length - 1;
-        return (
-          <li key={d.day} aria-label={`${label}${today ? " (today)" : ""}: ${d.sessions} sessions`}>
-            <span className="barnum">{d.sessions}</span>
-            <div className="bar" data-today={today} style={{ height: `${Math.max(4, (d.sessions / max) * 110)}px` }} />
-            <span className="barlab" data-today={today}>{label}</span>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

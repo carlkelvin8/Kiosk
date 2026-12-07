@@ -1,3 +1,4 @@
+import { daysAgo } from "./api/insights";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -44,9 +45,18 @@ describe("overview", () => {
     const online = screen.getByText("Kiosks online").closest(".kpi")!;
     await waitFor(() => expect(online).toHaveTextContent(`${o.kiosksOnline} / ${o.kiosksTotal}`));
     expect(online).toHaveTextContent(`${o.needsAttention} need`);
-    expect(screen.getByText("Sessions today").closest(".kpi")).toHaveTextContent(String(o.sessionsToday));
-    expect(screen.getByText("Prints today").closest(".kpi")).toHaveTextContent(String(o.printsToday));
+    const week = await api.allSessions({ from: daysAgo(6) });
+    await waitFor(() => expect(screen.getByText("Sessions", { selector: ".kpilabel" }).closest(".kpi")).toHaveTextContent(String(week.length)));
+    expect(screen.getByText("Prints", { selector: ".kpilabel" }).closest(".kpi")).toHaveTextContent(String(week.filter((r) => r.printed).length));
+    expect(screen.getByText("Conversion").closest(".kpi")).toHaveTextContent(/vs previous 7 days/);
     expect(screen.getByText("Sample data")).toBeInTheDocument();
+  });
+  it("the period switch rescopes the numbers to 30 days", async () => {
+    const u = await open();
+    await u.click(screen.getByRole("radio", { name: "Last 30 days" }));
+    const month = await api.allSessions({ from: daysAgo(29) });
+    await waitFor(() => expect(screen.getByText("Sessions", { selector: ".kpilabel" }).closest(".kpi")).toHaveTextContent(month.length.toLocaleString("en")));
+    expect(within(screen.getByRole("list", { name: "Sessions per day" })).getAllByRole("listitem")).toHaveLength(30);
   });
   it("labels every status with text, not just colour", async () => {
     await open();
@@ -64,9 +74,10 @@ describe("overview", () => {
     await u.click(screen.getByRole("tab", { name: "Online" }));
     expect(names()).not.toContain("Kiosk 07"); expect(names()).toContain("Kiosk 01"); expect(names()).toContain("Kiosk 06");
   });
-  it("draws seven bars with today highlighted, top-5 ranks and alerts", async () => {
+  it("charts seven days with today marked, top-5 ranks and alerts", async () => {
     await open();
     const bars = await screen.findByRole("list", { name: "Sessions per day" });
+    expect(screen.getByRole("img", { name: /Sessions per day/ })).toBeInTheDocument();
     const items = within(bars).getAllByRole("listitem");
     expect(items).toHaveLength(7);
     expect(items[6]).toHaveAccessibleName(/\(today\)/);

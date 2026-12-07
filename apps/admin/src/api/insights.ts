@@ -86,3 +86,38 @@ export function popularStyles(rows: Array<{ styleName: string | null }>, styles:
   }
   return [...uses].map(([name, count]) => ({ name, uses: count })).sort((x, y) => y.uses - x.uses || x.name.localeCompare(y.name)).slice(0, n);
 }
+
+/** One entry per local day from `days - 1` days ago to today, with what happened that day. */
+export function daily(rows: SessionRow[], days: number) {
+  const out = Array.from({ length: days }, (_, i) => ({ day: daysAgo(days - 1 - i), sessions: 0, prints: 0, converted: 0 }));
+  const at = new Map(out.map((d, i) => [d.day, i]));
+  for (const r of rows) {
+    const i = at.get(dayOf(new Date(r.startedAt)));
+    if (i === undefined) continue;
+    out[i].sessions++;
+    if (r.printed) out[i].prints++;
+    if (r.printed || r.sentToPhone) out[i].converted++;
+  }
+  return out;
+}
+
+/** Totals for a set of sessions: count, prints, share that printed or sent to phone, average length. */
+export function periodStats(rows: SessionRow[]) {
+  const timed = rows.filter((r) => r.durationS != null);
+  return {
+    sessions: rows.length,
+    prints: rows.filter((r) => r.printed).length,
+    conversion: rows.length ? rows.filter((r) => r.printed || r.sentToPhone).length / rows.length : 0,
+    avgS: timed.length ? Math.round(timed.reduce((a, r) => a + (r.durationS ?? 0), 0) / timed.length) : 0,
+  };
+}
+
+/** Short and long labels for a YYYY-MM-DD day, in local time. */
+export function dayLabels(day: string, days: number) {
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return {
+    label: days <= 7 ? date.toLocaleDateString("en", { weekday: "short" }) : date.toLocaleDateString("en", { month: "short", day: "numeric" }),
+    full: date.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }),
+  };
+}
