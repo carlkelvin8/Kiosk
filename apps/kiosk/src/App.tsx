@@ -50,6 +50,7 @@ function useCountdown(active: boolean, ms: number) {
 function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: number }) {
   const { state, wipe, deps } = useSession();
   const [staff, setStaff] = useState(false);
+  const [unpaired, setUnpaired] = useState(false);
   const [idleMs, setIdleMs] = useState(idleDefault);
   const t = useT();
   const sc = state.screen;
@@ -62,9 +63,10 @@ function Flow({ idleMs: idleDefault, promptMs }: { idleMs: number; promptMs: num
     if (sc !== "welcome") return;
     void deps.catalog.load().then(() => { const s = deps.catalog.settings?.(); if (s) setIdleMs(Math.max(15, s.idleTimeoutS) * 1000); }).catch(() => {});
   }, [sc, deps.catalog]);
-  useFleet(kioskApi && loadIdentity() ? kioskApi : null, sc === "welcome");
+  useFleet(kioskApi && loadIdentity() ? kioskApi : null, sc === "welcome", (ok) => setUnpaired(!ok));
   return (
     <div className="kiosk-frame" data-testid="frame" data-screen={sc}>
+      {sc === "welcome" && unpaired && <div className="k-banner" role="alert">This kiosk is no longer connected to the server. Please ask staff to pair it again.</div>}
       {sc === "welcome" && <Welcome onStaff={() => setStaff(true)} />}
       {sc === "privacy" && <Privacy />}
       {sc === "scan" && <Scan />}

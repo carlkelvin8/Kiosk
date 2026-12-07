@@ -81,11 +81,36 @@ describe("sessions and fleet", () => {
   });
   it("heartbeat reports uptime and applies reload/update commands", async () => {
     saveIdentity(ID);
-    fetchMock.mockImplementation(async (url: string) => (url.endsWith("/heartbeat") ? json({ ok: true }) : json({ commands: [{ id: "1", type: "restart" }, { id: "2", type: "update" }] })));
+    localStorage.removeItem("hairappAck");
+    fetchMock.mockResolvedValue(json({ ok: true, commands: [{ id: "1", type: "restart" }, { id: "2", type: "update" }] }));
     const h = { reload: vi.fn(), onUpdate: vi.fn() };
     await fleetTick(api(), 1_000_000, h, 1_000_000 + 90_500);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ status: "online", uptime: 91 });
     expect(h.reload).toHaveBeenCalledTimes(1); expect(h.onUpdate).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // commands ride on the heartbeat: no second request
+    // the ids are acknowledged on the next beat, even after a page reload in between
+    await fleetTick(api(), 1_000_000, { reload() {}, onUpdate() {} }, 1_000_000 + 91_000);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).ack).toEqual(["1", "2"]);
+  });
+  it("tells the UI when the server no longer accepts this kiosk", async () => {
+    saveIdentity(ID);
+    fetchMock.mockResolvedValue(json({ error: "unauthorized" }, 401));
+    const h = { reload: vi.fn(), onUpdate: vi.fn(), onUnauthorized: vi.fn() };
+    await fleetTick(api(), 0, h);
+    expect(h.onUnauthorized).toHaveBeenCalled();
+  });
+  it("session events queue while offline, keep one id, and send once online", async () => {
+    saveIdentity(ID); localStorage.removeItem("hairappSessionQueue");
+    fetchMock.mockRejectedValue(new TypeError("offline"));
+    const log = new ApiSessions(api());
+    log.log({ startedAt: "2026-12-07T10:00:00Z", endedAt: "2026-12-07T10:01:00Z", styleId: null, colorHex: null, printed: false, sentToPhone: false });
+    await new Promise((r) => setTimeout(r, 10));
+    const queued = JSON.parse(localStorage.getItem("hairappSessionQueue")!);
+    expect(queued).toHaveLength(1); expect(queued[0].id).toMatch(/^[0-9a-f-]{36}$/);
+    fetchMock.mockReset(); fetchMock.mockResolvedValue(json({ ok: true }, 201));
+    await log.flush();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).id).toBe(queued[0].id);
+    expect(JSON.parse(localStorage.getItem("hairappSessionQueue")!)).toHaveLength(0);
   });
   it("a failing heartbeat is swallowed", async () => {
     saveIdentity(ID);

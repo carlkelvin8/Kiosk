@@ -28,7 +28,7 @@ export const fil: Dict = {
     startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
     generating: "Inilalapat ang bagong istilo…", failed: "Hindi namin nagawa ang preview mo.", retry: "Subukan ulit",
     unavailable: "Hindi available ang preview, magtanong sa staff.", compare: "Ihambing ang bago at pagkatapos",
-    scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", sharing: "Gumagawa ng link…",
+    scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", shareFailed: "Hindi nagawa ang link para sa phone. Subukan ulit o i-print na lang.", sharing: "Gumagawa ng link…",
   },
   idle: { title: "Nandiyan ka pa ba?", body: (s) => `Buburahin ang litrato mo sa loob ng ${s} segundo.`, stay: "Nandito pa ako" },
   colors: { "natural-black": "Natural na itim", "dark-brown": "Maitim na kayumanggi", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" },

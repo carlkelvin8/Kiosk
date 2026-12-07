@@ -19,6 +19,9 @@ export function loadIdentity(): Identity | null {
 export const saveIdentity = (i: Identity) => localStorage.setItem(IDENTITY_KEY, JSON.stringify(i));
 export const clearIdentity = () => { try { localStorage.removeItem(IDENTITY_KEY); } catch { /* ignore */ } };
 
+export interface SessionEvent { id?: string; startedAt: string; endedAt: string; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
+export interface Command { id: string; type: string }
+
 export class KioskApi {
   constructor(private base: string, private identity: () => Identity | null = loadIdentity) {}
 
@@ -45,8 +48,12 @@ export class KioskApi {
     return { id: b.kioskId, secret: b.secret, name: b.name };
   }
   async catalog(): Promise<{ styles: ApiStyle[]; settings: KioskSettings }> { return (await this.call("/catalog")).json(); }
-  async heartbeat(hb: { version: string; status: "online" | "updating"; uptime: number; printerOk?: boolean; paperLow?: boolean }) { await this.post("/heartbeat", hb); }
-  async session(ev: { startedAt: string; endedAt: string; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }) { await this.post("/sessions", ev); }
+  /** One request per tick: reports health, acknowledges earlier commands and returns new ones. */
+  async heartbeat(hb: { version: string; status: "online" | "updating"; uptime: number; printerOk?: boolean; paperLow?: boolean; ack?: string[] }): Promise<Command[]> {
+    const r = (await (await this.post("/heartbeat", hb)).json().catch(() => ({}))) as { commands?: Command[] };
+    return Array.isArray(r.commands) ? r.commands : [];
+  }
+  async session(ev: SessionEvent) { await this.post("/sessions", ev); }
   async commands(): Promise<Array<{ id: string; type: string }>> { return ((await (await this.call("/commands")).json()) as { commands: Array<{ id: string; type: string }> }).commands; }
   async share(preview: Blob): Promise<{ url: string; expiresAt: string }> {
     const f = new FormData(); f.set("preview", preview, "preview.jpg");

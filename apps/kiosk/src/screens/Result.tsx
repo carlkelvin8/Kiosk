@@ -15,6 +15,7 @@ export function Result() {
   const [qr, setQr] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [shareFailed, setShareFailed] = useState(false);
   const [touched, setTouched] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const color = HAIR_COLORS.find((c) => c.id === state.colorId)!;
@@ -46,11 +47,11 @@ export function Result() {
   const save = () => {
     const b = s.getPreviewBlob(); if (!b) return;
     const u = URL.createObjectURL(b); const a = document.createElement("a");
-    a.href = u; a.download = "hairapp-preview.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    a.href = u; a.download = b.type === "image/png" ? "hairapp-preview.png" : "hairapp-preview.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
     setSaved(true); setTimeout(() => setSaved(false), 2500);
   };
   const print = async () => { try { await deps.printer.print(); s.markPrinted(); } catch { /* printer busy: stay on screen */ } };
-  const phone = async () => { setSharing(true); try { await s.shareToPhone(); } finally { setSharing(false); } };
+  const phone = async () => { setSharing(true); setShareFailed(false); try { await s.shareToPhone(); } catch { setShareFailed(true); } finally { setSharing(false); } };
 
   return (
     <Screen name="result">
@@ -80,6 +81,7 @@ export function Result() {
         <button className="k-tile" disabled={!ready || sharing} onClick={phone}><Icon name="phone" />{sharing ? t.result.sharing : t.result.phone}</button>
         <button className="k-tile" disabled={!ready} onClick={save}><Icon name="save" />{saved ? t.result.saved : t.result.save}</button>
       </div>
+      {shareFailed && <p className="k-note" role="alert">{t.result.shareFailed}</p>}
       <div className="stack k-foot">
         <div className="row" style={{ justifyContent: "center" }}>
           <Button variant="secondary" auto onClick={() => s.go("gallery")}>{t.result.changeStyle}</Button>

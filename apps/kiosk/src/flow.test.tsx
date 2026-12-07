@@ -171,7 +171,7 @@ describe("usability and regressions", () => {
   it("a slow, stale preview never overwrites a newer one", async () => {
     const deps = makeDeps();
     const seen: string[] = [];
-    deps.provider = { generate: async ({ styleId }) => { await new Promise((r) => setTimeout(r, styleId === "textured-crop" ? 900 : 50)); seen.push(styleId); return new Blob([styleId]); } };
+    deps.provider = { generate: async ({ styleId }) => { await new Promise((r) => setTimeout(r, styleId === "textured-crop" ? 1800 : 50)); seen.push(styleId); return new Blob([styleId]); } };
     render(<App deps={deps} />);
     const u = userEvent.setup();
     await u.click(screen.getByRole("button", { name: /Touch to start/ }));
@@ -180,11 +180,11 @@ describe("usability and regressions", () => {
     await waitFor(() => expect(shutter).toBeEnabled());
     await u.click(shutter);
     await screen.findByRole("heading", { name: /Choose your/ });
-    await new Promise((r) => setTimeout(r, 350)); // slow request for the default style is now in flight
+    await new Promise((r) => setTimeout(r, 850)); // slow request for the default style is now in flight
     await u.click(screen.getByRole("button", { name: "Side part" }));
     await u.click(screen.getByRole("button", { name: "See Side part" }));
     await screen.findByRole("slider", { name: /Compare/ }, { timeout: 3000 });
-    await new Promise((r) => setTimeout(r, 1000)); // slow one finishes late
+    await new Promise((r) => setTimeout(r, 1800)); // slow one finishes late
     expect(screen.getByRole("slider", { name: /Compare/ })).toBeInTheDocument();
     expect(seen.at(-1)).toBe("textured-crop"); // it did finish late...
     // ...but the screen still shows the preview for "Side part": status stayed ready and no loading overlay returned
@@ -252,5 +252,20 @@ describe("anonymous session events", () => {
     await u.click(screen.getByRole("button", { name: "Long" })); // already selected: stays
     await u.click(screen.getAllByRole("button", { name: "Any" })[0]);
     expect(screen.getByRole("button", { name: "Shaved sides" })).toBeInTheDocument();
+  });
+
+  it("a phone link that finishes uploading after the customer left never reaches the next customer", async () => {
+    let release!: (v: { url: string }) => void;
+    const deps = makeDeps();
+    deps.share = { share: () => new Promise((r) => { release = r; }) };
+    render(<App deps={deps} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: /phone/i }));
+    await u.click(screen.getByRole("button", { name: /Start over/i }));
+    release({ url: "https://example.test/CUSTOMER1" });
+    await new Promise((r) => setTimeout(r, 50));
+    await toResult();
+    await u.click(screen.getByRole("button", { name: /Start over/i }));
+    expect(log.mock.calls.at(-1)?.[0].sentToPhone).toBe(false);
   });
 });

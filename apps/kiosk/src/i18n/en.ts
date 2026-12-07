@@ -26,7 +26,7 @@ export const en = {
     startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",
     generating: "Fitting your new look…", failed: "We couldn't make your preview.", retry: "Try again",
     unavailable: "Preview unavailable, please ask staff.", compare: "Compare before and after",
-    scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…",
+    scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…", shareFailed: "We couldn't create the phone link. Please try again, or print instead.",
   },
   idle: { title: "Still there?", body: (s: number) => `Your photo will be deleted in ${s} seconds.`, stay: "I'm still here" },
   colors: { "natural-black": "Natural black", "dark-brown": "Dark brown", chestnut: "Chestnut", "ash-blonde": "Ash blonde", burgundy: "Burgundy", silver: "Silver" } as Record<string, string>,

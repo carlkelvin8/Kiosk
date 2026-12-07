@@ -6,6 +6,7 @@ import type { Printer, ShareService } from "../services";
 import type { Lang } from "../i18n";
 import type { SessionLog } from "../api/adapters";
 
+export const PREVIEW_DEBOUNCE_MS = 700;
 export type Screen = "welcome" | "privacy" | "scan" | "gallery" | "result";
 export type PreviewStatus = "idle" | "loading" | "ready" | "error" | "unavailable";
 
@@ -50,6 +51,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const stream = useRef<MediaStream | null>(null);
   const cleanups = useRef<Array<() => void>>([]);
   const gen = useRef(0);
+  const epoch = useRef(0); // bumped when a customer's data is wiped; late async results from the previous customer are dropped
   const prevPreview = useRef<string | null>(null);
   const stateRef = useRef(initial);
   const startedAt = useRef<number | null>(null);
@@ -69,7 +71,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
       });
     }
     startedAt.current = null;
-    gen.current++;
+    gen.current++; epoch.current++;
     stopStream(); runCleanups();
     photo.current = null; preview.current = null; prevPreview.current = null;
     setState(initial);
@@ -106,7 +108,8 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
   const inFlow = state.screen === "gallery" || state.screen === "result";
   useEffect(() => {
     if (!photoUrl || !styleId || !inFlow) return;
-    const t = setTimeout(() => void generate(styleId, colorId), 250);
+    // Every generation is a paid AI call: wait until the customer stops tapping before spending one.
+    const t = setTimeout(() => void generate(styleId, colorId), PREVIEW_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [photoUrl, styleId, colorId, inFlow, generate]);
 
@@ -126,7 +129,7 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
       setState((s) => ({ ...s, photoUrl: url, previewUrl: null, previewStatus: "idle", screen: "gallery" }));
     },
     retake: () => {
-      gen.current++; stopStream();
+      gen.current++; epoch.current++; stopStream();
       const c = stateRef.current;
       if (c.photoUrl) URL.revokeObjectURL(c.photoUrl);
       if (prevPreview.current) URL.revokeObjectURL(prevPreview.current);
@@ -141,7 +144,9 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
     markPrinted: () => setState((s) => ({ ...s, printed: true })),
     shareToPhone: async () => {
       const blob = preview.current; if (!blob) return;
+      const mine = epoch.current;
       const r = await deps.share.share(blob);
+      if (mine !== epoch.current) { r.dispose?.(); return; } // the customer left while this uploaded: nothing may carry over
       if (r.dispose) cleanups.current.push(r.dispose);
       setState((s) => ({ ...s, shareUrl: r.url, sentToPhone: true }));
     },

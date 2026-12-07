@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@hairapp/ui";
 import { ApiError, clearIdentity, loadIdentity, saveIdentity, type KioskApi } from "../api/client";
-import { APP_VERSION } from "../api/fleet";
+import { APP_VERSION, loadHardware, saveHardware } from "../api/fleet";
 
 /** Hold the logo for 5 seconds to open staff tools. */
 export function useLongPress(onTrigger: () => void, ms = 5000) {
@@ -23,6 +23,8 @@ export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: s
   const [fails, setFails] = useState(0);
   const [lockUntil, setLockUntil] = useState(0);
   const id = loadIdentity();
+  const [hw, setHw] = useState(loadHardware);
+  const setHardware = (p: Partial<typeof hw>) => { const n = { ...hw, ...p }; setHw(n); saveHardware(n); };
 
   const pair = async () => {
     if (!api) return;
@@ -58,6 +60,8 @@ export function StaffPanel({ api, pin, onClose }: { api: KioskApi | null; pin: s
                 {id && <Button variant="secondary" onClick={() => { clearIdentity(); location.reload(); }}>Unpair</Button>}
               </>
             ) : <p className="k-note">No server configured (demo mode).</p>}
+            <label className="k-note"><input type="checkbox" checked={!hw.printerOk} onChange={(e) => setHardware({ printerOk: !e.target.checked })} /> Printer problem</label>
+            <label className="k-note"><input type="checkbox" checked={hw.paperLow} onChange={(e) => setHardware({ paperLow: e.target.checked })} /> Paper low</label>
             <Button variant="secondary" onClick={() => location.reload()}>Force reload</Button>
           </>
         )}
