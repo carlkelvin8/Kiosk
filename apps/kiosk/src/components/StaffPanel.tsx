@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@hairapp/ui";
 import { ApiError, clearIdentity, loadIdentity, saveIdentity, type KioskApi } from "../api/client";
 import { APP_VERSION, loadHardware, saveHardware } from "../api/fleet";
@@ -27,7 +27,15 @@ export function PairScreen({ api, lost }: { api: KioskApi; lost: boolean }) {
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // First try open enrollment, so a new device sets itself up; the code form only shows if the server has that off.
+  const [enrolling, setEnrolling] = useState(true);
+  useEffect(() => {
+    let live = true;
+    api.enroll().then((id) => { saveIdentity(id); location.reload(); }).catch(() => { if (live) setEnrolling(false); });
+    return () => { live = false; };
+  }, [api]);
   const submit = async () => { setBusy(true); setMsg(""); const err = await pairWithCode(api, code); if (err) setMsg(err); setBusy(false); };
+  if (enrolling) return <div className="k-modal k-staff" role="dialog" aria-modal="true" aria-label="Setting up"><div className="k-modal-card"><h2>Setting up this kiosk…</h2></div></div>;
   return (
     <div className="k-modal k-staff" role="dialog" aria-modal="true" aria-label="Pair this kiosk">
       <form className="k-modal-card" onSubmit={(e) => { e.preventDefault(); if (!busy && code.trim().length >= 8) void submit(); }}>

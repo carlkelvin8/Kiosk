@@ -50,14 +50,14 @@ describe("pairing screen", () => {
     share: { share: async () => ({ url: "https://example.test/r/x" }) },
     printer: { print: async () => {} }, sessions: { log: () => {} },
   });
-  const fakeApi = (pair: (code: string) => Promise<unknown>) => ({ pair, heartbeat: async () => [] }) as unknown as KioskApi;
+  const fakeApi = (pair: (code: string) => Promise<unknown>, enroll: () => Promise<unknown> = async () => { throw new ApiError(403, "enroll_disabled"); }) => ({ pair, enroll, heartbeat: async () => [] }) as unknown as KioskApi;
 
   it("asks an unpaired device for a code right away, with no PIN, and explains a bad code", async () => {
     localStorage.removeItem("hairappKiosk");
     const pair = vi.fn(async () => { throw new ApiError(404, "invalid_code"); });
     const user = userEvent.setup();
     render(<App deps={deps()} pairApi={fakeApi(pair)} />);
-    const dialog = screen.getByRole("dialog", { name: "Pair this kiosk" });
+    const dialog = await screen.findByRole("dialog", { name: "Pair this kiosk" });
     expect(dialog).toHaveTextContent("Set up this kiosk");
     expect(screen.queryByLabelText("Staff PIN")).not.toBeInTheDocument();
     const pairBtn = screen.getByRole("button", { name: "Pair this kiosk" });
@@ -78,5 +78,20 @@ describe("pairing screen", () => {
     localStorage.removeItem("hairappKiosk");
     render(<App deps={deps()} />);
     expect(screen.queryByRole("dialog", { name: "Pair this kiosk" })).not.toBeInTheDocument();
+  });
+
+  it("sets itself up with no code when the server allows open enrollment", async () => {
+    localStorage.removeItem("hairappKiosk");
+    const reload = vi.fn();
+    const orig = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...orig, reload } });
+    const enroll = vi.fn(async () => ({ id: "3e409c8e-2b8c-49ee-a67b-f85eeba8441f", secret: "s", name: "Kiosk AB12" }));
+    render(<App deps={deps()} pairApi={fakeApi(vi.fn(), enroll)} />);
+    expect(screen.getByRole("dialog", { name: "Setting up" })).toBeInTheDocument();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(JSON.parse(localStorage.getItem("hairappKiosk")!).name).toBe("Kiosk AB12");
+    expect(screen.queryByLabelText("Pairing code")).not.toBeInTheDocument();
+    Object.defineProperty(window, "location", { configurable: true, value: orig });
+    localStorage.removeItem("hairappKiosk");
   });
 });

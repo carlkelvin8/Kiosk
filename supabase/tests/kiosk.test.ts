@@ -385,3 +385,27 @@ describe("openai preview", () => {
     expect(await run(200, { data: [] })).toEqual([502, "no_image"]);
   });
 });
+
+describe("open enrollment", () => {
+  it("is off unless OPEN_ENROLL is set", async () => {
+    const { ctx } = setup();
+    const r = await handleKiosk(req("POST", "/enroll"), ctx);
+    expect(r.status).toBe(403); expect(await r.json()).toEqual({ error: "enroll_disabled" });
+  });
+  it("registers a new kiosk with no code, stores only the secret's hash, and the identity works", async () => {
+    const { ctx, store } = setup({ openEnroll: true });
+    const r = await handleKiosk(req("POST", "/enroll"), ctx);
+    expect(r.status).toBe(201);
+    const b = await r.json();
+    expect(b.name).toMatch(/^Kiosk [A-Z0-9]{4}$/);
+    expect(store.kiosks.get(b.kioskId)!.secretHash).toBe(await sha256Hex(b.secret));
+    const cat = await handleKiosk(req("GET", "/catalog", { headers: { "x-kiosk-id": b.kioskId, "x-kiosk-secret": b.secret } }), ctx);
+    expect(cat.status).toBe(200);
+  });
+  it("is rate limited per address", async () => {
+    const { ctx } = setup({ openEnroll: true });
+    const codes: number[] = [];
+    for (let i = 0; i < 4; i++) codes.push((await handleKiosk(req("POST", "/enroll"), ctx)).status);
+    expect(codes).toEqual([201, 201, 201, 429]);
+  });
+});

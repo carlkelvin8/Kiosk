@@ -17,6 +17,11 @@ export class MemoryStore implements Store {
     k.pairingCode = null; k.secretHash = secretHash;
     return { id: k.id, name: k.name };
   }
+  async enroll(name: string, secretHash: string) {
+    const id = crypto.randomUUID();
+    this.kiosks.set(id, { id, name, retired: false, secretHash, pairingCode: null });
+    return { id, name };
+  }
   async getKiosk(id: string) { return this.kiosks.get(id) ?? null; }
   async catalog(kioskId: string) {
     return this.styles.filter((s) => s.enabled && !this.overrides.some((o) => o.kioskId === kioskId && o.styleId === s.id && !o.enabled));

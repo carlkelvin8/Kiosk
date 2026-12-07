@@ -47,6 +47,12 @@ export class KioskApi {
     const b = (await r.json()) as { kioskId: string; secret: string; name: string };
     return { id: b.kioskId, secret: b.secret, name: b.name };
   }
+  /** Open enrollment: registers this device with no code. 403 when the server has it turned off. */
+  async enroll(): Promise<Identity> {
+    const r = await this.call("/enroll", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }, false);
+    const b = (await r.json()) as { kioskId: string; secret: string; name: string };
+    return { id: b.kioskId, secret: b.secret, name: b.name };
+  }
   async catalog(): Promise<{ styles: ApiStyle[]; settings: KioskSettings }> { return (await this.call("/catalog")).json(); }
   /** One request per tick: reports health, acknowledges earlier commands and returns new ones. */
   async heartbeat(hb: { version: string; status: "online" | "updating"; uptime: number; printerOk?: boolean; paperLow?: boolean; ack?: string[] }): Promise<Command[]> {

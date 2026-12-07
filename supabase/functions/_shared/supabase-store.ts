@@ -16,6 +16,11 @@ export class SupabaseStore implements Store {
       .or(`pairing_expires_at.is.null,pairing_expires_at.gt.${new Date().toISOString()}`).select("id, name").maybeSingle();
     return must(r) as { id: string; name: string } | null;
   }
+  async enroll(name: string, secretHash: string) {
+    return must(await this.db.from("kiosks")
+      .insert({ name, secret_hash: secretHash, reported_status: "online", last_seen_at: new Date().toISOString(), is_sample: false })
+      .select("id, name").single()) as { id: string; name: string };
+  }
   async getKiosk(id: string): Promise<KioskRow | null> {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
     const d = must(await this.db.from("kiosks").select("id, name, retired, secret_hash").eq("id", id).maybeSingle());

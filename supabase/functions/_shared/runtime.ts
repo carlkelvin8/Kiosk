@@ -11,7 +11,7 @@ export function buildCtx(get: (k: string) => string | undefined): Ctx {
     env: {
       allowedOrigins: (get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
       previewProvider: (get("PREVIEW_PROVIDER") as "gemini" | "openai" | "http" | undefined) || undefined,
-      previewUrl: get("PREVIEW_PROVIDER_URL") || undefined, previewKey: get("PREVIEW_PROVIDER_KEY") || undefined, previewModel: get("PREVIEW_MODEL") || undefined, serviceRoleKey: key,
+      previewUrl: get("PREVIEW_PROVIDER_URL") || undefined, previewKey: get("PREVIEW_PROVIDER_KEY") || undefined, previewModel: get("PREVIEW_MODEL") || undefined, openEnroll: get("OPEN_ENROLL") === "true", serviceRoleKey: key,
     },
   };
 }

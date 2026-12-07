@@ -17,10 +17,11 @@ export async function handleKiosk(req: Request, ctx: Ctx): Promise<Response> {
     const route = `${req.method} ${path}`;
     // The platform proxy appends the real client address last; earlier entries are client-supplied and spoofable.
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-    if (path !== "/pair") limiter(ctx).check(`ip:${ip}`, 600); // one site may share an address across many kiosks
+    if (path !== "/pair" && path !== "/enroll") limiter(ctx).check(`ip:${ip}`, 600); // one site may share an address across many kiosks
     let res: Response;
     switch (route) {
       case "POST /pair": limiter(ctx).check(`pair:${ip}`, 10); res = await pair(req, ctx); break;
+      case "POST /enroll": limiter(ctx).check(`enroll:${ip}`, 3); res = await enroll(ctx); break;
       case "GET /catalog": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await catalog(k.id, ctx); break; }
       case "POST /heartbeat": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await heartbeat(req, k.id, ctx); break; }
       case "POST /sessions": { const k = await auth(req, ctx, ip); limiter(ctx).check(`k:${k.id}`, 120); res = await session(req, k.id, ctx); break; }
@@ -53,6 +54,14 @@ async function pair(req: Request, ctx: Ctx) {
   const k = await ctx.store.pairByCode(code, await sha256Hex(secret));
   if (!k) throw new HttpError(404, "invalid_code");
   return json({ kioskId: k.id, name: k.name, secret });
+}
+
+/** Open enrollment: a new device registers itself with no code. Off unless OPEN_ENROLL=true; 3 a minute per address. */
+async function enroll(ctx: Ctx) {
+  if (!ctx.env.openEnroll) throw new HttpError(403, "enroll_disabled");
+  const secret = newSecret();
+  const k = await ctx.store.enroll(`Kiosk ${newSecret().replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase()}`, await sha256Hex(secret));
+  return json({ kioskId: k.id, name: k.name, secret }, 201);
 }
 
 async function catalog(kioskId: string, ctx: Ctx) {

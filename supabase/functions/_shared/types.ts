@@ -7,6 +7,8 @@ export interface ShareRow { kioskId: string; token: string; objectKey: string; e
 /** Everything the kiosk API needs from the database. SupabaseStore is the real one; tests use a memory one. */
 export interface Store {
   pairByCode(code: string, secretHash: string): Promise<{ id: string; name: string } | null>;
+  /** Registers a new kiosk with no pairing code (open enrollment). */
+  enroll(name: string, secretHash: string): Promise<{ id: string; name: string }>;
   getKiosk(id: string): Promise<KioskRow | null>;
   catalog(kioskId: string): Promise<CatalogStyle[]>;
   settings(): Promise<Record<string, string>>;
@@ -36,6 +38,8 @@ export interface Env {
   /** "gemini" calls Google's Gemini image model directly; "openai" calls OpenAI's image-edit endpoint; "http" posts to previewUrl (any compatible service). */
   previewProvider?: "gemini" | "openai" | "http";
   previewUrl?: string; previewKey?: string; previewModel?: string;
+  /** OPEN_ENROLL=true: new devices register themselves without a pairing code. */
+  openEnroll?: boolean;
   serviceRoleKey?: string;
 }
 
