@@ -26,5 +26,10 @@ export const SEED_STYLES: HairStyle[] = [
   ...mk("UNISEX", [["Mullet", "medium", "straight"], ["Curly top", "short", "curly"], ["Bowl cut", "short", "straight"], ["Slick back", "short", "straight"], ["Messy waves", "medium", "wavy"], ["Shaved sides", "short", "coily"]]),
 ];
 
+/** Photos shipped with the kiosk (public/styles). An image uploaded by an admin always wins. */
+const BUNDLED = new Set(["textured-crop", "side-part", "taper-fade", "pompadour", "buzz-cut", "undercut", "layered-bob", "curtain-bangs", "long-layers", "pixie-cut", "shag", "wolf-cut", "mullet", "curly-top", "bowl-cut", "slick-back", "messy-waves", "shaved-sides"]);
+export const styleThumb = (s: { slug?: string; id: string; thumbnailUrl?: string | null }): string | null =>
+  s.thumbnailUrl ?? (BUNDLED.has(s.slug ?? s.id) ? `${import.meta.env.BASE_URL}styles/${s.slug ?? s.id}.jpg` : null);
+
 export interface CatalogSource { load(): Promise<HairStyle[]>; settings?: () => import("./api/client").KioskSettings | null }
 export const seedCatalog: CatalogSource = { load: async () => SEED_STYLES };

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { HAIR_COLORS, LENGTHS, TEXTURES, type HairStyle } from "../catalog";
+import { HAIR_COLORS, LENGTHS, TEXTURES, styleThumb, type HairStyle } from "../catalog";
 import { HairThumb, Headline, Screen, StepHeader } from "../components/common";
 
 export function Gallery() {
@@ -37,7 +37,7 @@ export function Gallery() {
         {styles && styles.length > 0 && !list.length && <p className="lead">{t.styles.noMatch}</p>}
         {list.map((s) => (
           <button key={s.id} className="k-style" aria-pressed={state.styleId === s.id} onClick={() => selectStyle(s.id)}>
-            <span className="k-thumb"><HairThumb styleId={s.slug ?? s.id} hair={color.hex} thumbnailUrl={s.thumbnailUrl} /></span>
+            <span className="k-thumb"><HairThumb styleId={s.slug ?? s.id} hair={color.hex} thumbnailUrl={styleThumb(s)} /></span>
             <span className="k-style-name">{s.name}</span>
           </button>
         ))}
