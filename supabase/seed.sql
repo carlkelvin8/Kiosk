@@ -6,7 +6,25 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('layered-bob','Layered bob','WOMEN',0), ('curtain-bangs','Curtain bangs','WOMEN',1), ('long-layers','Long layers','WOMEN',2),
   ('pixie-cut','Pixie cut','WOMEN',3), ('shag','Shag','WOMEN',4), ('wolf-cut','Wolf cut','WOMEN',5),
   ('mullet','Mullet','UNISEX',0), ('curly-top','Curly top','UNISEX',1), ('bowl-cut','Bowl cut','UNISEX',2),
-  ('slick-back','Slick back','UNISEX',3), ('messy-waves','Messy waves','UNISEX',4), ('shaved-sides','Shaved sides','UNISEX',5)
+  ('slick-back','Slick back','UNISEX',3), ('messy-waves','Messy waves','UNISEX',4), ('shaved-sides','Shaved sides','UNISEX',5),
+  ('crew-cut','Crew cut','MEN',6),
+  ('french-crop','French crop','MEN',7),
+  ('quiff','Quiff','MEN',8),
+  ('faux-hawk','Faux hawk','MEN',9),
+  ('comb-over','Comb over','MEN',10),
+  ('two-block','Two block','MEN',11),
+  ('middle-part','Middle part','MEN',12),
+  ('curly-fringe','Curly fringe','MEN',13),
+  ('man-bun','Man bun','MEN',14),
+  ('butterfly-cut','Butterfly cut','WOMEN',6),
+  ('long-bob','Long bob','WOMEN',7),
+  ('beach-waves','Beach waves','WOMEN',8),
+  ('hime-cut','Hime cut','WOMEN',9),
+  ('blunt-bob','Blunt bob','WOMEN',10),
+  ('wispy-bangs','Wispy bangs','WOMEN',11),
+  ('face-framing-layers','Face-framing layers','WOMEN',12),
+  ('c-curl','C-curl','WOMEN',13),
+  ('curly-shag','Curly shag','WOMEN',14)
 on conflict (slug) do nothing;
 
 insert into public.kiosks (name, site, version, reported_status, printer_ok, paper_low, is_sample, last_seen_at)

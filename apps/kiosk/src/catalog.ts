@@ -15,8 +15,8 @@ const mk = (category: Category, rows: Array<[string, HairLength, HairTexture]>):
 
 /** Seed/offline catalog. The real catalog comes from GET /api/catalog (Phase 3). */
 export const SEED_STYLES: HairStyle[] = [
-  ...mk("MEN", [["Textured crop", "short", "wavy"], ["Side part", "short", "straight"], ["Taper fade", "short", "straight"], ["Pompadour", "short", "wavy"], ["Buzz cut", "short", "straight"], ["Undercut", "short", "straight"]]),
-  ...mk("WOMEN", [["Layered bob", "medium", "straight"], ["Curtain bangs", "medium", "wavy"], ["Long layers", "long", "straight"], ["Pixie cut", "short", "straight"], ["Shag", "medium", "wavy"], ["Wolf cut", "medium", "wavy"]]),
+  ...mk("MEN", [["Textured crop", "short", "wavy"], ["Side part", "short", "straight"], ["Taper fade", "short", "straight"], ["Pompadour", "short", "wavy"], ["Buzz cut", "short", "straight"], ["Undercut", "short", "straight"], ["Crew cut", "short", "straight"], ["French crop", "short", "straight"], ["Quiff", "short", "wavy"], ["Faux hawk", "short", "straight"], ["Comb over", "short", "straight"], ["Two block", "short", "straight"], ["Middle part", "medium", "straight"], ["Curly fringe", "short", "curly"], ["Man bun", "long", "wavy"]]),
+  ...mk("WOMEN", [["Layered bob", "medium", "straight"], ["Curtain bangs", "medium", "wavy"], ["Long layers", "long", "straight"], ["Pixie cut", "short", "straight"], ["Shag", "medium", "wavy"], ["Wolf cut", "medium", "wavy"], ["Butterfly cut", "long", "wavy"], ["Long bob", "medium", "straight"], ["Beach waves", "long", "wavy"], ["Hime cut", "long", "straight"], ["Blunt bob", "short", "straight"], ["Wispy bangs", "medium", "straight"], ["Face-framing layers", "long", "straight"], ["C-curl", "medium", "wavy"], ["Curly shag", "medium", "curly"]]),
   ...mk("UNISEX", [["Mullet", "medium", "straight"], ["Curly top", "short", "curly"], ["Bowl cut", "short", "straight"], ["Slick back", "short", "straight"], ["Messy waves", "medium", "wavy"], ["Shaved sides", "short", "coily"]]),
 ];
 
