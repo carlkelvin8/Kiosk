@@ -102,7 +102,9 @@ supabase secrets set PREVIEW_PROVIDER=gemini PREVIEW_PROVIDER_KEY=<your key> PRE
 
 The key stays in Supabase secrets; the kiosk never sees it. Use a billing-enabled Google project: on the free tier Google may use submitted images to improve its products, which customers have not consented to. The model name is configurable because it has not been verified against the live API from this repo.
 
-## Actual AI spend on the Usage page
+## Actual AI spend (not used by the dashboard)
+
+The Usage page now shows image counts only, with no billing. The function below is kept in case spend is wanted again.
 
 The `ai-costs` function reads daily costs from OpenAI so the dashboard shows what was billed instead of an estimate.
 

@@ -14,12 +14,7 @@ export interface SessionRow { id: string; kioskName: string; startedAt: string; 
 export interface Settings { idleTimeoutS: number; photoRetentionMin: number; previewDailyCap: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
 export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
-export interface Reload { id: string; amountUsd: number; at: string }
-export interface UsageDay { day: string; images: number; costUsd: number }
-/** Where the costs come from: OpenAI itself, our price x images, or estimates because OpenAI could not be read. */
-export type CostSource = "openai" | "estimate" | "error";
-export interface Usage { costPerImageUsd: number; days: UsageDay[]; reloads: Reload[]; source?: CostSource }
-export interface ActualCosts { from: string; days: Array<{ day: string; costUsd: number }> }
+export interface UsageDay { day: string; images: number }
 /** Inclusive local days, YYYY-MM-DD. */
 export interface Range { from?: string; to?: string }
 export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
@@ -43,32 +38,10 @@ export function validateSettings(s: Settings): string | null {
   return null;
 }
 
-/**
- * Replace estimated costs with what OpenAI billed. Days before `actual.from` keep the estimate, and so does
- * today until OpenAI has reported it, so a late report never looks like free images.
- */
-export function withActualCosts(u: Usage, actual: ActualCosts, today: string): Usage {
-  const billed = new Map(actual.days.map((d) => [d.day, d.costUsd]));
-  const days = u.days.map((d) => (d.day < actual.from ? d : { ...d, costUsd: billed.get(d.day) ?? (d.day === today ? d.costUsd : 0) }));
-  const known = new Set(u.days.map((d) => d.day));
-  for (const [day, costUsd] of billed) if (!known.has(day)) days.push({ day, images: 0, costUsd });
-  return { ...u, source: "openai", days: days.sort((a, b) => b.day.localeCompare(a.day)) };
-}
-
-/** Budget. Spend counts from the day of the first reload, so older testing is not charged against it. */
-export function summarizeUsage(u: Usage, today: string) {
-  const since = u.reloads.map((r) => r.at.slice(0, 10)).sort()[0] ?? null;
-  const loaded = u.reloads.reduce((a, r) => a + r.amountUsd, 0);
-  const spent = since ? u.days.filter((d) => d.day >= since).reduce((a, d) => a + d.costUsd, 0) : 0;
-  const remaining = loaded - spent;
-  return {
-    since, loaded, spent, remaining,
-    imagesLeft: u.costPerImageUsd > 0 ? Math.max(0, Math.floor(remaining / u.costPerImageUsd + 1e-9)) : 0,
-    imagesTotal: u.days.reduce((a, d) => a + d.images, 0),
-    imagesToday: u.days.find((d) => d.day === today)?.images ?? 0,
-    imagesMonth: u.days.filter((d) => d.day.startsWith(today.slice(0, 7))).reduce((a, d) => a + d.images, 0),
-    level: !loaded ? "none" as const : remaining <= 0 ? "empty" as const : remaining <= Math.max(1, loaded * 0.2) ? "low" as const : "ok" as const,
-  };
+/** Image counts for the Usage page, from the daily totals. */
+export function countImages(days: UsageDay[], today: string) {
+  const sum = (list: UsageDay[]) => list.reduce((a, d) => a + d.images, 0);
+  return { today: sum(days.filter((d) => d.day === today)), month: sum(days.filter((d) => d.day.startsWith(today.slice(0, 7)))), total: sum(days) };
 }
 
 /** Everything the dashboard needs. Real: Supabase. Demo: in-memory (used without a backend and in tests). */
@@ -110,10 +83,7 @@ export interface AdminApi {
   activity(): Promise<ActivityRow[]>;
   changePassword(next: string): Promise<void>;
 
-  usage(): Promise<Usage>;
-  addReload(amountUsd: number): Promise<void>;
-  deleteReload(id: string): Promise<void>;
-  setCostPerImage(usd: number): Promise<void>;
+  usage(): Promise<UsageDay[]>;
 
   settings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;

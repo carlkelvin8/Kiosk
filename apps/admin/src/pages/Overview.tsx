@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { dayOf, previewSummary } from "../api/insights";
-import { needsAttention, summarizeUsage, type FleetKiosk } from "../api/types";
+import { needsAttention, type FleetKiosk } from "../api/types";
 import { AddKioskModal, PushUpdateModal } from "../components/KioskModals";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
@@ -117,19 +117,15 @@ export function Overview() {
   );
 }
 
-/** Money and breakage first: low AI credit, and previews that failed today. */
+/** Breakage first: previews that failed today. */
 function Warnings() {
   const { api } = useAuth();
-  const usage = useLoad(() => api.usage(), [api], 60_000);
   const today = useLoad(() => api.previewStats(dayOf(new Date())), [api], 60_000);
-  const budget = usage.data ? summarizeUsage(usage.data, new Date().toISOString().slice(0, 10)) : null;
   const p = previewSummary(today.data ?? []);
-  const low = budget && (budget.level === "low" || budget.level === "empty");
-  if (!low && !p.failed) return null;
+  if (!p.failed) return null;
   return (
     <section className="card warnbox" role="alert" aria-label="Warnings">
-      {low && <p>{budget.level === "empty" ? "AI budget is used up." : `AI credit is running low: about $${budget.remaining.toFixed(2)} left.`} <Link to="/usage" className="rowlink">Open Usage</Link></p>}
-      {p.failed > 0 && <p>{p.failed} of {p.ok + p.failed} previews failed today, mostly: {p.reasons[0].label}. <Link to="/usage" className="rowlink">See details</Link></p>}
+      <p>{p.failed} of {p.ok + p.failed} previews failed today, mostly: {p.reasons[0].label}. <Link to="/usage" className="rowlink">See details</Link></p>
     </section>
   );
 }
