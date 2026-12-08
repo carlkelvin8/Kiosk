@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { ThemeToggle } from "@hairapp/ui";
+import { Button, ThemeToggle } from "@hairapp/ui";
 import { useAuth } from "../api/context";
-import { Icon } from "./ui";
+import { Icon, Modal } from "./ui";
 
 /** Sidebar sections, in the order people use them. */
 const NAV: Array<{ title: string; links: Array<[string, string, ReactNode]> }> = [
@@ -22,23 +22,34 @@ const NAV: Array<{ title: string; links: Array<[string, string, ReactNode]> }> =
   ] },
 ];
 
+const SIDE_KEY = "hairapp-admin-side";
+const readCollapsed = () => { try { return localStorage.getItem(SIDE_KEY) === "collapsed"; } catch { return false; } };
+
 export function Shell() {
   const { me, api, setMe } = useAuth();
   const initials = (me?.email ?? "?").slice(0, 2).toUpperCase();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [leaving, setLeaving] = useState(false);
+  const stay = useCallback(() => setLeaving(false), []);
+  const toggle = () => setCollapsed((c) => { try { localStorage.setItem(SIDE_KEY, c ? "open" : "collapsed"); } catch { /* private mode: the choice lasts until reload */ } return !c; });
+  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   return (
-    <div className="shell">
+    <div className="shell" data-side={collapsed ? "collapsed" : "open"}>
       <aside className="side">
         <div className="side-top">
           <span className="brandrow">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="40" height="40" />
             <span className="brandtext"><strong>Hairapp AI</strong><small>Admin console</small></span>
+            <button type="button" className="sidetoggle" aria-label={toggleLabel} title={toggleLabel} aria-expanded={!collapsed} onClick={toggle}>
+              <Icon d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+            </button>
           </span>
           <nav aria-label="Main">
             {NAV.map((group) => (
               <div key={group.title} className="navgroup" role="group" aria-label={group.title}>
                 <span className="navtitle" aria-hidden="true">{group.title}</span>
                 {group.links.filter(([to]) => to !== "/activity" || me?.role === "admin").map(([to, label, icon]) => (
-                  <NavLink key={to} to={to} end={to === "/"} className="navlink">{icon}{label}</NavLink>
+                  <NavLink key={to} to={to} end={to === "/"} className="navlink" title={collapsed ? label : undefined}>{icon}<span className="navlabel">{label}</span></NavLink>
                 ))}
               </div>
             ))}
@@ -47,12 +58,21 @@ export function Shell() {
         <div className="me">
           <span className="avatar" aria-hidden="true">{initials}</span>
           <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "admin" ? "Admin" : "Staff (read only)"}</small></div>
-          <button type="button" className="signout" aria-label="Sign out" title="Sign out" onClick={async () => { await api.signOut(); setMe(null); }}>
+          <button type="button" className="signout" aria-label="Sign out" title="Sign out" onClick={() => setLeaving(true)}>
             <Icon d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
           </button>
         </div>
       </aside>
       <main className="main"><Outlet /></main>
+      {leaving && (
+        <Modal title="Sign out?" onClose={stay}>
+          <p>You are signed in as <strong>{me?.email}</strong>. You will need your password to get back in.</p>
+          <div className="btnrow end-right">
+            <Button variant="secondary" auto onClick={stay}>Cancel</Button>
+            <Button auto onClick={async () => { await api.signOut(); setMe(null); }}>Sign out</Button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
