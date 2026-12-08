@@ -58,11 +58,11 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | high-fade.jpg | AI-generated with ChatGPT (invented model) |
 | skin-fade.jpg | AI-generated with ChatGPT (invented model) |
 | drop-fade.jpg | AI-generated with ChatGPT (invented model) |
-| burst-fade.jpg | https://www.pexels.com/photo/17086220/ |
-| temple-fade.jpg | https://www.pexels.com/photo/14917484/ |
-| ivy-league.jpg | https://www.pexels.com/photo/5336888/ |
-| flat-top.jpg | https://www.pexels.com/photo/30558488/ |
-| butch-cut.jpg | https://www.pexels.com/photo/6799858/ |
+| burst-fade.jpg | AI-generated with ChatGPT (invented model) |
+| temple-fade.jpg | AI-generated with ChatGPT (invented model) |
+| ivy-league.jpg | AI-generated with ChatGPT (invented model) |
+| flat-top.jpg | AI-generated with ChatGPT (invented model) |
+| butch-cut.jpg | AI-generated with ChatGPT (invented model) |
 | induction-cut.jpg | https://www.pexels.com/photo/13429585/ |
 | shaved-head.jpg | https://www.pexels.com/photo/35306376/ |
 | hard-part.jpg | https://www.pexels.com/photo/7781848/ |
@@ -106,11 +106,11 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | a-line-bob.jpg | AI-generated with ChatGPT (invented model) |
 | inverted-bob.jpg | AI-generated with ChatGPT (invented model) |
 | asymmetrical-bob.jpg | AI-generated with ChatGPT (invented model) |
-| wavy-bob.jpg | https://www.pexels.com/photo/33704744/ |
-| curly-bob.jpg | https://www.pexels.com/photo/20718255/ |
-| bob-with-bangs.jpg | https://www.pexels.com/photo/12637751/ |
-| italian-bob.jpg | https://www.pexels.com/photo/36730189/ |
-| wavy-lob.jpg | https://www.pexels.com/photo/36826291/ |
+| wavy-bob.jpg | AI-generated with ChatGPT (invented model) |
+| curly-bob.jpg | AI-generated with ChatGPT (invented model) |
+| bob-with-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| italian-bob.jpg | AI-generated with ChatGPT (invented model) |
+| wavy-lob.jpg | AI-generated with ChatGPT (invented model) |
 | bixie-cut.jpg | https://www.pexels.com/photo/11373117/ |
 | long-pixie.jpg | https://www.pexels.com/photo/12011921/ |
 | curly-pixie.jpg | https://www.pexels.com/photo/25053032/ |
