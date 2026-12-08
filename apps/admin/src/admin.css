@@ -359,3 +359,4 @@ input:disabled, select:disabled { opacity: .6; }
 .pwshow:hover { background: var(--surface2); color: var(--text); }
 .loginfoot { margin: 0; text-align: center; color: var(--muted); font-size: 13px; }
 @media (max-width: 900px) { .loginwrap { grid-template-columns: 1fr; } .loginhero { display: none; } .login { padding: 24px; } }
+.table td.rowactions { width: 1%; white-space: nowrap; padding-right: 0; } .rowactions .btnrow { flex-wrap: nowrap; gap: 8px; }

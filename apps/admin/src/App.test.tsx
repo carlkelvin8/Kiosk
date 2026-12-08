@@ -164,6 +164,19 @@ describe("kiosks", () => {
     await u.click(screen.getByRole("button", { name: "Retire kiosk" }));
     expect(await screen.findByRole("button", { name: "Restore kiosk" })).toBeInTheDocument();
   });
+  it("edits and deletes a kiosk straight from the list", async () => {
+    const u = await open();
+    await nav(u, "Kiosks");
+    await u.click(await screen.findByRole("button", { name: "Edit Kiosk 03" }));
+    const dlg = await screen.findByRole("dialog");
+    const name = within(dlg).getByLabelText("Name");
+    await u.clear(name); await u.type(name, "Back door");
+    await u.click(within(dlg).getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByRole("link", { name: "Back door" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Delete Back door" }));
+    await u.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete permanently" }));
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Back door" })).not.toBeInTheDocument());
+  });
   it("deleting needs confirmation and removes it from the list", async () => {
     const u = await open();
     await nav(u, "Kiosks");

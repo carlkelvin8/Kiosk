@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
-import { AddKioskModal } from "../components/KioskModals";
+import type { FleetKiosk } from "../api/types";
+import { AddKioskModal, DeleteKioskModal, EditKioskModal } from "../components/KioskModals";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, Field, Modal, StatusBadge, relTime, useAction } from "../components/ui";
@@ -11,18 +12,20 @@ export function Kiosks() {
   const { api, canEdit } = useAuth();
   const [showRetired, setShowRetired] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<FleetKiosk | null>(null);
+  const [deleting, setDeleting] = useState<FleetKiosk | null>(null);
   const list = useLoad(() => api.fleet(showRetired), [api, showRetired], 15_000);
   const paged = usePaged(list.data ?? []);
   return (
     <>
-      <TopBar title="Kiosks" subtitle="Every kiosk in the fleet. Open one to rename it, pair it or send a command.">
+      <TopBar title="Kiosks" subtitle="Every kiosk in the fleet. Open one to pair it or send a command.">
         {canEdit && <Button auto onClick={() => setAdding(true)}>Add kiosk</Button>}
       </TopBar>
       <ErrorNote message={list.error} retry={list.reload} />
       <section className="card">
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>Kiosk</th><th>Status</th><th>Last seen</th><th>Version</th><th>Printer</th></tr></thead>
+            <thead><tr><th>Kiosk</th><th>Status</th><th>Last seen</th><th>Version</th><th>Printer</th>{canEdit && <th aria-label="Actions" />}</tr></thead>
             <tbody>
               {paged.rows.map((k) => (
                 <tr key={k.id}>
@@ -31,6 +34,14 @@ export function Kiosks() {
                   <td className="muted">{relTime(k.lastSeenAt)}</td>
                   <td className="muted">{k.version ?? "–"}</td>
                   <td className="muted">{!k.printerOk ? "Problem" : k.paperLow ? "Paper low" : "OK"}</td>
+                  {canEdit && (
+                    <td className="rowactions">
+                      <div className="btnrow tight end-right">
+                        <Button variant="secondary" auto aria-label={`Edit ${k.name}`} onClick={() => setEditing(k)}>Edit</Button>
+                        <Button variant="secondary" auto className="danger" aria-label={`Delete ${k.name}`} onClick={() => setDeleting(k)}>Delete</Button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -41,6 +52,8 @@ export function Kiosks() {
         <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => { setShowRetired(e.target.checked); paged.setPage(0); }} /> Show retired kiosks</label>
       </section>
       {adding && <AddKioskModal onClose={() => setAdding(false)} onAdded={(id) => { paged.reveal((k) => k.id === id); void list.reload(); }} />}
+      {editing && <EditKioskModal kiosk={editing} onClose={() => setEditing(null)} onSaved={() => void list.reload()} />}
+      {deleting && <DeleteKioskModal kiosk={deleting} onClose={() => setDeleting(null)} onDeleted={() => void list.reload()} />}
     </>
   );
 }
@@ -120,13 +133,7 @@ export function KioskDetail() {
             <Button auto onClick={async () => { await run(() => api.resetPairing(id), "New code created"); setConfirm(null); await k.reload(); }}>Make new code</Button></div>
         </Modal>
       )}
-      {confirm === "delete" && (
-        <Modal title={`Delete ${d.name}?`} onClose={() => setConfirm(null)}>
-          <p>This permanently removes the kiosk and its session history. It cannot be undone. Retire it instead to keep the history.</p>
-          <div className="btnrow"><Button variant="secondary" auto onClick={() => setConfirm(null)}>Keep kiosk</Button>
-            <Button auto className="danger-solid" onClick={async () => { const done = await run(async () => { await api.deleteKiosk(id); return true; }, "Kiosk deleted"); if (done) nav("/kiosks"); }}>Delete permanently</Button></div>
-        </Modal>
-      )}
+      {confirm === "delete" && <DeleteKioskModal kiosk={d} onClose={() => setConfirm(null)} onDeleted={() => nav("/kiosks")} />}
     </>
   );
 }

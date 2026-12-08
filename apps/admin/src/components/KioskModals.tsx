@@ -38,6 +38,40 @@ export function AddKioskModal({ onClose, onAdded }: { onClose: () => void; onAdd
   );
 }
 
+export function EditKioskModal({ kiosk, onClose, onSaved }: { kiosk: { id: string; name: string; site: string }; onClose: () => void; onSaved: () => void }) {
+  const { api } = useAuth();
+  const { run, busy } = useAction();
+  const [name, setName] = useState(kiosk.name); const [site, setSite] = useState(kiosk.site);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (await run(async () => { await api.updateKiosk(kiosk.id, { name, site }); return true; }, "Saved")) { onSaved(); onClose(); }
+  };
+  return (
+    <Modal title={`Edit ${kiosk.name}`} onClose={onClose}>
+      <form onSubmit={submit} noValidate>
+        <Field label="Name"><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} required /></Field>
+        <Field label="Site" hint="Where it stands, for example SM Megamall, level 2."><input value={site} maxLength={120} onChange={(e) => setSite(e.target.value)} /></Field>
+        <div className="btnrow"><Button variant="secondary" auto type="button" onClick={onClose}>Cancel</Button><Button auto type="submit" disabled={busy || !name.trim()}>Save changes</Button></div>
+      </form>
+    </Modal>
+  );
+}
+
+export function DeleteKioskModal({ kiosk, onClose, onDeleted }: { kiosk: { id: string; name: string }; onClose: () => void; onDeleted: () => void }) {
+  const { api } = useAuth();
+  const { run, busy } = useAction();
+  const remove = async () => {
+    if (await run(async () => { await api.deleteKiosk(kiosk.id); return true; }, "Kiosk deleted")) { onClose(); onDeleted(); }
+  };
+  return (
+    <Modal title={`Delete ${kiosk.name}?`} onClose={onClose}>
+      <p>This permanently removes the kiosk and its session history. It cannot be undone. Retire it instead to keep the history.</p>
+      <div className="btnrow"><Button variant="secondary" auto onClick={onClose}>Keep kiosk</Button>
+        <Button auto className="danger-solid" disabled={busy} onClick={remove}>Delete permanently</Button></div>
+    </Modal>
+  );
+}
+
 export function PushUpdateModal({ onClose }: { onClose: () => void }) {
   const { api } = useAuth();
   const { run, busy } = useAction();
