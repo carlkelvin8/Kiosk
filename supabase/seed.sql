@@ -24,7 +24,19 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('wispy-bangs','Wispy bangs','WOMEN',11),
   ('face-framing-layers','Face-framing layers','WOMEN',12),
   ('c-curl','C-curl','WOMEN',13),
-  ('curly-shag','Curly shag','WOMEN',14)
+  ('curly-shag','Curly shag','WOMEN',14),
+  ('mid-fade','Mid fade','MEN',15),
+  ('caesar-cut','Caesar cut','MEN',16),
+  ('high-and-tight','High and tight','MEN',17),
+  ('spiky-hair','Spiky hair','MEN',18),
+  ('long-flow','Long flow','MEN',19),
+  ('dreadlocks','Dreadlocks','MEN',20),
+  ('french-bob','French bob','WOMEN',15),
+  ('box-braids','Box braids','WOMEN',16),
+  ('high-ponytail','High ponytail','WOMEN',17),
+  ('messy-bun','Messy bun','WOMEN',18),
+  ('long-curls','Long curls','WOMEN',19),
+  ('sleek-straight','Sleek straight','WOMEN',20)
 on conflict (slug) do nothing;
 
 insert into public.kiosks (name, site, version, reported_status, printer_ok, paper_low, is_sample, last_seen_at)

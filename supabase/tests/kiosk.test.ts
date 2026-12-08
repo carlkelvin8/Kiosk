@@ -271,7 +271,7 @@ describe("gemini preview", () => {
   });
   it("describes every catalog style, so the model never has to guess from the name", () => {
     const names = [...new Set([...readFileSync(new URL("../seed.sql", import.meta.url), "utf8").matchAll(/\('[a-z0-9-]+','([^']+)','(?:MEN|WOMEN|UNISEX)'/g)].map((m) => m[1]))];
-    expect(names.length).toBe(36);
+    expect(names.length).toBe(48);
     for (const n of names) expect(hairPrompt(n, "#440706"), n).toContain("Hairstyle to produce:");
     expect(hairPrompt("Admin's own style", "#440706")).not.toContain("Hairstyle to produce:");
   });

@@ -42,3 +42,15 @@ Stock photos from Pexels, used under the [Pexels License](https://www.pexels.com
 | curly-shag.jpg | https://www.pexels.com/photo/7244750/ |
 
 An admin can replace any of these from the dashboard (Hairstyles, upload thumbnail); an uploaded image takes priority.
+| mid-fade.jpg | https://www.pexels.com/photo/27467943/ |
+| caesar-cut.jpg | https://www.pexels.com/photo/15407713/ |
+| high-and-tight.jpg | https://www.pexels.com/photo/41330516/ |
+| spiky-hair.jpg | https://www.pexels.com/photo/14690102/ |
+| long-flow.jpg | https://www.pexels.com/photo/3754206/ |
+| dreadlocks.jpg | https://www.pexels.com/photo/6338288/ |
+| french-bob.jpg | https://www.pexels.com/photo/13832936/ |
+| box-braids.jpg | https://www.pexels.com/photo/9488862/ |
+| high-ponytail.jpg | https://www.pexels.com/photo/11749705/ |
+| messy-bun.jpg | https://www.pexels.com/photo/12236940/ |
+| long-curls.jpg | https://www.pexels.com/photo/20176612/ |
+| sleek-straight.jpg | https://www.pexels.com/photo/16814318/ |

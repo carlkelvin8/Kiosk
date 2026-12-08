@@ -177,6 +177,18 @@ const STYLE_DETAILS: Record<string, string> = {
   "slick back": "all hair combed straight back from the forehead, flat and smooth with a glossy finish, no parting",
   "messy waves": "medium length tousled wavy hair with natural uneven texture and no neat parting",
   "shaved sides": "both sides shaved very close to the skin with noticeably longer textured hair left on top",
+  "mid fade": "sides and back faded from skin starting midway up the head, about level with the temples, with short neat hair left on top",
+  "caesar cut": "short even hair of 2-3 cm brushed forward all over with a short straight horizontal fringe",
+  "high and tight": "sides and back shaved to the skin very high up the head, leaving only a short clipped patch on the very top",
+  "spiky hair": "short sides, top hair styled upward into distinct separated spikes",
+  "long flow": "men's hair grown to between the jaw and shoulders, swept back from the face in loose natural waves",
+  "dreadlocks": "the whole head in separate rope-like locs hanging to about shoulder length",
+  "french bob": "short bob ending at lip to jaw level with a straight fringe just at the eyebrows",
+  "box braids": "many long individual three-strand braids with square partings at the scalp, falling past the shoulders",
+  "high ponytail": "all hair pulled up smoothly and tied high on the crown into a long ponytail, face fully clear",
+  "messy bun": "hair gathered loosely into a relaxed bun on top or high at the back, with a few loose strands around the face",
+  "long curls": "long hair well below the shoulders in full defined spiral curls",
+  "sleek straight": "very long pin-straight glossy hair with a clean center parting and no layers or fringe",
 };
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
 

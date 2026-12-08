@@ -293,8 +293,10 @@ describe("anonymous session events", () => {
     expect(screen.getByRole("button", { name: "Long layers" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pixie cut" })).not.toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Coily" }));
+    expect(screen.getByRole("button", { name: "Box braids" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Medium" }));
     expect(screen.getByText(/No styles match/)).toBeInTheDocument();
-    await u.click(screen.getByRole("button", { name: "Long" })); // already selected: stays
+    await u.click(screen.getByRole("button", { name: "Medium" })); // already selected: stays
     await u.click(screen.getAllByRole("button", { name: "Any" })[0]);
     expect(screen.getByRole("button", { name: "Shaved sides" })).toBeInTheDocument();
   });

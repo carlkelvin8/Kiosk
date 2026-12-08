@@ -3,9 +3,9 @@ import { dayOf } from "./insights";
 
 const NAMES: Array<[string, import("./types").Category]> = [
   ["Textured crop", "MEN"], ["Side part", "MEN"], ["Taper fade", "MEN"], ["Pompadour", "MEN"], ["Buzz cut", "MEN"], ["Undercut", "MEN"],
-  ["Crew cut", "MEN"], ["French crop", "MEN"], ["Quiff", "MEN"], ["Faux hawk", "MEN"], ["Comb over", "MEN"], ["Two block", "MEN"], ["Middle part", "MEN"], ["Curly fringe", "MEN"], ["Man bun", "MEN"],
+  ["Crew cut", "MEN"], ["French crop", "MEN"], ["Quiff", "MEN"], ["Faux hawk", "MEN"], ["Comb over", "MEN"], ["Two block", "MEN"], ["Middle part", "MEN"], ["Curly fringe", "MEN"], ["Man bun", "MEN"], ["Mid fade", "MEN"], ["Caesar cut", "MEN"], ["High and tight", "MEN"], ["Spiky hair", "MEN"], ["Long flow", "MEN"], ["Dreadlocks", "MEN"],
   ["Layered bob", "WOMEN"], ["Curtain bangs", "WOMEN"], ["Long layers", "WOMEN"], ["Pixie cut", "WOMEN"], ["Shag", "WOMEN"], ["Wolf cut", "WOMEN"],
-  ["Butterfly cut", "WOMEN"], ["Long bob", "WOMEN"], ["Beach waves", "WOMEN"], ["Hime cut", "WOMEN"], ["Blunt bob", "WOMEN"], ["Wispy bangs", "WOMEN"], ["Face-framing layers", "WOMEN"], ["C-curl", "WOMEN"], ["Curly shag", "WOMEN"],
+  ["Butterfly cut", "WOMEN"], ["Long bob", "WOMEN"], ["Beach waves", "WOMEN"], ["Hime cut", "WOMEN"], ["Blunt bob", "WOMEN"], ["Wispy bangs", "WOMEN"], ["Face-framing layers", "WOMEN"], ["C-curl", "WOMEN"], ["Curly shag", "WOMEN"], ["French bob", "WOMEN"], ["Box braids", "WOMEN"], ["High ponytail", "WOMEN"], ["Messy bun", "WOMEN"], ["Long curls", "WOMEN"], ["Sleek straight", "WOMEN"],
   ["Mullet", "UNISEX"], ["Curly top", "UNISEX"], ["Bowl cut", "UNISEX"], ["Slick back", "UNISEX"], ["Messy waves", "UNISEX"], ["Shaved sides", "UNISEX"],
 ];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

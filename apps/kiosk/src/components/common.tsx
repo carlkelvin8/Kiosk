@@ -42,6 +42,7 @@ const SHAPE_FOR: Record<string, keyof typeof SHAPES> = {
   "layered-bob": "bob", "curtain-bangs": "bangs", "long-layers": "long", "pixie-cut": "buzz", shag: "bangs", "wolf-cut": "long",
   mullet: "long", "curly-top": "curly", "bowl-cut": "bangs", "messy-waves": "long", "buzz-cut": "buzz", "taper-fade": "buzz", undercut: "buzz", "shaved-sides": "buzz",
   "crew-cut": "buzz", "french-crop": "bangs", "two-block": "bangs", "middle-part": "bangs", "curly-fringe": "curly", "man-bun": "long", "butterfly-cut": "long", "long-bob": "bob", "beach-waves": "long", "hime-cut": "long", "blunt-bob": "bob", "wispy-bangs": "bangs", "face-framing-layers": "long", "c-curl": "bob", "curly-shag": "curly",
+  "mid-fade": "buzz", "caesar-cut": "bangs", "high-and-tight": "buzz", "spiky-hair": "buzz", "long-flow": "long", "dreadlocks": "long", "french-bob": "bob", "box-braids": "long", "high-ponytail": "long", "messy-bun": "bangs", "long-curls": "curly", "sleek-straight": "long",
 };
 /** Placeholder illustration until the catalog serves real thumbnails. */
 export function HairThumb({ styleId, hair, thumbnailUrl }: { styleId: string; hair: string; thumbnailUrl?: string | null }) {
