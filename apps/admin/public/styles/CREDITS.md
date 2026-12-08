@@ -63,11 +63,11 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | ivy-league.jpg | AI-generated with ChatGPT (invented model) |
 | flat-top.jpg | AI-generated with ChatGPT (invented model) |
 | butch-cut.jpg | AI-generated with ChatGPT (invented model) |
-| induction-cut.jpg | https://www.pexels.com/photo/13429585/ |
-| shaved-head.jpg | https://www.pexels.com/photo/35306376/ |
-| hard-part.jpg | https://www.pexels.com/photo/7781848/ |
-| side-swept-fringe.jpg | https://www.pexels.com/photo/1157461/ |
-| textured-fringe.jpg | https://www.pexels.com/photo/4781448/ |
+| induction-cut.jpg | AI-generated with ChatGPT (invented model) |
+| shaved-head.jpg | AI-generated with ChatGPT (invented model) |
+| hard-part.jpg | AI-generated with ChatGPT (invented model) |
+| side-swept-fringe.jpg | AI-generated with ChatGPT (invented model) |
+| textured-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | messy-fringe.jpg | https://www.pexels.com/photo/15161393/ |
 | brush-up.jpg | https://www.pexels.com/photo/7460149/ |
 | slick-back-undercut.jpg | https://www.pexels.com/photo/9102985/ |
@@ -111,11 +111,11 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | bob-with-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | italian-bob.jpg | AI-generated with ChatGPT (invented model) |
 | wavy-lob.jpg | AI-generated with ChatGPT (invented model) |
-| bixie-cut.jpg | https://www.pexels.com/photo/11373117/ |
-| long-pixie.jpg | https://www.pexels.com/photo/12011921/ |
-| curly-pixie.jpg | https://www.pexels.com/photo/25053032/ |
-| undercut-pixie.jpg | https://www.pexels.com/photo/7653728/ |
-| cropped-buzz.jpg | https://www.pexels.com/photo/5700038/ |
+| bixie-cut.jpg | AI-generated with ChatGPT (invented model) |
+| long-pixie.jpg | AI-generated with ChatGPT (invented model) |
+| curly-pixie.jpg | AI-generated with ChatGPT (invented model) |
+| undercut-pixie.jpg | AI-generated with ChatGPT (invented model) |
+| cropped-buzz.jpg | AI-generated with ChatGPT (invented model) |
 | straight-bangs.jpg | https://www.pexels.com/photo/11965592/ |
 | side-bangs.jpg | https://www.pexels.com/photo/7273308/ |
 | birkin-bangs.jpg | https://www.pexels.com/photo/16472663/ |
