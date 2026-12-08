@@ -69,15 +69,15 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | side-swept-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | textured-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | messy-fringe.jpg | AI-generated with ChatGPT (invented model) |
-| brush-up.jpg | https://www.pexels.com/photo/7460149/ |
+| brush-up.jpg | AI-generated with ChatGPT (invented model) |
 | slick-back-undercut.jpg | AI-generated with ChatGPT (invented model) |
 | disconnected-undercut.jpg | AI-generated with ChatGPT (invented model) |
 | modern-mullet.jpg | AI-generated with ChatGPT (invented model) |
 | fade-mullet.jpg | AI-generated with ChatGPT (invented model) |
-| mohawk.jpg | https://www.pexels.com/photo/18121482/ |
-| burst-fade-mohawk.jpg | https://www.pexels.com/photo/5721273/ |
-| edgar-cut.jpg | https://www.pexels.com/photo/17065257/ |
-| curtain-hair.jpg | https://www.pexels.com/photo/7653832/ |
+| mohawk.jpg | AI-generated with ChatGPT (invented model) |
+| burst-fade-mohawk.jpg | AI-generated with ChatGPT (invented model) |
+| edgar-cut.jpg | AI-generated with ChatGPT (invented model) |
+| curtain-hair.jpg | AI-generated with ChatGPT (invented model) |
 | korean-comma-hair.jpg | https://www.pexels.com/photo/30812611/ |
 | korean-perm.jpg | https://www.pexels.com/photo/8440067/ |
 | down-perm-fringe.jpg | https://www.pexels.com/photo/1171590/ |
@@ -117,15 +117,15 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | undercut-pixie.jpg | AI-generated with ChatGPT (invented model) |
 | cropped-buzz.jpg | AI-generated with ChatGPT (invented model) |
 | straight-bangs.jpg | AI-generated with ChatGPT (invented model) |
-| side-bangs.jpg | https://www.pexels.com/photo/7273308/ |
+| side-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | birkin-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | micro-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | see-through-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | v-cut-layers.jpg | AI-generated with ChatGPT (invented model) |
-| u-cut.jpg | https://www.pexels.com/photo/19252013/ |
-| one-length-cut.jpg | https://www.pexels.com/photo/11782320/ |
-| feathered-layers.jpg | https://www.pexels.com/photo/29098811/ |
-| octopus-cut.jpg | https://www.pexels.com/photo/13991095/ |
+| u-cut.jpg | AI-generated with ChatGPT (invented model) |
+| one-length-cut.jpg | AI-generated with ChatGPT (invented model) |
+| feathered-layers.jpg | AI-generated with ChatGPT (invented model) |
+| octopus-cut.jpg | AI-generated with ChatGPT (invented model) |
 | jellyfish-cut.jpg | https://www.pexels.com/photo/29266463/ |
 | s-wave-perm.jpg | https://www.pexels.com/photo/27246459/ |
 | body-wave.jpg | https://www.pexels.com/photo/29600850/ |
