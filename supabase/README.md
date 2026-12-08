@@ -30,6 +30,14 @@ supabase functions deploy kiosk cleanup admin
 node supabase/scripts/create-admin.mjs
 ```
 
+### Deploying from the dashboard instead of the CLI
+
+Never edit the code in the dashboard. Change the source here, then build one file from it and paste that in (Edge Functions → kiosk → Code → Deploy updates):
+
+```bash
+pnpm --filter @hairapp/supabase build:function kiosk   # writes supabase/dist/kiosk/index.ts
+```
+
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are supplied to Edge Functions automatically. The service-role key bypasses every access rule: keep it out of any `VITE_` variable and out of git.
 
 ### Schedule the cleanup (once, in the SQL editor)

@@ -1,6 +1,20 @@
 {
-  "name": "@hairapp/supabase", "private": true, "version": "0.0.0", "type": "module",
-  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
-  "dependencies": { "@supabase/supabase-js": "^2.45.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0", "vitest": "^3.0.0" }
+  "name": "@hairapp/supabase",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "build:function": "node scripts/build-function.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "0.25.12",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
 }
