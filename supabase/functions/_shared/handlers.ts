@@ -285,6 +285,10 @@ const STYLE_DETAILS: Record<string, string> = {
   "half-up half-down": "the top section tied back while the rest falls loose",
   "faux locs": "long rope-like locs created with extensions",
   "waterfall braid": "a braid across the back of the head letting strands cascade through it over loose hair",
+  "shaggy wolf cut": "choppy shaggy layers with volume on top, a loose textured fringe, and longer wispy layers at the nape and around the ears, with no fade",
+  "low taper flow": "medium-length hair swept back and to the side with natural movement, partly covering the tops of the ears, with a soft low taper only at the sideburns and neckline",
+  "bouncy blowout": "long glossy hair past the shoulders with volume at the roots, big smooth bouncy ends and face-framing pieces swept away from the face",
+  "rounded bob": "a chin-length bob with a soft rounded silhouette, full volume, and ends curving inward toward the jaw",
 };
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
 

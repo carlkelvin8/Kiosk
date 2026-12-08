@@ -105,3 +105,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | feathered-layers.jpg | AI-generated with Gemini (invented model) |
 | octopus-cut.jpg | AI-generated with Gemini (invented model) |
 | long-pixie.jpg | AI-generated with Gemini (invented model) |
+| shaggy-wolf-cut.jpg | AI-generated with Gemini (invented model) |
+| low-taper-flow.jpg | AI-generated with Gemini (invented model) |
+| bouncy-blowout.jpg | AI-generated with Gemini (invented model) |
+| rounded-bob.jpg | AI-generated with Gemini (invented model) |

@@ -85,6 +85,8 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('surfer-hair','Surfer hair','MEN',66),
   ('gentleman-s-cut','Gentleman''s cut','MEN',67),
   ('executive-contour','Executive contour','MEN',68),
+  ('shaggy-wolf-cut','Shaggy wolf cut','MEN',69),
+  ('low-taper-flow','Low taper flow','MEN',70),
   ('short-bob','Short bob','WOMEN',21),
   ('a-line-bob','A-line bob','WOMEN',22),
   ('inverted-bob','Inverted bob','WOMEN',23),
@@ -132,7 +134,9 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('low-chignon','Low chignon','WOMEN',65),
   ('half-up-half-down','Half-up half-down','WOMEN',66),
   ('faux-locs','Faux locs','WOMEN',67),
-  ('waterfall-braid','Waterfall braid','WOMEN',68)
+  ('waterfall-braid','Waterfall braid','WOMEN',68),
+  ('bouncy-blowout','Bouncy blowout','WOMEN',69),
+  ('rounded-bob','Rounded bob','WOMEN',70)
 on conflict (slug) do nothing;
 
 insert into public.kiosks (name, site, version, reported_status, printer_ok, paper_low, is_sample, last_seen_at)
