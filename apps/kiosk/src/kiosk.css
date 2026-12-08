@@ -85,8 +85,7 @@ body { background: var(--bg); }
 .k-filters .k-tab { min-height: 6rem; font-size: 2.4rem; }
 .kiosk-frame[data-screen="gallery"] .k-titlerow h1 { font-size: 4.4rem !important; }
 .kiosk-frame[data-screen="gallery"] .k-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* A long catalog scrolls: square thumbnails and short labels leave the next row peeking, so people know to swipe. */
-.kiosk-frame[data-screen="gallery"] .k-grid .k-thumb { aspect-ratio: 1 / 1; }
+/* Thumbnails keep the photos' own 4:5 shape so the whole face shows; short labels keep cards compact. */
 .kiosk-frame[data-screen="gallery"] .k-grid .k-thumb-img { object-position: center top; }
 .kiosk-frame[data-screen="gallery"] .k-grid .k-style-name { font-size: 1.9rem; min-height: 4.6rem; overflow-wrap: anywhere; }
 .k-fchip { min-height: 5.6rem; padding: 0 1.9rem; border-radius: 3rem; border: .3rem solid var(--line2); background: transparent; color: var(--text); font: 600 2.3rem var(--font-body); cursor: pointer; white-space: nowrap; }
