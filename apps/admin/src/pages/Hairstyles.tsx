@@ -7,6 +7,8 @@ import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, Field, Icon, Modal, useAction } from "../components/ui";
 import { styleThumb } from "../styleThumb";
 
+/** 24 fills every row at 2, 3, 4, 6 and 8 columns. */
+const PER_PAGE = 24;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 const CATS: Array<["ALL" | Category, string]> = [["ALL", "All"], ["MEN", "Men"], ["WOMEN", "Women"], ["UNISEX", "Unisex"]];
 
@@ -22,7 +24,7 @@ export function Hairstyles() {
   const all = styles.data ?? [];
   const q = query.trim().toLowerCase();
   const list = all.filter((s) => (cat === "ALL" || s.category === cat) && s.name.toLowerCase().includes(q));
-  const paged = usePaged(list);
+  const paged = usePaged(list, PER_PAGE);
 
   return (
     <>
@@ -38,7 +40,7 @@ export function Hairstyles() {
       </div>
       {!styles.loading && <p className="sub">{list.length} shown · {all.filter((s) => s.enabled).length} of {all.length} on kiosks</p>}
       {!styles.loading && list.length === 0 && <Empty>{q ? "No hairstyles match your search." : "No hairstyles in this category."}</Empty>}
-      <ul className="stylegrid">
+      <div className="stylewrap"><ul className="stylegrid">
         {paged.rows.map((s) => {
           const photo = styleThumb(s);
           return (
@@ -62,7 +64,10 @@ export function Hairstyles() {
             </li>
           );
         })}
-      </ul>
+        {canEdit && !styles.loading && paged.page === paged.pages - 1 && (
+          <li className="addcard"><button type="button" onClick={() => setEdit("new")}><span aria-hidden="true">+</span>New hairstyle</button></li>
+        )}
+      </ul></div>
       <Pager {...paged} noun="hairstyles" />
       {edit && <StyleModal style={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={(id) => { if (edit === "new") { setQuery(""); paged.reveal((s) => s.id === id); } setEdit(null); void styles.reload(); }} />}
       {perKiosk && <PerKioskModal style={perKiosk} onClose={() => setPerKiosk(null)} />}
