@@ -24,7 +24,6 @@ Every photo here shows an invented model, made with ChatGPT. Cropped to 4:5 and 
 | two-block.jpg | AI-generated with ChatGPT (invented model) |
 | middle-part.jpg | AI-generated with ChatGPT (invented model) |
 | curly-fringe.jpg | AI-generated with ChatGPT (invented model) |
-| man-bun.jpg | AI-generated with ChatGPT (invented model) |
 | butterfly-cut.jpg | AI-generated with ChatGPT (invented model) |
 | long-bob.jpg | AI-generated with ChatGPT (invented model) |
 | beach-waves.jpg | AI-generated with ChatGPT (invented model) |
@@ -36,10 +35,6 @@ Every photo here shows an invented model, made with ChatGPT. Cropped to 4:5 and 
 | curly-shag.jpg | AI-generated with ChatGPT (invented model) |
 
 An admin can replace any of these from the dashboard (Hairstyles, upload thumbnail); an uploaded image takes priority.
-| mid-fade.jpg | AI-generated with ChatGPT (invented model) |
-| caesar-cut.jpg | AI-generated with ChatGPT (invented model) |
-| high-and-tight.jpg | AI-generated with ChatGPT (invented model) |
-| spiky-hair.jpg | AI-generated with ChatGPT (invented model) |
 | long-flow.jpg | AI-generated with ChatGPT (invented model) |
 | dreadlocks.jpg | AI-generated with ChatGPT (invented model) |
 | french-bob.jpg | AI-generated with ChatGPT (invented model) |
@@ -54,27 +49,10 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | drop-fade.jpg | AI-generated with ChatGPT (invented model) |
 | burst-fade.jpg | AI-generated with ChatGPT (invented model) |
 | temple-fade.jpg | AI-generated with ChatGPT (invented model) |
-| ivy-league.jpg | AI-generated with ChatGPT (invented model) |
-| flat-top.jpg | AI-generated with ChatGPT (invented model) |
-| butch-cut.jpg | AI-generated with ChatGPT (invented model) |
-| induction-cut.jpg | AI-generated with ChatGPT (invented model) |
-| shaved-head.jpg | AI-generated with ChatGPT (invented model) |
-| hard-part.jpg | AI-generated with ChatGPT (invented model) |
 | side-swept-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | textured-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | messy-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | brush-up.jpg | AI-generated with ChatGPT (invented model) |
-| slick-back-undercut.jpg | AI-generated with ChatGPT (invented model) |
-| disconnected-undercut.jpg | AI-generated with ChatGPT (invented model) |
-| modern-mullet.jpg | AI-generated with ChatGPT (invented model) |
-| fade-mullet.jpg | AI-generated with ChatGPT (invented model) |
-| mohawk.jpg | AI-generated with ChatGPT (invented model) |
-| burst-fade-mohawk.jpg | AI-generated with ChatGPT (invented model) |
-| edgar-cut.jpg | AI-generated with ChatGPT (invented model) |
-| curtain-hair.jpg | AI-generated with ChatGPT (invented model) |
-| korean-comma-hair.jpg | AI-generated with ChatGPT (invented model) |
-| korean-perm.jpg | AI-generated with ChatGPT (invented model) |
-| down-perm-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | short-bob.jpg | AI-generated with ChatGPT (invented model) |
 | a-line-bob.jpg | AI-generated with ChatGPT (invented model) |
 | inverted-bob.jpg | AI-generated with ChatGPT (invented model) |
@@ -85,17 +63,9 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | italian-bob.jpg | AI-generated with ChatGPT (invented model) |
 | wavy-lob.jpg | AI-generated with ChatGPT (invented model) |
 | bixie-cut.jpg | AI-generated with ChatGPT (invented model) |
-| long-pixie.jpg | AI-generated with ChatGPT (invented model) |
-| curly-pixie.jpg | AI-generated with ChatGPT (invented model) |
-| undercut-pixie.jpg | AI-generated with ChatGPT (invented model) |
-| cropped-buzz.jpg | AI-generated with ChatGPT (invented model) |
 | straight-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | side-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | birkin-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | micro-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | see-through-bangs.jpg | AI-generated with ChatGPT (invented model) |
-| v-cut-layers.jpg | AI-generated with ChatGPT (invented model) |
-| u-cut.jpg | AI-generated with ChatGPT (invented model) |
 | one-length-cut.jpg | AI-generated with ChatGPT (invented model) |
-| feathered-layers.jpg | AI-generated with ChatGPT (invented model) |
-| octopus-cut.jpg | AI-generated with ChatGPT (invented model) |
