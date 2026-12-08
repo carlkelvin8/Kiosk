@@ -59,7 +59,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | skin-fade.jpg | https://www.pexels.com/photo/12074386/ |
 | drop-fade.jpg | https://www.pexels.com/photo/17928570/ |
 | burst-fade.jpg | https://www.pexels.com/photo/17086220/ |
-| temple-fade.jpg | https://www.pexels.com/photo/7781852/ |
+| temple-fade.jpg | https://www.pexels.com/photo/14917484/ |
 | ivy-league.jpg | https://www.pexels.com/photo/5336888/ |
 | flat-top.jpg | https://www.pexels.com/photo/30558488/ |
 | butch-cut.jpg | https://www.pexels.com/photo/6799858/ |
@@ -76,9 +76,9 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | fade-mullet.jpg | https://www.pexels.com/photo/39302679/ |
 | mohawk.jpg | https://www.pexels.com/photo/18121482/ |
 | burst-fade-mohawk.jpg | https://www.pexels.com/photo/5721273/ |
-| edgar-cut.jpg | https://www.pexels.com/photo/34702982/ |
+| edgar-cut.jpg | https://www.pexels.com/photo/17065257/ |
 | curtain-hair.jpg | https://www.pexels.com/photo/7653832/ |
-| korean-comma-hair.jpg | https://www.pexels.com/photo/20211222/ |
+| korean-comma-hair.jpg | https://www.pexels.com/photo/30812611/ |
 | korean-perm.jpg | https://www.pexels.com/photo/8440067/ |
 | down-perm-fringe.jpg | https://www.pexels.com/photo/1171590/ |
 | wavy-fringe.jpg | https://www.pexels.com/photo/19433855/ |
@@ -125,7 +125,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | u-cut.jpg | https://www.pexels.com/photo/19252013/ |
 | one-length-cut.jpg | https://www.pexels.com/photo/11782320/ |
 | feathered-layers.jpg | https://www.pexels.com/photo/29098811/ |
-| octopus-cut.jpg | https://www.pexels.com/photo/39734860/ |
+| octopus-cut.jpg | https://www.pexels.com/photo/13991095/ |
 | jellyfish-cut.jpg | https://www.pexels.com/photo/29266463/ |
 | s-wave-perm.jpg | https://www.pexels.com/photo/27246459/ |
 | body-wave.jpg | https://www.pexels.com/photo/29600850/ |
@@ -140,7 +140,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | dutch-braids.jpg | https://www.pexels.com/photo/35382770/ |
 | fishtail-braid.jpg | https://www.pexels.com/photo/5157580/ |
 | side-braid.jpg | https://www.pexels.com/photo/19012551/ |
-| crown-braid.jpg | https://www.pexels.com/photo/823815/ |
+| crown-braid.jpg | https://www.pexels.com/photo/8091308/ |
 | low-ponytail.jpg | https://www.pexels.com/photo/13346495/ |
 | side-ponytail.jpg | https://www.pexels.com/photo/38279927/ |
 | pigtails.jpg | https://www.pexels.com/photo/11561569/ |
