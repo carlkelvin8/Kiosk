@@ -1,6 +1,6 @@
 # Hairstyle photos
 
-Every photo here shows an invented model, made with ChatGPT. Cropped to 4:5 and compressed. A style with no photo shows a drawn placeholder (kiosk) until one is added.
+Every photo here shows an invented model, made with ChatGPT or Gemini. Cropped to 4:5 and compressed. A style with no photo shows a drawn placeholder (kiosk) until one is added.
 
 | File | Source |
 |---|---|
@@ -69,3 +69,11 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | micro-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | see-through-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | one-length-cut.jpg | AI-generated with ChatGPT (invented model) |
+| edgar-cut.jpg | AI-generated with Gemini (invented model) |
+| mid-fade.jpg | AI-generated with Gemini (invented model) |
+| modern-mullet.jpg | AI-generated with Gemini (invented model) |
+| curtain-hair.jpg | AI-generated with Gemini (invented model) |
+| korean-comma-hair.jpg | AI-generated with Gemini (invented model) |
+| korean-perm.jpg | AI-generated with Gemini (invented model) |
+| man-bun.jpg | AI-generated with Gemini (invented model) |
+| slick-back-undercut.jpg | AI-generated with Gemini (invented model) |
