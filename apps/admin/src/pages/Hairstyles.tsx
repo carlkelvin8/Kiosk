@@ -7,8 +7,6 @@ import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote, Field, Icon, Modal, useAction } from "../components/ui";
 import { styleThumb } from "../styleThumb";
 
-/** 24 fills every row at 2, 3, 4, 6 and 8 columns. */
-const PER_PAGE = 24;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 const CATS: Array<["ALL" | Category, string]> = [["ALL", "All"], ["MEN", "Men"], ["WOMEN", "Women"], ["UNISEX", "Unisex"]];
 
@@ -24,7 +22,7 @@ export function Hairstyles() {
   const all = styles.data ?? [];
   const q = query.trim().toLowerCase();
   const list = all.filter((s) => (cat === "ALL" || s.category === cat) && s.name.toLowerCase().includes(q));
-  const paged = usePaged(list, PER_PAGE);
+  const paged = usePaged(list);
 
   return (
     <>
