@@ -115,6 +115,18 @@ describe("kiosk flow", () => {
     expect([...created].every((x) => revoked.has(x))).toBe(true);
   });
 
+  it("the phone QR does not pop up again after Try another style", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: /phone/i }));
+    await screen.findByRole("dialog");
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    await u.click(screen.getByRole("button", { name: "Try another style" }));
+    await u.click(await screen.findByRole("button", { name: /^See / }));
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("Start over asks first, and only wipes after confirming", async () => {
     render(<App deps={makeDeps()} />);
     const u = await toResult();

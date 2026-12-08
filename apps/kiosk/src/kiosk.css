@@ -334,3 +334,10 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="welcome"] .k-main { position: absolute; top: 2.4rem; bottom: 2.4rem; right: 5.6rem; justify-content: center; overflow: visible; }
   .kiosk-frame[data-screen="welcome"] .k-main > .k-poster { height: 100%; width: auto; max-width: none; }
 }
+
+@media (orientation: landscape) {
+  /* The colour panel scrolls: its rows must keep their height, or the group tabs collapse to nothing. */
+  .k-bottom > .k-colors > * { flex-shrink: 0; }
+}
+/* Four narrow cards a row: keep one-word style names like "Pompadour" on one line. */
+.kiosk-frame[data-screen="gallery"] .k-grid .k-style-name { font-size: 1.9rem; padding: 0; }

@@ -14,6 +14,8 @@ export function Result() {
   const [styleName, setStyleName] = useState("");
   const [qr, setQr] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  // Open only right after "To phone": the link outlives this screen, the popup must not.
+  const [showQr, setShowQr] = useState(false);
   const [saved, setSaved] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -52,7 +54,7 @@ export function Result() {
     setSaved(true); setTimeout(() => setSaved(false), 2500);
   };
   const print = async () => { try { await deps.printer.print(); s.markPrinted(); } catch { /* printer busy: stay on screen */ } };
-  const phone = async () => { setSharing(true); setShareFailed(false); try { await s.shareToPhone(); } catch { setShareFailed(true); } finally { setSharing(false); } };
+  const phone = async () => { setSharing(true); setShareFailed(false); try { await s.shareToPhone(); setShowQr(true); } catch { setShareFailed(true); } finally { setSharing(false); } };
 
   return (
     <Screen name="result">
@@ -93,13 +95,13 @@ export function Result() {
         <span className="k-note">{t.result.deleted}</span>
         <button className="k-link" onClick={() => setConfirming("delete")}>{t.result.deleteNow}</button>
       </div></>} />
-      {qr && state.shareUrl && (
+      {showQr && qr && state.shareUrl && (
         <div className="k-modal" role="dialog" aria-modal="true" aria-label={t.result.phone}>
           <div className="k-modal-card">
             <h2>{t.result.scanQr}</h2>
             <img src={qr} alt="QR code" width={240} height={240} className="k-qr" />
             <p className="k-note">{t.result.linkExpires}</p>
-            <Button variant="secondary" onClick={() => setQr(null)}>{t.result.close}</Button>
+            <Button variant="secondary" onClick={() => setShowQr(false)}>{t.result.close}</Button>
           </div>
         </div>
       )}
