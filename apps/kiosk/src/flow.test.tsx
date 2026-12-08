@@ -96,10 +96,21 @@ describe("kiosk flow", () => {
     expect(screen.getByRole("heading", { name: /Face the/ })).toBeInTheDocument();
   }, 15000);
 
-  it("Delete my photo now wipes immediately", async () => {
+  it("Delete my photo now asks first, and keeping the photo changes nothing", async () => {
     render(<App deps={makeDeps()} />);
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: "Delete my photo now" }));
+    expect(screen.getByRole("alertdialog", { name: "Delete your photo?" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Keep my photo" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /Compare/ })).toBeInTheDocument();
+  });
+
+  it("Delete my photo now wipes after confirming", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: "Delete my photo now" }));
+    await u.click(screen.getByRole("button", { name: "Yes, delete it" }));
     expect(screen.getByRole("heading", { name: /Try it before/ })).toBeInTheDocument();
     expect([...created].every((x) => revoked.has(x))).toBe(true);
   });
@@ -227,6 +238,7 @@ describe("anonymous session events", () => {
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: "Print" }));
     await u.click(screen.getByRole("button", { name: "Delete my photo now" }));
+    await u.click(screen.getByRole("button", { name: "Yes, delete it" }));
     expect(log).toHaveBeenCalledTimes(1);
     const e = log.mock.calls[0][0];
     expect(Object.keys(e).sort()).toEqual(["colorHex", "endedAt", "printed", "sentToPhone", "startedAt", "styleId"]);

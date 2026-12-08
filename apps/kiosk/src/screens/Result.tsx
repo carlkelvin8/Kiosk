@@ -17,6 +17,7 @@ export function Result() {
   const [saved, setSaved] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const color = colorById(state.colorId);
 
@@ -90,7 +91,7 @@ export function Result() {
           <Button variant="ghost" auto onClick={s.wipe}>{t.result.startOver}</Button>
         </div>
         <span className="k-note">{t.result.deleted}</span>
-        <button className="k-link" onClick={s.wipe}>{t.result.deleteNow}</button>
+        <button className="k-link" onClick={() => setConfirming(true)}>{t.result.deleteNow}</button>
       </div></>} />
       {qr && state.shareUrl && (
         <div className="k-modal" role="dialog" aria-modal="true" aria-label={t.result.phone}>
@@ -99,6 +100,16 @@ export function Result() {
             <img src={qr} alt="QR code" width={240} height={240} className="k-qr" />
             <p className="k-note">{t.result.linkExpires}</p>
             <Button variant="secondary" onClick={() => setQr(null)}>{t.result.close}</Button>
+          </div>
+        </div>
+      )}
+      {confirming && (
+        <div className="k-modal" role="alertdialog" aria-modal="true" aria-label={t.result.confirmTitle}>
+          <div className="k-modal-card">
+            <h2>{t.result.confirmTitle}</h2>
+            <p className="lead">{t.result.confirmBody}</p>
+            <Button autoFocus onClick={() => setConfirming(false)}>{t.result.keep}</Button>
+            <Button variant="secondary" onClick={s.wipe}>{t.result.confirmDelete}</Button>
           </div>
         </div>
       )}

@@ -29,6 +29,8 @@ test("kiosk happy path: welcome to result, then wipe", async ({ page }) => {
   await page.screenshot({ path: "test-results/result.png" });
 
   await page.getByRole("button", { name: "Delete my photo now" }).tap();
+  await page.screenshot({ path: "test-results/confirm-delete.png" });
+  await page.getByRole("button", { name: "Yes, delete it" }).tap();
   await expect(page.getByRole("heading", { name: /Try it before/ })).toBeVisible();
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   expect(stored).not.toMatch(/blob:|data:image/);
