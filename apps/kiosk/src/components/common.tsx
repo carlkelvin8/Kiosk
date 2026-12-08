@@ -46,7 +46,7 @@ const SHAPE_FOR: Record<string, keyof typeof SHAPES> = {
 };
 /** Placeholder illustration until the catalog serves real thumbnails. */
 export function HairThumb({ styleId, hair, thumbnailUrl }: { styleId: string; hair: string; thumbnailUrl?: string | null }) {
-  if (thumbnailUrl) return <img src={thumbnailUrl} alt="" className="k-thumb-img" />;
+  if (thumbnailUrl) return <img src={thumbnailUrl} alt="" className="k-thumb-img" loading="lazy" decoding="async" />;
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="k-thumb-svg">
       <ellipse cx="50" cy="60" rx="20" ry="26" fill="var(--muted)" />

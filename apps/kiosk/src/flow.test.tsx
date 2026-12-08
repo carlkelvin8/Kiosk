@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { DEFAULTS } from "./config/consent";
-import { seedCatalog } from "./catalog";
+import { seedCatalog, SEED_STYLES } from "./catalog";
 import { alwaysReady } from "./camera/detector";
 import type { Deps } from "./session/session";
 
@@ -286,7 +286,8 @@ describe("anonymous session events", () => {
   });
 
   it("filters the gallery by length and texture and explains empty results", async () => {
-    render(<App deps={makeDeps()} />);
+    // The full catalog has every length and texture, so leave out medium coily styles to reach "no match".
+    render(<App deps={{ ...makeDeps(), catalog: { load: async () => SEED_STYLES.filter((x) => !(x.length === "medium" && x.texture === "coily")) } }} />);
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: "Try another style" }));
     await screen.findByRole("heading", { name: /Choose your/ });
