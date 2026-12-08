@@ -81,3 +81,16 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | wavy-side-part.jpg | AI-generated with Gemini (invented model) |
 | curly-fade.jpg | AI-generated with Gemini (invented model) |
 | curly-undercut.jpg | AI-generated with Gemini (invented model) |
+| twists.jpg | AI-generated with Gemini (invented model) |
+| top-knot.jpg | AI-generated with Gemini (invented model) |
+| man-ponytail.jpg | AI-generated with Gemini (invented model) |
+| long-wavy.jpg | AI-generated with Gemini (invented model) |
+| shoulder-length.jpg | AI-generated with Gemini (invented model) |
+| mohawk.jpg | AI-generated with Gemini (invented model) |
+| burst-fade-mohawk.jpg | AI-generated with Gemini (invented model) |
+| disconnected-undercut.jpg | AI-generated with Gemini (invented model) |
+| down-perm-fringe.jpg | AI-generated with Gemini (invented model) |
+| fade-mullet.jpg | AI-generated with Gemini (invented model) |
+| s-wave-perm.jpg | AI-generated with Gemini (invented model) |
+| body-wave.jpg | AI-generated with Gemini (invented model) |
+| hollywood-waves.jpg | AI-generated with Gemini (invented model) |
