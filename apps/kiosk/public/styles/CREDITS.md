@@ -1,28 +1,28 @@
 # Hairstyle photos
 
-Stock photos from Pexels, used under the [Pexels License](https://www.pexels.com/license/) (free for commercial use, no attribution required). Cropped to 4:5 and compressed. Each was chosen as an example of its style.
+Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest are stock photos from Pexels, used under the [Pexels License](https://www.pexels.com/license/) (free for commercial use, no attribution required). Cropped to 4:5 and compressed. Each was chosen as an example of its style.
 
-| File | Pexels photo |
+| File | Source |
 |---|---|
-| textured-crop.jpg | https://www.pexels.com/photo/38106333/ |
-| side-part.jpg | https://www.pexels.com/photo/12706272/ |
-| taper-fade.jpg | https://www.pexels.com/photo/39559325/ |
-| pompadour.jpg | https://www.pexels.com/photo/5337943/ |
-| buzz-cut.jpg | https://www.pexels.com/photo/11744656/ |
-| undercut.jpg | https://www.pexels.com/photo/3214783/ |
-| layered-bob.jpg | https://www.pexels.com/photo/12563705/ |
-| curtain-bangs.jpg | https://www.pexels.com/photo/29817589/ |
-| long-layers.jpg | https://www.pexels.com/photo/17014069/ |
-| pixie-cut.jpg | https://www.pexels.com/photo/10168103/ |
-| shag.jpg | https://www.pexels.com/photo/36165512/ |
-| wolf-cut.jpg | https://www.pexels.com/photo/8102088/ |
+| textured-crop.jpg | AI-generated with ChatGPT (invented model) |
+| side-part.jpg | AI-generated with ChatGPT (invented model) |
+| taper-fade.jpg | AI-generated with ChatGPT (invented model) |
+| pompadour.jpg | AI-generated with ChatGPT (invented model) |
+| buzz-cut.jpg | AI-generated with ChatGPT (invented model) |
+| undercut.jpg | AI-generated with ChatGPT (invented model) |
+| layered-bob.jpg | AI-generated with ChatGPT (invented model) |
+| curtain-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| long-layers.jpg | AI-generated with ChatGPT (invented model) |
+| pixie-cut.jpg | AI-generated with ChatGPT (invented model) |
+| shag.jpg | AI-generated with ChatGPT (invented model) |
+| wolf-cut.jpg | AI-generated with ChatGPT (invented model) |
 | mullet.jpg | https://www.pexels.com/photo/11395986/ |
 | curly-top.jpg | https://www.pexels.com/photo/38299222/ |
 | bowl-cut.jpg | https://www.pexels.com/photo/6209071/ |
 | slick-back.jpg | https://www.pexels.com/photo/4850600/ |
 | messy-waves.jpg | https://www.pexels.com/photo/5480359/ |
 | shaved-sides.jpg | https://www.pexels.com/photo/12093794/ |
-| crew-cut.jpg | https://www.pexels.com/photo/6753420/ |
+| crew-cut.jpg | AI-generated with ChatGPT (invented model) |
 | french-crop.jpg | https://www.pexels.com/photo/19652273/ |
 | quiff.jpg | https://www.pexels.com/photo/7192848/ |
 | faux-hawk.jpg | https://www.pexels.com/photo/30873919/ |
@@ -31,8 +31,8 @@ Stock photos from Pexels, used under the [Pexels License](https://www.pexels.com
 | middle-part.jpg | https://www.pexels.com/photo/4736700/ |
 | curly-fringe.jpg | https://www.pexels.com/photo/41206499/ |
 | man-bun.jpg | https://www.pexels.com/photo/17991480/ |
-| butterfly-cut.jpg | https://www.pexels.com/photo/30661046/ |
-| long-bob.jpg | https://www.pexels.com/photo/6364028/ |
+| butterfly-cut.jpg | AI-generated with ChatGPT (invented model) |
+| long-bob.jpg | AI-generated with ChatGPT (invented model) |
 | beach-waves.jpg | https://www.pexels.com/photo/20781288/ |
 | hime-cut.jpg | https://www.pexels.com/photo/16541786/ |
 | blunt-bob.jpg | https://www.pexels.com/photo/4927360/ |
@@ -54,7 +54,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | messy-bun.jpg | https://www.pexels.com/photo/12236940/ |
 | long-curls.jpg | https://www.pexels.com/photo/20176612/ |
 | sleek-straight.jpg | https://www.pexels.com/photo/16814318/ |
-| low-fade.jpg | https://www.pexels.com/photo/7589418/ |
+| low-fade.jpg | AI-generated with ChatGPT (invented model) |
 | high-fade.jpg | https://www.pexels.com/photo/10024238/ |
 | skin-fade.jpg | https://www.pexels.com/photo/12074386/ |
 | drop-fade.jpg | https://www.pexels.com/photo/17928570/ |
