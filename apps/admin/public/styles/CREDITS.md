@@ -25,21 +25,21 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | crew-cut.jpg | AI-generated with ChatGPT (invented model) |
 | french-crop.jpg | AI-generated with ChatGPT (invented model) |
 | quiff.jpg | AI-generated with ChatGPT (invented model) |
-| faux-hawk.jpg | https://www.pexels.com/photo/30873919/ |
-| comb-over.jpg | https://www.pexels.com/photo/10417390/ |
-| two-block.jpg | https://www.pexels.com/photo/17065388/ |
-| middle-part.jpg | https://www.pexels.com/photo/4736700/ |
-| curly-fringe.jpg | https://www.pexels.com/photo/41206499/ |
+| faux-hawk.jpg | AI-generated with ChatGPT (invented model) |
+| comb-over.jpg | AI-generated with ChatGPT (invented model) |
+| two-block.jpg | AI-generated with ChatGPT (invented model) |
+| middle-part.jpg | AI-generated with ChatGPT (invented model) |
+| curly-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | man-bun.jpg | https://www.pexels.com/photo/17991480/ |
 | butterfly-cut.jpg | AI-generated with ChatGPT (invented model) |
 | long-bob.jpg | AI-generated with ChatGPT (invented model) |
 | beach-waves.jpg | AI-generated with ChatGPT (invented model) |
 | hime-cut.jpg | AI-generated with ChatGPT (invented model) |
-| blunt-bob.jpg | https://www.pexels.com/photo/4927360/ |
-| wispy-bangs.jpg | https://www.pexels.com/photo/40952454/ |
-| face-framing-layers.jpg | https://www.pexels.com/photo/12891484/ |
-| c-curl.jpg | https://www.pexels.com/photo/5301009/ |
-| curly-shag.jpg | https://www.pexels.com/photo/7244750/ |
+| blunt-bob.jpg | AI-generated with ChatGPT (invented model) |
+| wispy-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| face-framing-layers.jpg | AI-generated with ChatGPT (invented model) |
+| c-curl.jpg | AI-generated with ChatGPT (invented model) |
+| curly-shag.jpg | AI-generated with ChatGPT (invented model) |
 
 An admin can replace any of these from the dashboard (Hairstyles, upload thumbnail); an uploaded image takes priority.
 | mid-fade.jpg | https://www.pexels.com/photo/27467943/ |
