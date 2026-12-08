@@ -68,12 +68,12 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | hard-part.jpg | AI-generated with ChatGPT (invented model) |
 | side-swept-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | textured-fringe.jpg | AI-generated with ChatGPT (invented model) |
-| messy-fringe.jpg | https://www.pexels.com/photo/15161393/ |
+| messy-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | brush-up.jpg | https://www.pexels.com/photo/7460149/ |
-| slick-back-undercut.jpg | https://www.pexels.com/photo/9102985/ |
-| disconnected-undercut.jpg | https://www.pexels.com/photo/36345491/ |
-| modern-mullet.jpg | https://www.pexels.com/photo/20742493/ |
-| fade-mullet.jpg | https://www.pexels.com/photo/39302679/ |
+| slick-back-undercut.jpg | AI-generated with ChatGPT (invented model) |
+| disconnected-undercut.jpg | AI-generated with ChatGPT (invented model) |
+| modern-mullet.jpg | AI-generated with ChatGPT (invented model) |
+| fade-mullet.jpg | AI-generated with ChatGPT (invented model) |
 | mohawk.jpg | https://www.pexels.com/photo/18121482/ |
 | burst-fade-mohawk.jpg | https://www.pexels.com/photo/5721273/ |
 | edgar-cut.jpg | https://www.pexels.com/photo/17065257/ |
@@ -116,12 +116,12 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | curly-pixie.jpg | AI-generated with ChatGPT (invented model) |
 | undercut-pixie.jpg | AI-generated with ChatGPT (invented model) |
 | cropped-buzz.jpg | AI-generated with ChatGPT (invented model) |
-| straight-bangs.jpg | https://www.pexels.com/photo/11965592/ |
+| straight-bangs.jpg | AI-generated with ChatGPT (invented model) |
 | side-bangs.jpg | https://www.pexels.com/photo/7273308/ |
-| birkin-bangs.jpg | https://www.pexels.com/photo/16472663/ |
-| micro-bangs.jpg | https://www.pexels.com/photo/13722652/ |
-| see-through-bangs.jpg | https://www.pexels.com/photo/13996461/ |
-| v-cut-layers.jpg | https://www.pexels.com/photo/18718035/ |
+| birkin-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| micro-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| see-through-bangs.jpg | AI-generated with ChatGPT (invented model) |
+| v-cut-layers.jpg | AI-generated with ChatGPT (invented model) |
 | u-cut.jpg | https://www.pexels.com/photo/19252013/ |
 | one-length-cut.jpg | https://www.pexels.com/photo/11782320/ |
 | feathered-layers.jpg | https://www.pexels.com/photo/29098811/ |
