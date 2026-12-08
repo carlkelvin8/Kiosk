@@ -314,5 +314,23 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .hx-header .hx-brand { font-size: calc(28 * var(--u)); gap: calc(12 * var(--u)); }
   .hx-header__step { font-size: calc(21 * var(--u)); }
   .hx-header .hx-brand__mark { width: calc(68 * var(--u)); height: calc(68 * var(--u)); } /* no taller than the toggle: the steps keep their height */
-  .k-main > .k-poster, .k-poster { height: 58rem; } /* gives back what the taller welcome header takes */
+}
+
+/* ---------- welcome: the poster is the main picture ---------- */
+@media (orientation: portrait) {
+  .kiosk-frame[data-screen="welcome"] { gap: 2.4rem; padding-top: 3.6rem; padding-bottom: 4rem; }
+  .kiosk-frame[data-screen="welcome"] .k-poster { height: 73rem; flex: none; }
+  .kiosk-frame[data-screen="welcome"] .stack { gap: 1.2rem !important; }
+  .kiosk-frame[data-screen="welcome"] h1 { font-size: 6.4rem !important; }
+  .kiosk-frame[data-screen="welcome"] .lead { font-size: 2.4rem; }
+  .kiosk-frame[data-screen="welcome"] .k-pulse { min-height: 10rem !important; font-size: 3.6rem !important; }
+}
+@media (orientation: landscape) {
+  /* full height on the right; the header and text keep to the left of it */
+  .kiosk-frame[data-screen="welcome"] { position: relative; }
+  .kiosk-frame[data-screen="welcome"] .k-welcome-top { margin-right: 50rem; }
+  .kiosk-frame[data-screen="welcome"] .k-split { grid-template-columns: minmax(0, 66rem); }
+  .kiosk-frame[data-screen="welcome"] .k-split { grid-template-areas: "top" "bottom"; }
+  .kiosk-frame[data-screen="welcome"] .k-main { position: absolute; top: 2.4rem; bottom: 2.4rem; right: 5.6rem; justify-content: center; overflow: visible; }
+  .kiosk-frame[data-screen="welcome"] .k-main > .k-poster { height: 100%; width: auto; max-width: none; }
 }
