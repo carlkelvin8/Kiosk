@@ -8,7 +8,7 @@ code { background: var(--surface2); padding: 2px 6px; border-radius: 6px; }
 
 .shell { max-width: 100vw; overflow-x: clip; display: flex; flex-wrap: wrap; min-height: 100vh; align-items: stretch; }
 /* The sidebar stays in view while the page scrolls, so the menu and sign out are always reachable. */
-.side { flex: 0 0 240px; width: 240px; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; padding: 22px 14px 14px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.side { flex: 0 0 280px; width: 280px; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; padding: 22px 14px 14px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .side-top { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .brandrow { display: flex; align-items: center; gap: 12px; padding: 0 8px; } .brandrow img { flex: none; border-radius: 10px; }
 .brandtext { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; } .brandtext strong { font: 700 20px var(--font-head); } .brandtext small { color: var(--muted); font-size: 13px; }
