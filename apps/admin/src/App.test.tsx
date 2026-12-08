@@ -31,10 +31,31 @@ describe("sign in", () => {
     expect(screen.getByLabelText("Password")).toHaveValue("");
     expect(screen.queryByRole("heading", { name: "Overview" })).not.toBeInTheDocument();
   });
-  it("signs in and out", async () => {
+  it("asks before signing out; Cancel keeps you in", async () => {
     const u = await open();
     await u.click(screen.getByRole("button", { name: "Sign out" }));
+    await u.click(within(screen.getByRole("dialog", { name: "Sign out?" })).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Sign out" }));
+    await u.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+  });
+  it("shows the password only on request", async () => {
+    const u = userEvent.setup(); render(<App api={api} />);
+    const field = await screen.findByLabelText("Password");
+    expect(field).toHaveAttribute("type", "password");
+    await u.click(screen.getByRole("button", { name: "Show password" }));
+    expect(field).toHaveAttribute("type", "text");
+  });
+  it("collapses the sidebar, keeps link names and remembers the choice", async () => {
+    localStorage.removeItem("hairapp-admin-side");
+    const u = await open();
+    await u.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("title", "Settings");
+    expect(localStorage.getItem("hairapp-admin-side")).toBe("collapsed");
+    localStorage.removeItem("hairapp-admin-side");
   });
 });
 
