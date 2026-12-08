@@ -46,18 +46,18 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | caesar-cut.jpg | AI-generated with ChatGPT (invented model) |
 | high-and-tight.jpg | AI-generated with ChatGPT (invented model) |
 | spiky-hair.jpg | AI-generated with ChatGPT (invented model) |
-| long-flow.jpg | https://www.pexels.com/photo/3754206/ |
-| dreadlocks.jpg | https://www.pexels.com/photo/6338288/ |
+| long-flow.jpg | AI-generated with ChatGPT (invented model) |
+| dreadlocks.jpg | AI-generated with ChatGPT (invented model) |
 | french-bob.jpg | AI-generated with ChatGPT (invented model) |
 | box-braids.jpg | AI-generated with ChatGPT (invented model) |
 | high-ponytail.jpg | AI-generated with ChatGPT (invented model) |
 | messy-bun.jpg | AI-generated with ChatGPT (invented model) |
 | long-curls.jpg | AI-generated with ChatGPT (invented model) |
-| sleek-straight.jpg | https://www.pexels.com/photo/16814318/ |
+| sleek-straight.jpg | AI-generated with ChatGPT (invented model) |
 | low-fade.jpg | AI-generated with ChatGPT (invented model) |
-| high-fade.jpg | https://www.pexels.com/photo/10024238/ |
-| skin-fade.jpg | https://www.pexels.com/photo/12074386/ |
-| drop-fade.jpg | https://www.pexels.com/photo/17928570/ |
+| high-fade.jpg | AI-generated with ChatGPT (invented model) |
+| skin-fade.jpg | AI-generated with ChatGPT (invented model) |
+| drop-fade.jpg | AI-generated with ChatGPT (invented model) |
 | burst-fade.jpg | https://www.pexels.com/photo/17086220/ |
 | temple-fade.jpg | https://www.pexels.com/photo/14917484/ |
 | ivy-league.jpg | https://www.pexels.com/photo/5336888/ |
@@ -102,10 +102,10 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | surfer-hair.jpg | https://www.pexels.com/photo/4591719/ |
 | gentleman-s-cut.jpg | https://www.pexels.com/photo/38889914/ |
 | executive-contour.jpg | https://www.pexels.com/photo/450214/ |
-| short-bob.jpg | https://www.pexels.com/photo/10583775/ |
-| a-line-bob.jpg | https://www.pexels.com/photo/8954692/ |
-| inverted-bob.jpg | https://www.pexels.com/photo/6822023/ |
-| asymmetrical-bob.jpg | https://www.pexels.com/photo/37987757/ |
+| short-bob.jpg | AI-generated with ChatGPT (invented model) |
+| a-line-bob.jpg | AI-generated with ChatGPT (invented model) |
+| inverted-bob.jpg | AI-generated with ChatGPT (invented model) |
+| asymmetrical-bob.jpg | AI-generated with ChatGPT (invented model) |
 | wavy-bob.jpg | https://www.pexels.com/photo/33704744/ |
 | curly-bob.jpg | https://www.pexels.com/photo/20718255/ |
 | bob-with-bangs.jpg | https://www.pexels.com/photo/12637751/ |
