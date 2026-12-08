@@ -17,14 +17,14 @@ export function Usage() {
   const results = previewSummary(stats.data ?? []);
   const kioskPage = usePaged(results.kiosks);
   const exportDays = () => downloadCsv("ai-usage.csv", toCsv(["Day", "Images"], (u.data ?? []).map((d) => [d.day, d.images])));
-  // Last 30 local days, oldest first, with empty days as zero.
+  // Last 30 days, oldest first, with empty days as zero.
   const byDay = new Map((u.data ?? []).map((d) => [d.day, d.images]));
   const trend = Array.from({ length: 30 }, (_, i) => daysAgo(29 - i)).map((day) => ({ ...dayLabels(day, 30), value: byDay.get(day) ?? 0 }));
-  const n = u.data ? countImages(u.data, new Date().toISOString().slice(0, 10)) : null;
+  const n = u.data ? countImages(u.data, daysAgo(0)) : null;
 
   return (
     <>
-      <TopBar title="Usage" subtitle="How many AI images the kiosks have made." />
+      <TopBar title="Usage" subtitle="How many AI images the kiosks have made. Days follow Philippine time." />
       <ErrorNote message={u.error} retry={u.reload} />
       {n && (
         <div className="kpis">

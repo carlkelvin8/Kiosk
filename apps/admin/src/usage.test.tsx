@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { DEMO_ADMIN, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
 import { countImages } from "./api/types";
+import { dayOf } from "./api/insights";
 
 describe("image counts", () => {
   it("adds up today, this month and all days", () => {
@@ -20,6 +21,13 @@ async function open(who: { email: string; password: string }) {
   const u = userEvent.setup();
   await u.click(await screen.findByRole("link", { name: "Usage" }));
 }
+
+describe("days", () => {
+  it("are Philippine days, whatever the computer's time zone", () => {
+    expect(dayOf(new Date("2026-12-07T15:59:00Z"))).toBe("2026-12-07");
+    expect(dayOf(new Date("2026-12-07T16:00:00Z"))).toBe("2026-12-08");
+  });
+});
 
 describe("usage page", () => {
   it("shows usage only, with nothing about money, to admins and staff", async () => {

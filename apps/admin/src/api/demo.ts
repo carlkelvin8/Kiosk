@@ -62,7 +62,7 @@ export class DemoAdminApi implements AdminApi {
   async usage(): Promise<UsageDay[]> {
     this.staff();
     const per = new Map<string, number>();
-    for (const e of this.events) { const d = e.startedAt.toISOString().slice(0, 10); per.set(d, (per.get(d) ?? 0) + 1); }
+    for (const e of this.events) { const d = dayOf(e.startedAt); per.set(d, (per.get(d) ?? 0) + 1); }
     return [...per].sort((a, b) => b[0].localeCompare(a[0])).map(([day, images]) => ({ day, images }));
   }
 

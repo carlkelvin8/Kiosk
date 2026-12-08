@@ -105,8 +105,8 @@ export class SupabaseAdminApi implements AdminApi {
 
   async sessions(page: number, pageSize: number, range: Range = {}) {
     let q = this.db.from("session_events").select("id, started_at, ended_at, color_hex, printed, sent_to_phone, kiosks(name), hair_styles(name)", { count: "exact" });
-    if (range.from) q = q.gte("started_at", new Date(`${range.from}T00:00:00`).toISOString());
-    if (range.to) q = q.lte("started_at", new Date(`${range.to}T23:59:59.999`).toISOString());
+    if (range.from) q = q.gte("started_at", new Date(`${range.from}T00:00:00+08:00`).toISOString());
+    if (range.to) q = q.lte("started_at", new Date(`${range.to}T23:59:59.999+08:00`).toISOString());
     const r = await q.order("started_at", { ascending: false }).range(page * pageSize, page * pageSize + pageSize - 1);
     const rows: SessionRow[] = (ok(r) as Row[]).map((e) => ({
       id: e.id, kioskName: e.kiosks?.name ?? "?", startedAt: e.started_at, durationS: e.ended_at ? Math.round((Date.parse(e.ended_at) - Date.parse(e.started_at)) / 1000) : null,

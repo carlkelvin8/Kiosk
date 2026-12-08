@@ -92,9 +92,11 @@ export function downloadCsv(name: string, csv: string) {
   URL.revokeObjectURL(a.href);
 }
 
-/** Local calendar day, YYYY-MM-DD. */
-export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return dayOf(d); };
+/** The salons are in the Philippines, so days are counted there, as the database does. */
+const PH_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" });
+/** Philippine calendar day, YYYY-MM-DD. */
+export const dayOf = (d: Date) => PH_DAY.format(d);
+export const daysAgo = (n: number) => dayOf(new Date(Date.now() - n * 86_400_000));
 
 /** Most chosen styles for one audience. Unisex styles count under both men and women, as on the kiosk. */
 export function popularStyles(rows: Array<{ styleName: string | null }>, styles: Array<{ name: string; category: Category }>, audience: "all" | "MEN" | "WOMEN", n = 8) {
