@@ -114,6 +114,19 @@ describe("kiosk flow", () => {
     expect(screen.getByRole("heading", { name: /Try it before/ })).toBeInTheDocument();
     expect([...created].every((x) => revoked.has(x))).toBe(true);
   });
+
+  it("Start over asks first, and only wipes after confirming", async () => {
+    render(<App deps={makeDeps()} />);
+    const u = await toResult();
+    await u.click(screen.getByRole("button", { name: "Start over" }));
+    await u.click(screen.getByRole("button", { name: "Stay here" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /Compare/ })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Start over" }));
+    await u.click(screen.getByRole("button", { name: "Yes, start over" }));
+    expect(screen.getByRole("heading", { name: /Try it before/ })).toBeInTheDocument();
+    expect([...created].every((x) => revoked.has(x))).toBe(true);
+  });
 });
 
 describe("usability and regressions", () => {
@@ -329,10 +342,12 @@ describe("anonymous session events", () => {
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: /phone/i }));
     await u.click(screen.getByRole("button", { name: /Start over/i }));
+    await u.click(screen.getByRole("button", { name: "Yes, start over" }));
     release({ url: "https://example.test/CUSTOMER1" });
     await new Promise((r) => setTimeout(r, 50));
     await toResult();
     await u.click(screen.getByRole("button", { name: /Start over/i }));
+    await u.click(screen.getByRole("button", { name: "Yes, start over" }));
     expect(log.mock.calls.at(-1)?.[0].sentToPhone).toBe(false);
   });
 });

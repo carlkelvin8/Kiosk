@@ -17,7 +17,7 @@ export function Result() {
   const [saved, setSaved] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"delete" | "restart" | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const color = colorById(state.colorId);
 
@@ -88,10 +88,10 @@ export function Result() {
       <div className="stack k-foot">
         <div className="row" style={{ justifyContent: "center" }}>
           <Button variant="secondary" auto onClick={() => s.go("gallery")}>{t.result.changeStyle}</Button>
-          <Button variant="ghost" auto onClick={s.wipe}>{t.result.startOver}</Button>
+          <Button variant="ghost" auto onClick={() => setConfirming("restart")}>{t.result.startOver}</Button>
         </div>
         <span className="k-note">{t.result.deleted}</span>
-        <button className="k-link" onClick={() => setConfirming(true)}>{t.result.deleteNow}</button>
+        <button className="k-link" onClick={() => setConfirming("delete")}>{t.result.deleteNow}</button>
       </div></>} />
       {qr && state.shareUrl && (
         <div className="k-modal" role="dialog" aria-modal="true" aria-label={t.result.phone}>
@@ -104,12 +104,12 @@ export function Result() {
         </div>
       )}
       {confirming && (
-        <div className="k-modal" role="alertdialog" aria-modal="true" aria-label={t.result.confirmTitle}>
+        <div className="k-modal" role="alertdialog" aria-modal="true" aria-label={confirming === "delete" ? t.result.confirmTitle : t.result.restartTitle}>
           <div className="k-modal-card">
-            <h2>{t.result.confirmTitle}</h2>
+            <h2>{confirming === "delete" ? t.result.confirmTitle : t.result.restartTitle}</h2>
             <p className="lead">{t.result.confirmBody}</p>
-            <Button autoFocus onClick={() => setConfirming(false)}>{t.result.keep}</Button>
-            <Button variant="secondary" onClick={s.wipe}>{t.result.confirmDelete}</Button>
+            <Button autoFocus onClick={() => setConfirming(null)}>{confirming === "delete" ? t.result.keep : t.result.stay}</Button>
+            <Button variant="secondary" onClick={s.wipe}>{confirming === "delete" ? t.result.confirmDelete : t.result.confirmRestart}</Button>
           </div>
         </div>
       )}

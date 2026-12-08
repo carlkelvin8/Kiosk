@@ -61,6 +61,7 @@ export const fil: Dict = {
     h1: "Ang", h2: "gwapo mo.", before: "Bago", after: "Pagkatapos", print: "I-print", phone: "Sa phone", save: "I-save",
     startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
     confirmTitle: "Burahin ang litrato mo?", confirmBody: "Mabubura ang litrato at preview mo at hindi na maibabalik.", keep: "Huwag burahin", confirmDelete: "Oo, burahin",
+    restartTitle: "Magsimula ulit?", stay: "Dito muna", confirmRestart: "Oo, magsimula ulit",
     generating: "Inilalapat ang bagong istilo…", wait: "Maghintay lang at huwag umalis sa screen.", failed: "Hindi namin nagawa ang preview mo.", retry: "Subukan ulit",
     unavailable: "Hindi available ang preview, magtanong sa staff.", compare: "Ihambing ang bago at pagkatapos",
     scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", shareFailed: "Hindi nagawa ang link para sa phone. Subukan ulit o i-print na lang.", sharing: "Gumagawa ng link…",

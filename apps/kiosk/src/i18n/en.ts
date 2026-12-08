@@ -59,6 +59,7 @@ export const en = {
     h1: "Looking", h2: "sharp.", before: "Before", after: "After", print: "Print", phone: "To phone", save: "Save",
     startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",
     confirmTitle: "Delete your photo?", confirmBody: "Your photo and preview will be erased and cannot be brought back.", keep: "Keep my photo", confirmDelete: "Yes, delete it",
+    restartTitle: "Start over?", stay: "Stay here", confirmRestart: "Yes, start over",
     generating: "Fitting your new look…", wait: "Please wait and stay on this screen.", failed: "We couldn't make your preview.", retry: "Try again",
     unavailable: "Preview unavailable, please ask staff.", compare: "Compare before and after",
     scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…", shareFailed: "We couldn't create the phone link. Please try again, or print instead.",

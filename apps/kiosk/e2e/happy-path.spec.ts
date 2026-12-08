@@ -28,6 +28,10 @@ test("kiosk happy path: welcome to result, then wipe", async ({ page }) => {
   await expect(page.locator(".k-bar")).toContainText(color);
   await page.screenshot({ path: "test-results/result.png" });
 
+  await page.getByRole("button", { name: "Start over" }).tap();
+  await page.screenshot({ path: "test-results/confirm-start-over.png" });
+  await page.getByRole("button", { name: "Stay here" }).tap();
+
   await page.getByRole("button", { name: "Delete my photo now" }).tap();
   await page.screenshot({ path: "test-results/confirm-delete.png" });
   await page.getByRole("button", { name: "Yes, delete it" }).tap();
