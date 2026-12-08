@@ -139,6 +139,45 @@ const COLOR_NAMES: Record<string, string> = {
   "#1B1512": "natural black", "#4A2F20": "dark brown", "#8A4B2A": "chestnut brown",
   "#C9B28A": "ash blonde", "#8E2A4D": "burgundy", "#B8BCC8": "silver grey",
 };
+/** What each catalog style looks like. A name alone ("Two block", "Hime cut") leaves the model to guess. Styles an admin adds are described by name only. */
+const STYLE_DETAILS: Record<string, string> = {
+  "textured crop": "short sides with a low-to-mid fade, 4-6 cm choppy textured hair on top pushed forward into a short rough fringe",
+  "side part": "short tapered sides, longer top combed neatly to one side with a clear defined parting line",
+  "taper fade": "very short sides and back that fade gradually from skin at the neckline and sideburns, with short neat hair on top",
+  "pompadour": "short sides, long front hair swept up and back into a tall rounded smooth volume above the forehead",
+  "buzz cut": "the whole head clipped to a very short even length of about 3-6 mm, with no fringe and no styling",
+  "undercut": "sides and back shaved very short with a sharp disconnected line, long top slicked or swept back and to the side",
+  "crew cut": "short tapered sides, short top about 1-3 cm that is slightly longer at the front and brushed up a little",
+  "french crop": "faded or tapered short sides, short top brushed forward ending in a straight blunt short fringe high on the forehead",
+  "quiff": "short sides, medium-long front hair blow-dried upward and slightly back into a loose textured lift, less slick than a pompadour",
+  "faux hawk": "short faded sides with the hair along the center of the head pushed up into a ridge toward the middle, without shaving the sides bare",
+  "comb over": "faded sides with a hard side part, longer top combed smoothly across from the parting to the other side",
+  "two block": "Korean two block: sides and back clipped short underneath, with much longer top layers falling over them down to about eye level",
+  "middle part": "medium length hair parted exactly in the center, falling in two curtains down both sides of the face to around the cheekbones",
+  "curly fringe": "short faded sides with dense defined curls on top that fall forward over the forehead as a curly fringe",
+  "man bun": "long hair pulled back tightly and tied into a small bun at the back of the crown, with the face fully clear",
+  "layered bob": "bob ending between the chin and shoulders with soft visible layers and slight inward movement",
+  "curtain bangs": "shoulder-length or longer hair with long bangs parted in the middle that sweep outward to both sides of the face at cheekbone level",
+  "long layers": "long hair well below the shoulders cut in soft flowing layers",
+  "pixie cut": "very short women's cut: cropped close around the ears and nape with slightly longer soft hair and wispy fringe on top",
+  "shag": "medium length with many choppy layers, volume at the crown, textured ends and a piecey fringe",
+  "wolf cut": "shaggy heavy short layers around the crown and face with longer thinner lengths at the back, tousled with curtain-style fringe",
+  "butterfly cut": "long hair with short face-framing layers around the chin that flick outward like wings over longer lengths below the shoulders",
+  "long bob": "straight sleek bob ending at the collarbone, longer than a classic bob, with even ends",
+  "beach waves": "long hair with loose, undone S-shaped waves from mid-length to the ends",
+  "hime cut": "long straight hair with a straight blunt fringe and cheek-length blunt side sections cut sharply, the rest left long",
+  "blunt bob": "straight chin-length bob with one-length sharp blunt ends and no layers",
+  "wispy bangs": "medium length hair with a thin, see-through airy fringe that shows the forehead between the strands",
+  "face-framing layers": "long hair with graduated layers starting around the chin that frame the face, the back kept long",
+  "c-curl": "shoulder-length smooth hair whose ends curve inward in a soft C shape toward the neck",
+  "curly shag": "medium length natural curls cut in many layers with volume on top and a curly fringe",
+  "mullet": "short on top front and sides with the back left clearly long down the neck",
+  "curly top": "short faded sides with a full rounded mass of defined curls on top",
+  "bowl cut": "rounded even cut shaped like a bowl, a straight full fringe and the same line continuing around above the ears",
+  "slick back": "all hair combed straight back from the forehead, flat and smooth with a glossy finish, no parting",
+  "messy waves": "medium length tousled wavy hair with natural uneven texture and no neat parting",
+  "shaved sides": "both sides shaved very close to the skin with noticeably longer textured hair left on top",
+};
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
 
 /** Kiosk-sent shade description ("rich red-copper, level 6 (salon dye 6-45)"): plain words only, so it cannot steer the prompt. */
@@ -150,11 +189,15 @@ export function cleanColorName(v: unknown): string | undefined {
 
 export function hairPrompt(styleName: string, colorHex: string, colorName?: string): string {
   const color = colorName ? `${colorName} (swatch ${colorHex})` : COLOR_NAMES[colorHex.toUpperCase()] ?? `the color ${colorHex}`;
+  const detail = STYLE_DETAILS[styleName.trim().toLowerCase()];
   return [
     `Edit this photo of a person. Change ONLY their hairstyle to a "${styleName}" and their hair color to ${color}.`,
-    "Keep the face, facial features, skin tone, expression, head pose, clothing, background and lighting exactly the same.",
+    detail ? `Hairstyle to produce: ${detail}.` : "",
+    "Follow the hairstyle exactly, even when it is very different from their current hair: cut, lengthen, restyle or reshape the hair as needed. Do not just recolor the existing hairstyle, and do not swap in a similar style.",
+    `Hair color: dye all of the hair on the head, evenly from roots to ends, so that it clearly reads as ${color}. Match the hue and depth of ${colorHex} under the photo's lighting, keeping natural strands and highlights. None of the original hair color should remain. Do not recolor the eyebrows, facial hair, skin or clothing.`,
+    "Keep the face, facial features, face shape, skin tone, expression, head pose, clothing, background and lighting exactly the same. Do not beautify, slim, age or change the gender of the person.",
     "The result must look like a natural, realistic photograph of the same person. Do not add text, watermarks or accessories.",
-  ].join(" ");
+  ].filter(Boolean).join(" ");
 }
 
 function toBase64(bytes: Uint8Array): string {

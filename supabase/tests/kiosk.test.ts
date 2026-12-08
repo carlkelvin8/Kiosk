@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cleanColorName, handleCleanup, handleKiosk, hairPrompt } from "../functions/_shared/handlers.ts";
 import { sha256Hex } from "../functions/_shared/security.ts";
@@ -267,6 +268,12 @@ describe("gemini preview", () => {
     const p = hairPrompt("Layered bob", "#c9b28a");
     expect(p).toContain("ONLY"); expect(p).toContain("ash blonde"); expect(p).toContain("exactly the same");
     expect(hairPrompt("X", "#123456")).toContain("#123456");
+  });
+  it("describes every catalog style, so the model never has to guess from the name", () => {
+    const names = [...new Set([...readFileSync(new URL("../seed.sql", import.meta.url), "utf8").matchAll(/\('[a-z0-9-]+','([^']+)','(?:MEN|WOMEN|UNISEX)'/g)].map((m) => m[1]))];
+    expect(names.length).toBe(36);
+    for (const n of names) expect(hairPrompt(n, "#440706"), n).toContain("Hairstyle to produce:");
+    expect(hairPrompt("Admin's own style", "#440706")).not.toContain("Hairstyle to produce:");
   });
   it("uses the kiosk's shade name, stripped to plain words", () => {
     expect(hairPrompt("X", "#440706", "rich red-copper, level 6 (salon dye 6-45)")).toContain("rich red-copper, level 6 (salon dye 6-45) (swatch #440706)");
