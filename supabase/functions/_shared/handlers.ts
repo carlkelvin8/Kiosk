@@ -369,7 +369,7 @@ async function openai(ctx: Ctx, bytes: Uint8Array, mime: string, styleName: stri
   out.set("model", model);
   out.set("prompt", hairPrompt(styleName, colorHex, colorName));
   out.set("image", new Blob([bytes as unknown as BlobPart], { type: mime }), `photo.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`);
-  out.set("size", "1024x1024"); out.set("quality", "medium");
+  out.set("size", "1024x1024"); out.set("quality", "low");
   // Only gpt-image-1/1.5 accept high input fidelity; newer models keep the face on their own and reject the parameter.
   if (/^gpt-image-1(\.5)?(-\d|$)/.test(model)) out.set("input_fidelity", "high");
   let upstream: Response;
