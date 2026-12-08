@@ -51,6 +51,16 @@ const todo = jobs.filter((j) => !existsSync(join(out, `${j.slug}.jpg`)));
 const bases = [...new Set(todo.map((j) => j.model))].filter((m) => !existsSync(join(raw, `_model-${m}.jpg`)));
 
 console.log(`${styles.length} styles in the catalog. To make now: ${todo.length} styles and ${bases.length} model photos.`);
+if (args.has("--prompts")) {
+  // For making the photos by hand in a chat app instead: one prompt per style, with the file name to save it as.
+  mkdirSync(out, { recursive: true });
+  const section = (m, label) => `## ${label}\n\n**Step 1, the model** (save as \`_model-${m}.jpg\`):\n\n\`\`\`text\n${BASE[m]}\n\`\`\`\n\n` +
+    `**Step 2:** attach that model photo to every prompt below.\n\n` +
+    jobs.filter((j) => j.model === m).map((j) => `### ${j.slug}.jpg\n\n\`\`\`text\n${stylePrompt(j)}\n\`\`\`\n`).join("\n");
+  writeFileSync(join(out, "chatgpt-prompts.md"), `${section("male", "Men")}\n${section("female", "Women")}`);
+  console.log(`Prompts written to ${join(out, "chatgpt-prompts.md")}`);
+  process.exit(0);
+}
 if (args.has("--dry-run")) {
   for (const j of todo) console.log(`  ${j.model.padEnd(6)} ${j.slug}`);
   process.exit(0);
