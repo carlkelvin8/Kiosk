@@ -78,9 +78,9 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | burst-fade-mohawk.jpg | AI-generated with ChatGPT (invented model) |
 | edgar-cut.jpg | AI-generated with ChatGPT (invented model) |
 | curtain-hair.jpg | AI-generated with ChatGPT (invented model) |
-| korean-comma-hair.jpg | https://www.pexels.com/photo/30812611/ |
-| korean-perm.jpg | https://www.pexels.com/photo/8440067/ |
-| down-perm-fringe.jpg | https://www.pexels.com/photo/1171590/ |
+| korean-comma-hair.jpg | AI-generated with ChatGPT (invented model) |
+| korean-perm.jpg | AI-generated with ChatGPT (invented model) |
+| down-perm-fringe.jpg | AI-generated with ChatGPT (invented model) |
 | wavy-fringe.jpg | https://www.pexels.com/photo/19433855/ |
 | wavy-side-part.jpg | https://www.pexels.com/photo/10204124/ |
 | curly-fade.jpg | https://www.pexels.com/photo/19753275/ |
