@@ -30,7 +30,7 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | two-block.jpg | AI-generated with ChatGPT (invented model) |
 | middle-part.jpg | AI-generated with ChatGPT (invented model) |
 | curly-fringe.jpg | AI-generated with ChatGPT (invented model) |
-| man-bun.jpg | https://www.pexels.com/photo/17991480/ |
+| man-bun.jpg | AI-generated with ChatGPT (invented model) |
 | butterfly-cut.jpg | AI-generated with ChatGPT (invented model) |
 | long-bob.jpg | AI-generated with ChatGPT (invented model) |
 | beach-waves.jpg | AI-generated with ChatGPT (invented model) |
@@ -42,17 +42,17 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | curly-shag.jpg | AI-generated with ChatGPT (invented model) |
 
 An admin can replace any of these from the dashboard (Hairstyles, upload thumbnail); an uploaded image takes priority.
-| mid-fade.jpg | https://www.pexels.com/photo/27467943/ |
-| caesar-cut.jpg | https://www.pexels.com/photo/15407713/ |
-| high-and-tight.jpg | https://www.pexels.com/photo/41330516/ |
-| spiky-hair.jpg | https://www.pexels.com/photo/14690102/ |
+| mid-fade.jpg | AI-generated with ChatGPT (invented model) |
+| caesar-cut.jpg | AI-generated with ChatGPT (invented model) |
+| high-and-tight.jpg | AI-generated with ChatGPT (invented model) |
+| spiky-hair.jpg | AI-generated with ChatGPT (invented model) |
 | long-flow.jpg | https://www.pexels.com/photo/3754206/ |
 | dreadlocks.jpg | https://www.pexels.com/photo/6338288/ |
-| french-bob.jpg | https://www.pexels.com/photo/13832936/ |
-| box-braids.jpg | https://www.pexels.com/photo/9488862/ |
-| high-ponytail.jpg | https://www.pexels.com/photo/11749705/ |
-| messy-bun.jpg | https://www.pexels.com/photo/12236940/ |
-| long-curls.jpg | https://www.pexels.com/photo/20176612/ |
+| french-bob.jpg | AI-generated with ChatGPT (invented model) |
+| box-braids.jpg | AI-generated with ChatGPT (invented model) |
+| high-ponytail.jpg | AI-generated with ChatGPT (invented model) |
+| messy-bun.jpg | AI-generated with ChatGPT (invented model) |
+| long-curls.jpg | AI-generated with ChatGPT (invented model) |
 | sleek-straight.jpg | https://www.pexels.com/photo/16814318/ |
 | low-fade.jpg | AI-generated with ChatGPT (invented model) |
 | high-fade.jpg | https://www.pexels.com/photo/10024238/ |
