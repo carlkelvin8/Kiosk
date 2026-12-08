@@ -1,6 +1,6 @@
 import type { PrivacyInfo } from "../config/consent";
 export const en = {
-  brand: "Hairapp AI",
+  brand: "Ricky Reyes Hair App",
   posterAlt: "Ricky Reyes",
   offline: "No internet. Previews will work again once the kiosk is back online.",
   step: (n: number, name: string) => `Step ${n} of 4 · ${name}`,

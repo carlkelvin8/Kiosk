@@ -71,7 +71,7 @@ export function Stepper({ step, total = 4 }: { step: number; total?: number }) {
 }
 
 export function Brand({ children }: { children?: ReactNode }) {
-  return <span className="hx-brand"><span className="hx-brand__mark" />{children ?? "Hairapp AI"}</span>;
+  return <span className="hx-brand"><span className="hx-brand__mark" />{children ?? "Ricky Reyes Hair App"}</span>;
 }
 
 /** Kiosk header for steps 2-5: brand, "Step N of 4 · Name", theme toggle, progress bar. */

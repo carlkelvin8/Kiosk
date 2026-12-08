@@ -3,7 +3,7 @@ import type { Dict } from "./en";
 export const fil: Dict = {
   posterAlt: "Ricky Reyes",
   offline: "Walang internet. Gagana ulit ang preview kapag naka-online na ang kiosk.",
-  brand: "Hairapp AI",
+  brand: "Ricky Reyes Hair App",
   step: (n, name) => `Hakbang ${n} ng 4 · ${name}`,
   audience: { h1: "Para", h2: "kanino?", all: "Ipakita lahat ng istilo" },
   stepNames: { privacy: "Privacy", audience: "Para kanino", scan: "I-scan", styles: "Istilo", result: "Resulta" },

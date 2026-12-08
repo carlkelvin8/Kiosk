@@ -360,3 +360,8 @@ input:disabled, select:disabled { opacity: .6; }
 .loginfoot { margin: 0; text-align: center; color: var(--muted); font-size: 13px; }
 @media (max-width: 900px) { .loginwrap { grid-template-columns: 1fr; } .loginhero { display: none; } .login { padding: 24px; } }
 .table td.rowactions { width: 1%; white-space: nowrap; padding-right: 0; } .rowactions .btnrow { flex-wrap: nowrap; gap: 8px; }
+/* larger logo; the longer app name may take two lines */
+.side .brandrow img { width: 64px; height: 64px; border-radius: 14px; }
+.side .brandtext strong { font-size: 19px; white-space: normal; line-height: 1.2; text-wrap: balance; }
+@media (min-width: 721px) { .shell[data-side="collapsed"] .side .brandrow img { width: 52px; height: 52px; } }
+.login-brand { font-size: 22px; gap: 14px; } .login-brand img { border-radius: 16px; }

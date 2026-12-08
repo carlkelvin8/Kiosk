@@ -16,7 +16,7 @@ export function AddKioskModal({ onClose, onAdded }: { onClose: () => void; onAdd
         <p>Pair <strong>{made.name}</strong> with this one-time code:</p>
         <p className="code" aria-label="Pairing code">{made.pairingCode}</p>
         <ol className="steps">
-          <li>On the kiosk, hold the Hairapp logo on the Welcome screen for 5 seconds.</li>
+          <li>On the kiosk, hold the logo on the Welcome screen for 5 seconds.</li>
           <li>Enter the staff PIN, then this code.</li>
           <li>The kiosk shows as Online here within a minute.</li>
         </ol>

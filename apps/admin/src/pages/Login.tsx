@@ -17,7 +17,7 @@ export function Login() {
   };
   return (
     <div className="loginwrap">
-      <aside className="loginhero" aria-label="About Hairapp AI">
+      <aside className="loginhero" aria-label="About Ricky Reyes Hair App">
         <img src={`${base}brand/poster.jpg`} alt="" />
         <h2>Every kiosk, <span>one console.</span></h2>
         <ul>
@@ -28,7 +28,7 @@ export function Login() {
       </aside>
       <div className="loginside">
         <div className="login-top">
-          <span className="login-brand"><img src={`${base}favicon.svg`} alt="" width="40" height="40" />Hairapp AI</span>
+          <span className="login-brand"><img src={`${base}favicon.svg`} alt="" width="72" height="72" />Ricky Reyes Hair App</span>
           <ThemeToggle />
         </div>
         <main className="loginbody">

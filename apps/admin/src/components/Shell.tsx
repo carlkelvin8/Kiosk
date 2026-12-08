@@ -39,7 +39,7 @@ export function Shell() {
         <div className="side-top">
           <span className="brandrow">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="40" height="40" />
-            <span className="brandtext"><strong>Hairapp AI</strong><small>Admin console</small></span>
+            <span className="brandtext"><strong>Ricky Reyes Hair App</strong><small>Admin console</small></span>
             <button type="button" className="sidetoggle" aria-label={toggleLabel} title={toggleLabel} aria-expanded={!collapsed} onClick={toggle}>
               <Icon d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
             </button>

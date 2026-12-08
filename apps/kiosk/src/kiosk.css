@@ -297,6 +297,22 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
 
 /* ---------- result: RR logo instead of a headline ---------- */
 .k-rrlogo { margin: 0; display: flex; justify-content: center; line-height: 0; }
-.k-rrlogo img { width: 11rem; height: 11rem; }
+.k-rrlogo img { width: 13rem; height: 13rem; }
 /* the logo is taller than the old one-line headline, so the picture gives up that height */
-@media (orientation: portrait) { .kiosk-frame[data-screen="result"] .k-compare { height: 49rem; } }
+@media (orientation: portrait) { .kiosk-frame[data-screen="result"] .k-compare { height: 47rem; } }
+
+/* ---------- brand: the RR logo beside the app name ---------- */
+.hx-brand { gap: calc(18 * var(--u)); line-height: 1.1; }
+.hx-brand .hx-brand__mark { flex: none; width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 0; background: url("/favicon.svg") center / contain no-repeat; }
+.k-welcome-top .hx-brand { font-size: calc(36 * var(--u)); }
+.k-welcome-top .hx-brand__mark { width: calc(108 * var(--u)); height: calc(108 * var(--u)); }
+.k-welcome-top { gap: calc(16 * var(--u)); } .k-welcome-top .row { flex: none; flex-wrap: nowrap; }
+.hx-header__step { white-space: nowrap; }
+@media (orientation: portrait) {
+  .k-welcome-top .hx-brand { font-size: calc(32 * var(--u)); gap: calc(14 * var(--u)); }
+  .k-welcome-top .hx-brand__mark { width: calc(96 * var(--u)); height: calc(96 * var(--u)); }
+  .hx-header .hx-brand { font-size: calc(28 * var(--u)); gap: calc(12 * var(--u)); }
+  .hx-header__step { font-size: calc(21 * var(--u)); }
+  .hx-header .hx-brand__mark { width: calc(68 * var(--u)); height: calc(68 * var(--u)); } /* no taller than the toggle: the steps keep their height */
+  .k-main > .k-poster, .k-poster { height: 58rem; } /* gives back what the taller welcome header takes */
+}
