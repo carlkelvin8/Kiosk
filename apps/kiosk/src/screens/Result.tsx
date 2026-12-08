@@ -4,7 +4,7 @@ import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { colorById, colorLabel } from "../catalog";
-import { Headline, Screen, Split, StepHeader } from "../components/common";
+import { Screen, Split, StepHeader } from "../components/common";
 
 export function Result() {
   const s = useSession();
@@ -56,7 +56,9 @@ export function Result() {
   return (
     <Screen name="result">
       <StepHeader step={4} name={t.stepNames.result} />
-      <Split top={<Headline a={t.result.h1} b={t.result.h2} size={80} />} main={
+      <Split top={
+        // The RR logo stands where the headline was; its text keeps the screen's heading for screen readers.
+        <h1 className="k-rrlogo"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt={`${t.result.h1} ${t.result.h2}`} /></h1>} main={
       <div className="k-compare" ref={box} onPointerDown={down} onPointerMove={move} style={{ touchAction: "none" }}>
         {state.photoUrl && <img className="k-img" src={state.photoUrl} alt="" />}
         {ready && <img className="k-img k-after" src={state.previewUrl!} alt="" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} />}
