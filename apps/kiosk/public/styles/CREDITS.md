@@ -22,5 +22,23 @@ Stock photos from Pexels, used under the [Pexels License](https://www.pexels.com
 | slick-back.jpg | https://www.pexels.com/photo/4850600/ |
 | messy-waves.jpg | https://www.pexels.com/photo/5480359/ |
 | shaved-sides.jpg | https://www.pexels.com/photo/12093794/ |
+| crew-cut.jpg | https://www.pexels.com/photo/6753420/ |
+| french-crop.jpg | https://www.pexels.com/photo/19652273/ |
+| quiff.jpg | https://www.pexels.com/photo/7192848/ |
+| faux-hawk.jpg | https://www.pexels.com/photo/30873919/ |
+| comb-over.jpg | https://www.pexels.com/photo/10417390/ |
+| two-block.jpg | https://www.pexels.com/photo/17065388/ |
+| middle-part.jpg | https://www.pexels.com/photo/4736700/ |
+| curly-fringe.jpg | https://www.pexels.com/photo/41206499/ |
+| man-bun.jpg | https://www.pexels.com/photo/17991480/ |
+| butterfly-cut.jpg | https://www.pexels.com/photo/30661046/ |
+| long-bob.jpg | https://www.pexels.com/photo/6364028/ |
+| beach-waves.jpg | https://www.pexels.com/photo/20781288/ |
+| hime-cut.jpg | https://www.pexels.com/photo/16541786/ |
+| blunt-bob.jpg | https://www.pexels.com/photo/4927360/ |
+| wispy-bangs.jpg | https://www.pexels.com/photo/40952454/ |
+| face-framing-layers.jpg | https://www.pexels.com/photo/12891484/ |
+| c-curl.jpg | https://www.pexels.com/photo/5301009/ |
+| curly-shag.jpg | https://www.pexels.com/photo/7244750/ |
 
 An admin can replace any of these from the dashboard (Hairstyles, upload thumbnail); an uploaded image takes priority.

@@ -21,7 +21,7 @@ export const SEED_STYLES: HairStyle[] = [
 ];
 
 /** Photos shipped with the kiosk (public/styles). An image uploaded by an admin always wins. */
-const BUNDLED = new Set(["textured-crop", "side-part", "taper-fade", "pompadour", "buzz-cut", "undercut", "layered-bob", "curtain-bangs", "long-layers", "pixie-cut", "shag", "wolf-cut", "mullet", "curly-top", "bowl-cut", "slick-back", "messy-waves", "shaved-sides"]);
+const BUNDLED = new Set(["textured-crop", "side-part", "taper-fade", "pompadour", "buzz-cut", "undercut", "layered-bob", "curtain-bangs", "long-layers", "pixie-cut", "shag", "wolf-cut", "mullet", "curly-top", "bowl-cut", "slick-back", "messy-waves", "shaved-sides", "crew-cut", "french-crop", "quiff", "faux-hawk", "comb-over", "two-block", "middle-part", "curly-fringe", "man-bun", "butterfly-cut", "long-bob", "beach-waves", "hime-cut", "blunt-bob", "wispy-bangs", "face-framing-layers", "c-curl", "curly-shag"]);
 export const styleThumb = (s: { slug?: string; id: string; thumbnailUrl?: string | null }): string | null =>
   s.thumbnailUrl ?? (BUNDLED.has(s.slug ?? s.id) ? `${import.meta.env.BASE_URL}styles/${s.slug ?? s.id}.jpg` : null);
 
