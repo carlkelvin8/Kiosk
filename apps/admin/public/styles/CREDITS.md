@@ -1,6 +1,6 @@
 # Hairstyle photos
 
-Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest are stock photos from Pexels, used under the [Pexels License](https://www.pexels.com/license/) (free for commercial use, no attribution required). Cropped to 4:5 and compressed. Each was chosen as an example of its style.
+Every photo here shows an invented model, made with ChatGPT. Cropped to 4:5 and compressed. A style with no photo shows a drawn placeholder (kiosk) until one is added.
 
 | File | Source |
 |---|---|
@@ -16,12 +16,6 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | pixie-cut.jpg | AI-generated with ChatGPT (invented model) |
 | shag.jpg | AI-generated with ChatGPT (invented model) |
 | wolf-cut.jpg | AI-generated with ChatGPT (invented model) |
-| mullet.jpg | https://www.pexels.com/photo/11395986/ |
-| curly-top.jpg | https://www.pexels.com/photo/38299222/ |
-| bowl-cut.jpg | https://www.pexels.com/photo/6209071/ |
-| slick-back.jpg | https://www.pexels.com/photo/4850600/ |
-| messy-waves.jpg | https://www.pexels.com/photo/5480359/ |
-| shaved-sides.jpg | https://www.pexels.com/photo/12093794/ |
 | crew-cut.jpg | AI-generated with ChatGPT (invented model) |
 | french-crop.jpg | AI-generated with ChatGPT (invented model) |
 | quiff.jpg | AI-generated with ChatGPT (invented model) |
@@ -81,27 +75,6 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | korean-comma-hair.jpg | AI-generated with ChatGPT (invented model) |
 | korean-perm.jpg | AI-generated with ChatGPT (invented model) |
 | down-perm-fringe.jpg | AI-generated with ChatGPT (invented model) |
-| wavy-fringe.jpg | https://www.pexels.com/photo/19433855/ |
-| wavy-side-part.jpg | https://www.pexels.com/photo/10204124/ |
-| curly-fade.jpg | https://www.pexels.com/photo/19753275/ |
-| curly-undercut.jpg | https://www.pexels.com/photo/9051693/ |
-| afro.jpg | https://www.pexels.com/photo/19112533/ |
-| short-afro.jpg | https://www.pexels.com/photo/15790180/ |
-| afro-taper.jpg | https://www.pexels.com/photo/3891347/ |
-| twists.jpg | https://www.pexels.com/photo/33553635/ |
-| cornrows.jpg | https://www.pexels.com/photo/34443845/ |
-| 360-waves.jpg | https://www.pexels.com/photo/6390060/ |
-| sponge-coils.jpg | https://www.pexels.com/photo/16637542/ |
-| short-dreads.jpg | https://www.pexels.com/photo/33838425/ |
-| top-knot.jpg | https://www.pexels.com/photo/11215087/ |
-| man-ponytail.jpg | https://www.pexels.com/photo/5234227/ |
-| half-up-bun.jpg | https://www.pexels.com/photo/11114966/ |
-| long-straight.jpg | https://www.pexels.com/photo/8718319/ |
-| long-wavy.jpg | https://www.pexels.com/photo/8786711/ |
-| shoulder-length.jpg | https://www.pexels.com/photo/32222186/ |
-| surfer-hair.jpg | https://www.pexels.com/photo/4591719/ |
-| gentleman-s-cut.jpg | https://www.pexels.com/photo/38889914/ |
-| executive-contour.jpg | https://www.pexels.com/photo/450214/ |
 | short-bob.jpg | AI-generated with ChatGPT (invented model) |
 | a-line-bob.jpg | AI-generated with ChatGPT (invented model) |
 | inverted-bob.jpg | AI-generated with ChatGPT (invented model) |
@@ -126,27 +99,3 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | one-length-cut.jpg | AI-generated with ChatGPT (invented model) |
 | feathered-layers.jpg | AI-generated with ChatGPT (invented model) |
 | octopus-cut.jpg | AI-generated with ChatGPT (invented model) |
-| jellyfish-cut.jpg | https://www.pexels.com/photo/29266463/ |
-| s-wave-perm.jpg | https://www.pexels.com/photo/27246459/ |
-| body-wave.jpg | https://www.pexels.com/photo/29600850/ |
-| crimped-hair.jpg | https://www.pexels.com/photo/12353138/ |
-| hollywood-waves.jpg | https://www.pexels.com/photo/33365177/ |
-| spiral-curls.jpg | https://www.pexels.com/photo/20446306/ |
-| perm-curls.jpg | https://www.pexels.com/photo/20843332/ |
-| natural-afro.jpg | https://www.pexels.com/photo/34786943/ |
-| knotless-braids.jpg | https://www.pexels.com/photo/11466070/ |
-| cornrow-braids.jpg | https://www.pexels.com/photo/12918414/ |
-| french-braid.jpg | https://www.pexels.com/photo/17022640/ |
-| dutch-braids.jpg | https://www.pexels.com/photo/35382770/ |
-| fishtail-braid.jpg | https://www.pexels.com/photo/5157580/ |
-| side-braid.jpg | https://www.pexels.com/photo/19012551/ |
-| crown-braid.jpg | https://www.pexels.com/photo/8091308/ |
-| low-ponytail.jpg | https://www.pexels.com/photo/13346495/ |
-| side-ponytail.jpg | https://www.pexels.com/photo/38279927/ |
-| pigtails.jpg | https://www.pexels.com/photo/11561569/ |
-| space-buns.jpg | https://www.pexels.com/photo/5767853/ |
-| ballerina-bun.jpg | https://www.pexels.com/photo/5255009/ |
-| low-chignon.jpg | https://www.pexels.com/photo/7911966/ |
-| half-up-half-down.jpg | https://www.pexels.com/photo/10751388/ |
-| faux-locs.jpg | https://www.pexels.com/photo/15896203/ |
-| waterfall-braid.jpg | https://www.pexels.com/photo/11497210/ |
