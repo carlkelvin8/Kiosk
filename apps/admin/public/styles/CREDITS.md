@@ -77,3 +77,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | korean-perm.jpg | AI-generated with Gemini (invented model) |
 | man-bun.jpg | AI-generated with Gemini (invented model) |
 | slick-back-undercut.jpg | AI-generated with Gemini (invented model) |
+| wavy-fringe.jpg | AI-generated with Gemini (invented model) |
+| wavy-side-part.jpg | AI-generated with Gemini (invented model) |
+| curly-fade.jpg | AI-generated with Gemini (invented model) |
+| curly-undercut.jpg | AI-generated with Gemini (invented model) |
