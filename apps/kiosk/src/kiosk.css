@@ -274,3 +274,23 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="privacy"] .k-bottom .hx-btn--ghost { min-height: 7rem; }
   .k-notice { max-width: 96rem; }
 }
+
+/* ---------- gallery: filters fold away so more styles stay on screen ---------- */
+.k-filterbar { display: flex; gap: 1.2rem; align-items: stretch; }
+.k-filterbar .k-tabs { flex: 1; min-width: 0; }
+.k-morebtn { flex: none; min-height: 6rem; padding: 0 2.4rem; border-radius: 1.8rem; border: .3rem dashed var(--line2); background: var(--surface); color: var(--text); font: 700 2.4rem var(--font-head); display: inline-flex; align-items: center; gap: 1rem; cursor: pointer; }
+.k-morebtn[aria-expanded="true"], .k-morebtn[data-active="true"] { border-style: solid; border-color: var(--accent); }
+.k-morebtn b { min-width: 3.4rem; height: 3.4rem; border-radius: 1.7rem; background: var(--accent); color: var(--onaccent); font-size: 2rem; display: inline-flex; align-items: center; justify-content: center; }
+.k-resultline { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 2.2rem; color: var(--muted); }
+.k-resultline strong { color: var(--text); font-weight: 700; }
+.kiosk-frame[data-screen="gallery"] .k-grid { padding-bottom: 4rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 5rem), transparent); mask-image: linear-gradient(#000 calc(100% - 5rem), transparent); }
+.kiosk-frame[data-screen="gallery"] .k-grid .k-style-name { font-size: 2.2rem; }
+.kiosk-frame[data-screen="gallery"] .k-style { position: relative; }
+.kiosk-frame[data-screen="gallery"] .k-style[aria-pressed="true"]::after { content: "✓" / ""; position: absolute; top: 1.4rem; right: 1.4rem; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--accent); color: var(--onaccent); font: 800 2.6rem/4.4rem var(--font-body); text-align: center; }
+
+/* ---------- result: show that the preview is still being made ---------- */
+.k-progress { width: 60%; height: 1.2rem; border-radius: .6rem; background: var(--bg); overflow: hidden; }
+.k-progress i { display: block; width: 40%; height: 100%; border-radius: .6rem; background: var(--accent); animation: k-slide 1.4s ease-in-out infinite; }
+@keyframes k-slide { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+.k-overlay .k-wait { font-size: 2.4rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .k-progress i { animation: none; width: 100%; opacity: .6; } }

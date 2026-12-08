@@ -39,7 +39,8 @@ async function toResult() {
   const shutter = await screen.findByRole("button", { name: "Capture photo" });
   await waitFor(() => expect(shutter).toBeEnabled());
   await u.click(shutter);
-  await u.click(await screen.findByRole("button", { name: "Medium" }));
+  await u.click(await screen.findByRole("button", { name: "Filters" }));
+  await u.click(screen.getByRole("button", { name: "Medium" }));
   await u.click(screen.getByRole("button", { name: "Layered bob" }));
   await u.click(screen.getByRole("button", { name: "Brown-red" }));
   await u.click(screen.getByRole("button", { name: "Brown-red 6-45" }));
@@ -153,6 +154,7 @@ describe("usability and regressions", () => {
     const u = await toResult();
     await u.click(screen.getByRole("button", { name: "Try another style" }));
     expect(await screen.findByRole("heading", { name: /Choose your/ })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Filters" }));
     await u.click(screen.getByRole("button", { name: "Short" }));
     await u.click(screen.getByRole("button", { name: "Side part" }));
     await u.click(screen.getByRole("button", { name: "See Side part" }));
@@ -289,9 +291,14 @@ describe("anonymous session events", () => {
     await u.click(screen.getByRole("button", { name: "Try another style" }));
     await screen.findByRole("heading", { name: /Choose your/ });
     expect(screen.getByRole("button", { name: "Pixie cut" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Long" })).not.toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Filters" }));
     await u.click(screen.getByRole("button", { name: "Long" }));
     expect(screen.getByRole("button", { name: "Long layers" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pixie cut" })).not.toBeInTheDocument();
+    // the chosen style was filtered away, so the button moves to one that is on screen
+    expect(screen.queryByRole("button", { name: "See Layered bob" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^See / })).toBeEnabled();
     await u.click(screen.getByRole("button", { name: "Coily" }));
     expect(screen.getByRole("button", { name: "Box braids" })).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Medium" }));

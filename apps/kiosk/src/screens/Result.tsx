@@ -62,7 +62,7 @@ export function Result() {
         {ready && <img className="k-img k-after" src={state.previewUrl!} alt="" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} />}
         {!ready && (
           <div className="k-overlay" role="status">
-            {busy && <><i className="k-scanline" /><p>{t.result.generating}</p></>}
+            {busy && <><i className="k-scanline" /><p>{t.result.generating}</p><span className="k-progress" aria-hidden="true"><i /></span><p className="k-wait">{t.result.wait}</p></>}
             {state.previewStatus === "error" && <><p>{t.result.failed}</p><Button auto variant="secondary" onClick={s.retry}>{t.result.retry}</Button></>}
             {state.previewStatus === "unavailable" && <p>{t.result.unavailable}</p>}
           </div>

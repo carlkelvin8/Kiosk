@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
@@ -11,6 +11,8 @@ export function Gallery() {
   const [styles, setStyles] = useState<HairStyle[] | null>(null);
   const [length, setLength] = useState<string>("any");
   const [texture, setTexture] = useState<string>("any");
+  const [more, setMore] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
   const [group, setGroup] = useState<ColorGroup>(() => colorById(state.colorId).group);
 
   useEffect(() => { let off = false; deps.catalog.load().then((s) => !off && setStyles(s)).catch(() => !off && setStyles([])); return () => { off = true; }; }, [deps.catalog]);
@@ -19,18 +21,19 @@ export function Gallery() {
     .filter((s) => forAudience(s, state.audience))
     .filter((s) => (length === "any" || s.length === length) && (texture === "any" || s.texture === texture))
     .sort(byAudience(state.audience));
-  // Keep a style from the chosen list selected: the first one, unless the current pick already belongs to it.
+  // A new filter starts at the top of the list.
+  useEffect(() => { if (grid.current) grid.current.scrollTop = 0; }, [state.audience, length, texture]);
+  const active = Number(length !== "any") + Number(texture !== "any");
+  // The selection is always one of the styles on screen, so the button never names a hidden one.
+  const shown = list.map((s) => s.id).join(",");
   useEffect(() => {
-    if (!styles?.length) return;
-    const current = styles.find((x) => x.id === state.styleId);
-    if (current && forAudience(current, state.audience)) return;
-    const first = styles.filter((x) => forAudience(x, state.audience)).sort(byAudience(state.audience))[0];
-    if (first) selectStyle(first.id);
-  }, [styles, state.styleId, state.audience, selectStyle]);
+    const ids = shown ? shown.split(",") : [];
+    if (ids.length && !ids.includes(state.styleId ?? "")) selectStyle(ids[0]);
+  }, [shown, state.styleId, selectStyle]);
 
   const color = colorById(state.colorId);
   const label = (c: typeof color) => colorLabel(c, t.colorGroups, t.colors);
-  const hero = styles?.find((s) => s.id === state.styleId);
+  const hero = list.find((s) => s.id === state.styleId);
 
   return (
     <Screen name="gallery">
@@ -41,15 +44,23 @@ export function Gallery() {
         <button type="button" className="k-pillbtn" onClick={retake}><Icon name="camera" />{t.styles.retake}</button>
       </div></>} main={<>
       <div className="k-filters">
-      <div className="k-tabs" role="group" aria-label={t.styles.audienceLabel}>
-        {([["all", t.styles.everyone], ["MEN", t.styles.men], ["WOMEN", t.styles.women]] as const).map(([v, text]) => (
-          <button key={v} type="button" className="k-tab" aria-pressed={state.audience === v} onClick={() => selectAudience(v)}>{text}</button>
-        ))}
+      <div className="k-filterbar">
+        <div className="k-tabs" role="group" aria-label={t.styles.audienceLabel}>
+          {([["all", t.styles.everyone], ["MEN", t.styles.men], ["WOMEN", t.styles.women]] as const).map(([v, text]) => (
+            <button key={v} type="button" className="k-tab" aria-pressed={state.audience === v} onClick={() => selectAudience(v)}>{text}</button>
+          ))}
+        </div>
+        <button type="button" className="k-morebtn" aria-expanded={more} data-active={active > 0} onClick={() => setMore((m) => !m)}>
+          {t.styles.filters}{active > 0 && <b>{active}</b>}
+        </button>
       </div>
-      <Chips label={t.styles.lengthLabel} value={length} onChange={setLength} options={[["any", t.styles.any], ...LENGTHS.map((l) => [l, t.styles[l]] as [string, string])]} />
-      <Chips label={t.styles.textureLabel} value={texture} onChange={setTexture} options={[["any", t.styles.any], ...TEXTURES.map((x) => [x, t.styles[x]] as [string, string])]} />
+      {more && <>
+        <Chips label={t.styles.lengthLabel} value={length} onChange={setLength} options={[["any", t.styles.any], ...LENGTHS.map((l) => [l, t.styles[l]] as [string, string])]} />
+        <Chips label={t.styles.textureLabel} value={texture} onChange={setTexture} options={[["any", t.styles.any], ...TEXTURES.map((x) => [x, t.styles[x]] as [string, string])]} />
+      </>}
+      {list.length > 0 && <p className="k-resultline"><strong>{t.styles.count(list.length)}</strong>{list.length > 8 && <span>{t.styles.swipe}</span>}</p>}
       </div>
-      <div className="k-grid">
+      <div className="k-grid" ref={grid}>
         {styles === null && <p className="lead">{t.styles.loading}</p>}
         {styles && !styles.length && <p className="lead">{t.styles.empty}</p>}
         {styles && styles.length > 0 && !list.length && <p className="lead">{t.styles.noMatch}</p>}

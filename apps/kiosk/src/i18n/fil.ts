@@ -53,13 +53,14 @@ export const fil: Dict = {
     pickCamera: "Camera",
   },
   styles: {
+    filters: "Filter", count: (n: number) => `${n} istilo`, swipe: "Mag-swipe pataas para sa iba pa",
     h1: "Piliin ang", h2: "istilo mo.", audienceLabel: "Istilo para sa", everyone: "Lahat", men: "Lalaki", women: "Babae", any: "Lahat", lengthLabel: "Haba ng buhok", textureLabel: "Tekstura ng buhok", short: "Maikli", medium: "Katamtaman", long: "Mahaba", straight: "Tuwid", wavy: "Alon", curly: "Kulot", coily: "Kinky", noMatch: "Walang tugma. Subukan ang \"Lahat\".",
     retake: "Ulitin", color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
   },
   result: {
     h1: "Ang", h2: "gwapo mo.", before: "Bago", after: "Pagkatapos", print: "I-print", phone: "Sa phone", save: "I-save",
     startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
-    generating: "Inilalapat ang bagong istilo…", failed: "Hindi namin nagawa ang preview mo.", retry: "Subukan ulit",
+    generating: "Inilalapat ang bagong istilo…", wait: "Maghintay lang at huwag umalis sa screen.", failed: "Hindi namin nagawa ang preview mo.", retry: "Subukan ulit",
     unavailable: "Hindi available ang preview, magtanong sa staff.", compare: "Ihambing ang bago at pagkatapos",
     scanQr: "I-scan gamit ang phone mo", linkExpires: "Mag-e-expire ang link sa loob ng 15 minuto.", close: "Isara", shareFailed: "Hindi nagawa ang link para sa phone. Subukan ulit o i-print na lang.", sharing: "Gumagawa ng link…",
   },

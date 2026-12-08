@@ -53,12 +53,12 @@ export const en = {
   },
   styles: {
     h1: "Choose your", h2: "look.", audienceLabel: "Styles for", everyone: "All", men: "Men", women: "Women", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
-    retake: "Retake", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
+    retake: "Retake", filters: "Filters", count: (n: number) => `${n} ${n === 1 ? "style" : "styles"}`, swipe: "Swipe up for more", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
   result: {
     h1: "Looking", h2: "sharp.", before: "Before", after: "After", print: "Print", phone: "To phone", save: "Save",
     startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",
-    generating: "Fitting your new look…", failed: "We couldn't make your preview.", retry: "Try again",
+    generating: "Fitting your new look…", wait: "Please wait and stay on this screen.", failed: "We couldn't make your preview.", retry: "Try again",
     unavailable: "Preview unavailable, please ask staff.", compare: "Compare before and after",
     scanQr: "Scan with your phone", linkExpires: "Link expires in 15 minutes.", close: "Close", sharing: "Creating link…", shareFailed: "We couldn't create the phone link. Please try again, or print instead.",
   },
