@@ -23,8 +23,8 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | messy-waves.jpg | https://www.pexels.com/photo/5480359/ |
 | shaved-sides.jpg | https://www.pexels.com/photo/12093794/ |
 | crew-cut.jpg | AI-generated with ChatGPT (invented model) |
-| french-crop.jpg | https://www.pexels.com/photo/19652273/ |
-| quiff.jpg | https://www.pexels.com/photo/7192848/ |
+| french-crop.jpg | AI-generated with ChatGPT (invented model) |
+| quiff.jpg | AI-generated with ChatGPT (invented model) |
 | faux-hawk.jpg | https://www.pexels.com/photo/30873919/ |
 | comb-over.jpg | https://www.pexels.com/photo/10417390/ |
 | two-block.jpg | https://www.pexels.com/photo/17065388/ |
@@ -33,8 +33,8 @@ Rows marked "AI-generated" show an invented model, made with ChatGPT. The rest a
 | man-bun.jpg | https://www.pexels.com/photo/17991480/ |
 | butterfly-cut.jpg | AI-generated with ChatGPT (invented model) |
 | long-bob.jpg | AI-generated with ChatGPT (invented model) |
-| beach-waves.jpg | https://www.pexels.com/photo/20781288/ |
-| hime-cut.jpg | https://www.pexels.com/photo/16541786/ |
+| beach-waves.jpg | AI-generated with ChatGPT (invented model) |
+| hime-cut.jpg | AI-generated with ChatGPT (invented model) |
 | blunt-bob.jpg | https://www.pexels.com/photo/4927360/ |
 | wispy-bangs.jpg | https://www.pexels.com/photo/40952454/ |
 | face-framing-layers.jpg | https://www.pexels.com/photo/12891484/ |
