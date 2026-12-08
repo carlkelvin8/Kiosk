@@ -94,3 +94,14 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | s-wave-perm.jpg | AI-generated with Gemini (invented model) |
 | body-wave.jpg | AI-generated with Gemini (invented model) |
 | hollywood-waves.jpg | AI-generated with Gemini (invented model) |
+| knotless-braids.jpg | AI-generated with Gemini (invented model) |
+| french-braid.jpg | AI-generated with Gemini (invented model) |
+| side-braid.jpg | AI-generated with Gemini (invented model) |
+| low-ponytail.jpg | AI-generated with Gemini (invented model) |
+| space-buns.jpg | AI-generated with Gemini (invented model) |
+| ballerina-bun.jpg | AI-generated with Gemini (invented model) |
+| low-chignon.jpg | AI-generated with Gemini (invented model) |
+| half-up-half-down.jpg | AI-generated with Gemini (invented model) |
+| feathered-layers.jpg | AI-generated with Gemini (invented model) |
+| octopus-cut.jpg | AI-generated with Gemini (invented model) |
+| long-pixie.jpg | AI-generated with Gemini (invented model) |
