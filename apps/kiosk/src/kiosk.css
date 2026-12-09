@@ -47,10 +47,12 @@ body { background: var(--bg); }
 
 .k-cam { position: relative; height: 48rem; flex: none; border-radius: 3.6rem; background: var(--surface); overflow: hidden; }
 .k-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.k-face { position: absolute; left: 15.4rem; top: 4rem; width: 30rem; height: 36rem; border-radius: 50%; border: .6rem solid var(--second); }
-.k-br.k-s { width: 5.6rem; height: 5.6rem; }
-.k-cam .k-tl { left: 2.8rem; top: 2.8rem; } .k-cam .k-tr { left: auto; right: 2.8rem; top: 2.8rem; }
-.k-cam .k-bl { left: 2.8rem; top: auto; bottom: 2.8rem; } .k-cam .k-brr { left: auto; top: auto; right: 2.8rem; bottom: 2.8rem; }
+/* face guide: centred, sized from the camera box, ending above the coaching line; everything outside it is dimmed once live */
+.k-face { position: absolute; left: 50%; top: 2.4rem; bottom: 17rem; aspect-ratio: 5 / 6; transform: translateX(-50%); overflow: hidden; border-radius: 50%; border: .6rem dashed #fff; transition: border-color .25s, box-shadow .25s; }
+.k-cam[data-live="true"] .k-face { box-shadow: 0 0 0 100rem rgb(0 0 0 / .5); }
+.k-cam[data-face="true"] .k-face { border-style: solid; border-color: var(--second); }
+.k-cam .k-face .k-scanline { left: 0; width: 100%; animation-name: k-scanface; }
+@keyframes k-scanface { from { top: 6% } to { top: 92% } }
 .k-cam i { position: absolute; display: block; }
 .k-scanline { left: 11rem; width: 38.8rem; height: .4rem; border-radius: .2rem; background: var(--accent); animation: k-scan 2.6s ease-in-out infinite alternate; }
 @keyframes k-scan { from { top: 4rem } to { top: 40rem } }
@@ -161,8 +163,15 @@ body { background: var(--bg); }
 .k-pillbtn .hx-icon { width: 3.4rem; height: 3.4rem; }
 .k-coach { position: absolute; left: 2.4rem; right: 2.4rem; bottom: 9rem; margin: 0; text-align: center; padding: 1.4rem 2rem; border-radius: 2.4rem; background: var(--bg); color: var(--text); font: 700 3rem var(--font-head); border: .3rem solid var(--line2); }
 .k-coach[data-ok="true"] { border-color: var(--accent); color: var(--accent-text); }
-.k-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 22rem var(--font-head); color: var(--accent); text-shadow: 0 0 2rem var(--bg); animation: k-pop .8s ease-out; pointer-events: none; }
-@keyframes k-pop { from { transform: scale(1.5); opacity: 0 } 30% { opacity: 1 } to { transform: scale(.9); opacity: .9 } }
+.k-count { position: absolute; left: 0; right: 0; top: 2.4rem; bottom: 17rem; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.k-count svg { height: min(26rem, 90%); aspect-ratio: 1; transform: rotate(-90deg); animation: k-pop-ring .3s ease-out; }
+.k-count circle { fill: rgb(0 0 0 / .45); stroke: rgb(255 255 255 / .25); stroke-width: 6; }
+.k-count .k-count-ring { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100; animation: k-drain linear forwards; }
+.k-count b { position: absolute; font: 700 14rem/1 var(--font-head); color: #fff; animation: k-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes k-pop { from { transform: scale(2); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes k-pop-ring { from { scale: .85; opacity: 0 } }
+@keyframes k-drain { from { stroke-dashoffset: 0 } to { stroke-dashoffset: 100 } }
+.k-cam[data-counting="true"] .k-coach { font-size: 3.8rem; }
 .k-flash { position: absolute; inset: 0; background: #fff; animation: k-flash .35s ease-out forwards; }
 @keyframes k-flash { from { opacity: .95 } to { opacity: 0 } }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -174,7 +183,9 @@ body { background: var(--bg); }
 .k-camdebug pre { margin: .8rem 0; white-space: pre-wrap; font-size: 1.6rem; }
 .k-camdebug ul { margin: .4rem 0; padding-left: 2rem; }
 .k-camdebug button { font: inherit; margin-right: .8rem; }
-.k-cam[data-ready="true"] .k-face { border-color: var(--accent); }
+.k-cam[data-ready="true"] .k-face { border-style: solid; border-color: var(--accent); animation: k-ready 1.4s ease-in-out infinite; }
+@keyframes k-ready { 0%,100% { box-shadow: 0 0 0 0 var(--accent), 0 0 0 100rem rgb(0 0 0 / .5) } 50% { box-shadow: 0 0 0 1.4rem color-mix(in srgb, var(--accent) 35%, transparent), 0 0 0 100rem rgb(0 0 0 / .5) } }
+.k-cam[data-counting="true"] .k-face { animation: none; }
 .k-hint { position: absolute; left: 50%; top: 11rem; transform: translateX(-50%); padding: .9rem 2rem; border-radius: 3rem; background: var(--bg); font-size: 2.4rem; font-weight: 600; white-space: nowrap; animation: k-float 2.4s ease-in-out infinite; pointer-events: none; }
 .k-handle { cursor: grab; }
 
@@ -224,8 +235,6 @@ body { background: var(--bg); }
 
   /* Scan: camera fills the right column; keep the guides centred in it */
   .k-main > .k-cam { height: auto; flex: 1 1 0; }
-  .k-main > .k-cam .k-face { left: calc(50% - 15rem); top: calc(50% - 21rem); }
-  .k-main > .k-cam .k-scanline { left: calc(50% - 19.4rem); }
   .kiosk-frame[data-screen="scan"] .k-bottom { justify-content: center; }
   .kiosk-frame[data-screen="scan"] .k-capture { margin-top: 0; gap: .8rem; }
   .kiosk-frame[data-screen="scan"] .k-shutter { width: 12.8rem; height: 12.8rem; }
@@ -421,3 +430,18 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="result"] .k-bar strong i { width: 2.8rem; height: 2.8rem; }
   .kiosk-frame[data-screen="result"] .k-overlay.k-busy { padding-bottom: 9rem; }
 }
+
+@media (prefers-reduced-motion: reduce) { .k-cam .k-face, .k-count svg, .k-count b, .k-count circle { animation: none !important; } }
+/* compact text and shutter so the camera takes the height left, up to about square like the photo taken */
+@media (orientation: portrait) {
+  .kiosk-frame[data-screen="scan"] { gap: 1.8rem; }
+  .kiosk-frame[data-screen="scan"] h1 { font-size: 5.6rem !important; }
+  .kiosk-frame[data-screen="scan"] .lead { font-size: 2.3rem !important; }
+  .kiosk-frame[data-screen="scan"] .k-cam { flex: 1 1 0; height: auto; min-height: 32rem; max-height: 58rem; }
+  .kiosk-frame[data-screen="scan"] .k-capture { margin-top: 0; gap: .6rem; }
+  .kiosk-frame[data-screen="scan"] .k-shutter { width: 12.4rem; height: 12.4rem; }
+  .kiosk-frame[data-screen="scan"] .k-shutter span { width: 9rem; height: 9rem; }
+  .kiosk-frame[data-screen="scan"] .k-back { min-height: 5.6rem; }
+}
+/* the three checks stay on one line each, so they never ride up over the coaching line */
+.k-cam .k-status { white-space: nowrap; padding: 1rem 1.4rem; gap: .6rem; font-size: 2.1rem; }

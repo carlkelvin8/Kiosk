@@ -37,7 +37,7 @@ export const en = {
     h1: "Face the", h2: "camera.", hint: "Move hair off your face. Remove cap and glasses for the best match.",
     face: "Face found", light: "Good light", still: "Hold still", capture: "Tap to capture", back: "Back",
     denied: "We can't see the camera. Please ask staff for help.", starting: "Starting camera…", captureLabel: "Capture photo", again: "Try again",
-    coach: { light: "Find a brighter spot", face: "Put your face inside the oval", still: "Hold still…", ready: "Perfect. Tap to capture", count: "Get ready…" },
+    coach: { light: "Find a brighter spot", face: "Put your face inside the oval", still: "Hold still…", ready: "Perfect. Tap to capture", count: "Get ready…", look: "Look at the camera…", smile: "Smile!" },
     flash: "Photo taken",
     err: {
       NotAllowedError: "Camera access is blocked. Staff: allow the camera for this site in the browser settings.",

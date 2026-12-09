@@ -139,7 +139,8 @@ export function Scan() {
   const start = () => (DEFAULTS.countdownSteps > 0 ? setCount(DEFAULTS.countdownSteps) : snap());
   const choose = (id: string) => { saveCameraChoice(id); setPick(id); setAttempt((n) => n + 1); };
 
-  const coach = count !== null ? t.scan.coach.count : !rep.light ? t.scan.coach.light : !rep.face ? t.scan.coach.face : !rep.still ? t.scan.coach.still : t.scan.coach.ready;
+  const counting = count === null ? "" : count >= 3 ? t.scan.coach.count : count === 2 ? t.scan.coach.look : t.scan.coach.smile;
+  const coach = count !== null ? counting : !rep.light ? t.scan.coach.light : !rep.face ? t.scan.coach.face : !rep.still ? t.scan.coach.still : t.scan.coach.ready;
   const errText = (ERR_KEYS as readonly string[]).includes(camErr) ? t.scan.err[camErr as ErrKey] : t.scan.denied;
   const current = stream.current?.getVideoTracks?.()[0]?.getSettings?.().deviceId ?? pick ?? loadCameraChoice() ?? "";
 
@@ -162,11 +163,15 @@ export function Scan() {
       <Split top={<>
       <Headline a={t.scan.h1} b={t.scan.h2} size={72} />
       <p className="lead" style={{ fontSize: "2.8rem" }}>{t.scan.hint}</p></>} main={
-      <div className="k-cam" data-ready={ready}>
+      <div className="k-cam" data-ready={ready} data-face={rep.face} data-live={status === "live"} data-counting={count !== null}>
         <video ref={video} className="k-video" autoPlay playsInline muted aria-hidden="true" />
-        <i className="k-face" /><i className="k-br k-tl k-s" /><i className="k-br k-tr k-s" /><i className="k-br k-bl k-s" /><i className="k-br k-brr k-s" />
-        {status === "live" && count === null && <i className="k-scanline" />}
-        {count !== null && count > 0 && <div className="k-count" role="status" aria-live="assertive" key={count}>{count}</div>}
+        <i className="k-face">{status === "live" && count === null && !ready && <i className="k-scanline" />}</i>
+        {count !== null && count > 0 && (
+          <div className="k-count" role="status" aria-live="assertive" key={count}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><circle className="k-count-ring" cx="50" cy="50" r="46" pathLength="100" style={{ animationDuration: `${DEFAULTS.countdownStepMs}ms` }} /></svg>
+            <b>{count}</b>
+          </div>
+        )}
         {flash && <div className="k-flash" role="status"><span className="k-sr">{t.scan.flash}</span></div>}
         {status === "starting" && <p className="k-cam-msg" role="status">{t.scan.starting}</p>}
         {status === "denied" && (

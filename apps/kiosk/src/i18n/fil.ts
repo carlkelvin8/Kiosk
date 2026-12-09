@@ -38,7 +38,7 @@ export const fil: Dict = {
     h1: "Humarap sa", h2: "camera.", hint: "Ayusin ang buhok palayo sa mukha. Tanggalin ang cap at salamin para sa pinakamahusay na resulta.",
     face: "May mukha", light: "Maliwanag", still: "Huwag gumalaw", capture: "Pindutin para kumuha", back: "Bumalik",
     denied: "Hindi namin makita ang camera. Magtanong sa staff.", starting: "Binubuksan ang camera…", captureLabel: "Kumuha ng litrato", again: "Subukan ulit",
-    coach: { light: "Humanap ng mas maliwanag na lugar", face: "Ilagay ang mukha sa loob ng oval", still: "Huwag gumalaw…", ready: "Perpekto. Pindutin para kumuha", count: "Humanda…" },
+    coach: { light: "Humanap ng mas maliwanag na lugar", face: "Ilagay ang mukha sa loob ng oval", still: "Huwag gumalaw…", ready: "Perpekto. Pindutin para kumuha", count: "Humanda…", look: "Tumingin sa camera…", smile: "Ngiti!" },
     flash: "Nakuhanan na",
     err: {
       NotAllowedError: "Naka-block ang camera. Staff: payagan ang camera para sa site na ito sa browser settings.",
