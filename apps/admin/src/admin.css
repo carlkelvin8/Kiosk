@@ -1,5 +1,18 @@
-:root { --u: 0.04rem; --ok: #5EE08A; --info: #8B6CFF; }
-:root[data-theme="light"] { --ok: #1C7A44; --info: #6B3DFF; }
+/* Ricky Reyes colors for the admin only: gold on black, and a darker gold on cream (the kiosk keeps its own tokens). */
+:root, :root[data-theme="dark"] {
+  --bg: #0C0B08; --surface: #17140E; --surface2: #211D15; --surface3: #342A14;
+  --track: #2E2A20; --line: #3B3526; --line2: #7A7058;
+  --text: #F6F1E7; --muted: #ACA491;
+  --accent: #E3BC63; --accent-text: #E8C877; --second: #C9A04A; --onaccent: #1C1404;
+}
+:root[data-theme="light"] {
+  --bg: #F7F2E8; --surface: #FFFDF8; --surface2: #EFE7D6; --surface3: #F3E3BA;
+  --track: #E0D6C0; --line: #D6CAB0; --line2: #8F8468;
+  --text: #1B160B; --muted: #655C48;
+  --accent: #7D5A0C; --accent-text: #7D5A0C; --second: #1B160B; --onaccent: #FFFFFF;
+}
+:root { --u: 0.04rem; --ok: #5EE08A; --info: #5B9BE8; }
+:root[data-theme="light"] { --ok: #1C7A44; --info: #2463B8; }
 body { font-size: 16px; line-height: 1.45; }
 h1 { font-size: 30px; letter-spacing: -0.01em; } h2 { font-size: 17px; margin: 0; } h3 { font-size: 17px; font-family: var(--font-head); margin: 20px 0 8px; }
 .muted { color: var(--muted); } .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; } .small { font-size: 13px; }
@@ -180,8 +193,8 @@ input:disabled, select:disabled { opacity: .6; }
 @media (max-width: 720px) { .hide-sm { display: none; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kpi .spark { display: none; } .kpi .note { min-height: 0; } }
 
 /* Categorical slots, fixed order, validated for color blindness (dark and light each have their own steps). */
-:root { --c1: #C6FF3D; --c2: #8B6CFF; --c3: #1AA9C9; --c4: #EE5A93; }
-:root[data-theme="light"] { --c1: #6B3DFF; --c2: #00927C; --c3: #D9661F; --c4: #C2307A; }
+:root { --c1: #BE9430; --c2: #4B87D9; --c3: #D9558A; --c4: #8A6FD8; }
+:root[data-theme="light"] { --c1: #8A6410; --c2: #2463B8; --c3: #C4561A; --c4: #B02A6E; }
 [data-slot="1"] { --s: var(--c1); } [data-slot="2"] { --s: var(--c2); } [data-slot="3"] { --s: var(--c3); } [data-slot="4"] { --s: var(--c4); }
 [data-tone="ok"] { --s: var(--ok); } [data-tone="info"] { --s: var(--info); } [data-tone="warn"] { --s: var(--warn); }
 .legend i[data-slot], .donutlegend i, .tiprow i { background: var(--s); }
@@ -270,8 +283,8 @@ input:disabled, select:disabled { opacity: .6; }
 .choice > span:last-child { display: flex; flex-direction: column; min-width: 0; } .choice small { color: var(--muted); font-size: 13px; }
 .choices:disabled .choice { opacity: .6; cursor: not-allowed; }
 .themeprev { flex: none; width: 56px; height: 36px; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line2); }
-.themeprev[data-theme-preview="dark"] { background: #0B0A10; } .themeprev[data-theme-preview="light"] { background: #F6F3EC; }
-.themeprev i { display: block; height: 5px; border-radius: 3px; background: #8885; } .themeprev i:first-child { width: 60%; background: #C6FF3D; } .themeprev[data-theme-preview="light"] i:first-child { background: #6B3DFF; } .themeprev i:last-child { width: 80%; }
+.themeprev[data-theme-preview="dark"] { background: #0C0B08; } .themeprev[data-theme-preview="light"] { background: #F7F2E8; }
+.themeprev i { display: block; height: 5px; border-radius: 3px; background: #8885; } .themeprev i:first-child { width: 60%; background: #E3BC63; } .themeprev[data-theme-preview="light"] i:first-child { background: #7D5A0C; } .themeprev i:last-child { width: 80%; }
 .meter { display: flex; align-items: center; gap: 4px; } .meter i { flex: 1; height: 4px; border-radius: 2px; background: var(--track); } .meter span { min-width: 72px; text-align: right; font-size: 12px; color: var(--muted); font-weight: 600; }
 .meter[data-level="1"] i:nth-child(1) { background: var(--warn); } .meter[data-level="2"] i:nth-child(-n+2) { background: var(--accent); } .meter[data-level="3"] i { background: var(--ok); }
 .savebar { position: sticky; bottom: 16px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 12px 12px 20px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
@@ -341,9 +354,9 @@ input:disabled, select:disabled { opacity: .6; }
 
 /* Sign in: brand on the left, form on the right. On small screens only the form stays. */
 .loginwrap { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-.loginhero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px; background: radial-gradient(120% 80% at 20% 10%, #2A2440 0%, #14121C 55%, #0B0A10 100%); color: #F4F2FA; border-right: 1px solid var(--line); }
+.loginhero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px; background: radial-gradient(120% 80% at 20% 10%, #3A2C10 0%, #17130A 55%, #0C0B08 100%); color: #F6F1E7; border-right: 1px solid var(--line); }
 .loginhero img { width: min(340px, 70%); max-height: 56vh; object-fit: contain; border-radius: 18px; box-shadow: 0 30px 80px rgb(0 0 0 / .55); }
-.loginhero h2 { font-size: 28px; line-height: 1.2; text-align: center; max-width: 420px; margin: 0; } .loginhero h2 span { color: #C6FF3D; }
+.loginhero h2 { font-size: 28px; line-height: 1.2; text-align: center; max-width: 420px; margin: 0; } .loginhero h2 span { color: #E8C877; }
 .loginhero ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 440px; }
 .loginhero li { padding: 7px 14px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .16); background: rgb(255 255 255 / .05); font-size: 13px; font-weight: 600; }
 .loginside { display: flex; flex-direction: column; padding: 24px; gap: 16px; min-width: 0; }
