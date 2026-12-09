@@ -58,6 +58,7 @@ export const fil: Dict = {
     retake: "Ulitin", color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
   },
   print: { style: "Istilo", color: "Kulay ng buhok", show: "Ipakita ito sa stylist mo.", note: "AI preview lang. Maaaring mag-iba ang aktwal na resulta." },
+  photo: { save: "I-save ang litrato", hold: "O pindutin nang matagal ang litrato para i-save.", until: (time) => `Makukuha hanggang ${time}. I-save na.`, gone: "Wala na ang litratong ito. Sandaling oras lang gumagana ang link." },
   result: {
     h1: "Ang", h2: "gwapo mo.", before: "Bago", after: "Pagkatapos", print: "I-print", phone: "Sa phone", save: "I-save",
     startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",

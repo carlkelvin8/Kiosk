@@ -17,6 +17,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return; // Supabase, fonts CDN, blobs: straight to network
+  if (url.pathname.endsWith("/photo.html")) return; // the phone page must not replace the cached kiosk shell
 
   if (req.mode === "navigate") {
     // Network first so updates arrive; fall back to the cached shell when offline.

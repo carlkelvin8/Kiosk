@@ -56,6 +56,7 @@ export const en = {
     retake: "Retake", filters: "Filters", count: (n: number) => `${n} ${n === 1 ? "style" : "styles"}`, swipe: "Swipe up for more", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
   print: { style: "Hairstyle", color: "Hair color", show: "Show this to your stylist.", note: "AI preview only. Actual results may vary." },
+  photo: { save: "Save photo", hold: "Or press and hold the photo to save it.", until: (time: string) => `Available until ${time}. Save it now.`, gone: "This photo is no longer available. Links work for a short time only." },
   result: {
     h1: "Looking", h2: "sharp.", before: "Before", after: "After", print: "Print", phone: "To phone", save: "Save",
     startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",

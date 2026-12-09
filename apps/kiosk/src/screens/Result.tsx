@@ -6,6 +6,7 @@ import { useT } from "../i18n";
 import { colorById, colorLabel } from "../catalog";
 import { Screen, Split, StepHeader } from "../components/common";
 import { PrintSheet } from "../components/PrintSheet";
+import { photoLink } from "../photo/link";
 
 export const WAIT_STEP_MS = 4000;
 
@@ -82,9 +83,10 @@ export function Result() {
   useEffect(() => {
     if (!state.shareUrl) { setQr(null); return; }
     let off = false;
-    QRCode.toDataURL(state.shareUrl, { margin: 1, width: 480 }).then((u) => !off && setQr(u));
+    const link = photoLink(state.shareUrl, import.meta.env.VITE_SUPABASE_URL, new URL(import.meta.env.BASE_URL, location.origin).href, { style: styleName, colorId: state.colorId, lang: state.lang });
+    QRCode.toDataURL(link, { margin: 1, width: 640 }).then((u) => !off && setQr(u));
     return () => { off = true; };
-  }, [state.shareUrl]);
+  }, [state.shareUrl, state.colorId, state.lang, styleName]);
 
   const move = (e: PointerEvent) => {
     if (!box.current || (e.pointerType === "mouse" && e.buttons === 0)) return;
