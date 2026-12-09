@@ -174,3 +174,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | dutch-bun.jpg | AI-generated with Gemini (invented model) |
 | samurai-bun.jpg | AI-generated with Gemini (invented model) |
 | center-part-long.jpg | AI-generated with Gemini (invented model) |
+| feathered-cut.jpg | AI-generated with Gemini (invented model) |
+| disconnected-cut.jpg | AI-generated with Gemini (invented model) |
+| punk-hawk.jpg | AI-generated with Gemini (invented model) |
+| mushroom-cut.jpg | AI-generated with Gemini (invented model) |
