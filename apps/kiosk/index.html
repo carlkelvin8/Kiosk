@@ -8,8 +8,14 @@
     <link rel="apple-touch-icon" href="./icons/icon-180.png" />
     <meta name="theme-color" content="#120c05" />
     <title>Ricky Reyes Hair App Kiosk</title>
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; overflow: hidden; background: #120c05; pointer-events: none; transition: opacity .5s ease; }
+      #splash::before { content: ""; position: absolute; inset: -4%; background: url("./icons/icon-512.png") center / cover; filter: blur(34px) brightness(.45); }
+      #splash img { position: relative; width: min(92vmin, 92vw); height: min(92vmin, 92vw); border-radius: 5vmin; object-fit: cover; }
+      @media (orientation: landscape) { #splash img { width: 100vh; height: 100vh; border-radius: 0; } }
+    </style>
   </head>
   <body style="background:#120c05"><div id="root"></div>
-    <div id="splash" style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#120c05;pointer-events:none;transition:opacity .5s ease"><img src="./icons/icon-512.png" alt="Ricky Reyes" style="width:min(92vmin,92vw);height:min(92vmin,92vw);border-radius:5vmin;object-fit:cover" /></div>
+    <div id="splash"><img src="./icons/splash.jpg" alt="Ricky Reyes" /></div>
     <script type="module" src="/src/main.tsx"></script></body>
 </html>
