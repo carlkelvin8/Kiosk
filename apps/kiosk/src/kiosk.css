@@ -376,6 +376,12 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="welcome"] .k-split { grid-template-areas: "top" "bottom"; }
   .kiosk-frame[data-screen="welcome"] .k-main { position: absolute; top: 2.4rem; bottom: 2.4rem; right: 5.6rem; justify-content: center; overflow: visible; }
   .kiosk-frame[data-screen="welcome"] .k-main > .k-poster { height: 100%; width: auto; max-width: none; }
+  /* the startup logo is the hero: as big as the left column allows, with the language pills tucked into its corner */
+  .kiosk-frame[data-screen="welcome"] .k-welcome-top { position: relative; margin-right: 50rem; justify-content: flex-start; gap: 3rem; }
+  .kiosk-frame[data-screen="welcome"] .k-welcome-top .hx-brand { font-size: 4.2rem; gap: 3rem; }
+  .kiosk-frame[data-screen="welcome"] .k-welcome-top .hx-brand__mark { width: 24rem; height: 24rem; }
+  .kiosk-frame[data-screen="welcome"] .k-welcome-top .row { position: absolute; top: 0; right: 0; }
+  .kiosk-frame[data-screen="welcome"] h1 { font-size: 7.2rem !important; }
 }
 
 @media (orientation: landscape) {
