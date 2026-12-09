@@ -88,7 +88,7 @@ export function Result() {
       <Split top={
         // The RR logo stands where the headline was; its text keeps the screen's heading for screen readers.
         <h1 className="k-rrlogo"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt={`${t.result.h1} ${t.result.h2}`} /></h1>} main={
-      <div className="k-compare" ref={box} onPointerDown={down} onPointerMove={move} style={{ touchAction: "none" }}>
+      <><div className="k-compare" ref={box} onPointerDown={down} onPointerMove={move} style={{ touchAction: "none" }}>
         {state.photoUrl && <img className="k-img" src={state.photoUrl} alt="" />}
         {ready && <img className="k-img k-after" src={state.previewUrl!} alt="" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} />}
         {!ready && (
@@ -105,8 +105,11 @@ export function Result() {
         </>}
         {ready && !touched && <span className="k-hint" aria-hidden="true">{t.result.drag}</span>}
         <span className="k-tag k-before">{t.result.before}</span><span className="k-tag k-aftertag">{t.result.after}</span>
-        <div className="k-bar"><strong>{styleName}</strong><span>{colorLabel(color, t.colorGroups, t.colors)}</span></div>
-      </div>} bottom={<>
+      </div>
+      <div className="k-bar">
+        <p><small>{t.print.style}</small><strong>{styleName}</strong></p>
+        <p><small>{t.print.color}</small><strong><i style={{ background: color.hex }} aria-hidden="true" />{colorLabel(color, t.colorGroups, t.colors)}</strong></p>
+      </div></>} bottom={<>
       <div className="k-actions">
         <button className="k-tile k-tile-primary" disabled={!ready} onClick={print}><Icon name="printer" />{t.result.print}</button>
         <button className="k-tile" disabled={!ready || sharing} onClick={phone}><Icon name="phone" />{sharing ? t.result.sharing : t.result.phone}</button>

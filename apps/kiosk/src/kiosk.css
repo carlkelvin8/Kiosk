@@ -115,8 +115,13 @@ body { background: var(--bg); }
 .k-handle .hx-icon { width: 3.4rem; height: 3.4rem; stroke-width: 2.4; }
 .k-tag { position: absolute; top: 2rem; padding: .8rem 1.8rem; border-radius: 2.4rem; background: var(--bg); font-size: 2.2rem; font-weight: 600; }
 .k-before { left: 2rem; } .k-aftertag { right: 2rem; background: var(--accent); color: var(--onaccent); font-weight: 700; }
-.k-bar { position: absolute; left: 2rem; right: 2rem; bottom: 2rem; padding: 1.8rem 2.4rem; border-radius: 2.4rem; background: var(--bg); display: flex; justify-content: space-between; align-items: center; }
-.k-bar strong { font: 700 3.2rem var(--font-head); } .k-bar span { font-size: 2.4rem; color: var(--muted); }
+/* what the customer shows the stylist: hairstyle and color code, large */
+.k-bar { flex: none; padding: 1.6rem 2.6rem; border-radius: 2.4rem; background: var(--surface); border: .3rem solid var(--line2); display: flex; justify-content: space-between; align-items: center; gap: 2.4rem; }
+.k-bar p { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .4rem; }
+.k-bar p + p { align-items: flex-end; text-align: right; }
+.k-bar small { font-size: 1.8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.k-bar strong { font: 700 3.4rem/1.15 var(--font-head); display: flex; align-items: center; gap: 1.2rem; }
+.k-bar strong i { flex: none; width: 3.4rem; height: 3.4rem; border-radius: 50%; border: .3rem solid var(--line2); }
 .k-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
 .k-tile { min-height: 14rem; border-radius: 2.8rem; border: .3rem solid var(--line2); background: var(--surface); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; font: 700 2.8rem var(--font-head); cursor: pointer; }
 .k-tile-primary { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
@@ -316,8 +321,8 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
 @keyframes k-spin { to { transform: rotate(1turn) } }
 @keyframes k-snip { 0%,100% { transform: rotate(-12deg) } 50% { transform: rotate(12deg) } }
 @keyframes k-twinkle { 0%,100% { transform: scale(.3); opacity: .2 } 50% { transform: scale(1); opacity: 1 } }
-/* the style name bar covers the bottom of the picture, so the waiting lines stay above it and size themselves to the room left */
-.k-overlay.k-busy { container-type: size; gap: 1.4rem; padding: 2rem 3rem 12rem; }
+/* the waiting lines size themselves to the room the picture has */
+.k-overlay.k-busy { container-type: size; gap: 1.4rem; padding: 2rem 3rem; }
 .k-busy > * { flex: none; }
 .k-busy .k-magic { width: min(13rem, 38cqh); height: min(13rem, 38cqh); }
 .k-busy .k-magic svg { width: 46%; height: 46%; }
@@ -389,4 +394,30 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="privacy"] .k-row { padding: 1.4rem 2.4rem; }
   .kiosk-frame[data-screen="privacy"] .k-row-title { font-size: 2.7rem; }
   .kiosk-frame[data-screen="privacy"] .k-row-sub { font-size: 2.2rem; }
+}
+
+/* ---------- result: the before/after picture is the main thing ---------- */
+/* when the box is not square, trim mostly from the bottom: the hair is what the customer is looking at */
+.k-compare .k-img { object-position: 50% 20%; }
+@media (orientation: portrait) {
+  /* everything around the picture is compact so the picture takes all the height left, up to square like the photo */
+  .kiosk-frame[data-screen="result"] { gap: 2rem; }
+  .kiosk-frame[data-screen="result"] .k-rrlogo img { width: 7.6rem; height: 7.6rem; }
+  .kiosk-frame[data-screen="result"] .k-compare { flex: 1 1 0; height: auto; min-height: 30rem; max-height: 56rem; }
+  .kiosk-frame[data-screen="result"] .k-tile { flex-direction: row; min-height: 9rem; gap: 1.2rem; font-size: 2.6rem; }
+  .kiosk-frame[data-screen="result"] .k-tile .hx-icon { flex: none; width: 3.6rem; height: 3.6rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .row { flex-wrap: nowrap; gap: 1.2rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .hx-btn { min-height: 7.2rem; font-size: 2.5rem; padding-left: 2.4rem; padding-right: 2.4rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .k-note { font-size: 1.9rem; }
+  .kiosk-frame[data-screen="result"] .k-link { min-height: 4.8rem; font-size: 2.2rem; }
+}
+@media (orientation: landscape) {
+  /* the picture already fills the right column, so the details sit on its lower edge */
+  .kiosk-frame[data-screen="result"] .k-main { position: relative; }
+  /* one slim line, so it does not hide the face */
+  .kiosk-frame[data-screen="result"] .k-bar { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.4rem; padding: .8rem 2rem; background: var(--bg); pointer-events: none; }
+  .kiosk-frame[data-screen="result"] .k-bar small { display: none; }
+  .kiosk-frame[data-screen="result"] .k-bar strong { font-size: 2.8rem; }
+  .kiosk-frame[data-screen="result"] .k-bar strong i { width: 2.8rem; height: 2.8rem; }
+  .kiosk-frame[data-screen="result"] .k-overlay.k-busy { padding-bottom: 9rem; }
 }
