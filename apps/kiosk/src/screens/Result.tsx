@@ -3,12 +3,20 @@ import QRCode from "qrcode";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
 import { useT } from "../i18n";
-import { colorById, colorLabel } from "../catalog";
+import { colorById, colorLabel, type HairColor } from "../catalog";
 import { Screen, Split, StepHeader } from "../components/common";
 import { PrintSheet } from "../components/PrintSheet";
 import { photoLink } from "../photo/link";
 
 export const WAIT_STEP_MS = 4000;
+
+/** The color name, with its code kept whole: "0-00" must never break across two lines. */
+function ColorName({ color }: { color: HairColor }) {
+  const t = useT();
+  const label = colorLabel(color, t.colorGroups, t.colors);
+  if (!color.code || !label.endsWith(color.code)) return <>{label}</>;
+  return <>{label.slice(0, -color.code.length)}<b className="k-code">{color.code}</b></>;
+}
 
 /** [milliseconds, slider position]. 100 shows only "before", 0 only "after"; it ends in the middle for dragging. */
 const REVEAL: Array<[number, number]> = [[0, 100], [500, 100], [2100, 0], [2900, 0], [3600, 50]];
@@ -142,7 +150,7 @@ export function Result() {
       </div>
       <div className="k-bar">
         <p><small>{t.print.style}</small><strong>{styleName}</strong></p>
-        <p><small>{t.print.color}</small><strong><i style={{ background: color.hex }} aria-hidden="true" />{colorLabel(color, t.colorGroups, t.colors)}</strong></p>
+        <p><small>{t.print.color}</small><strong><i style={{ background: color.hex }} aria-hidden="true" /><span><ColorName color={color} /></span></strong></p>
       </div></>} bottom={<>
       <div className="k-actions">
         <button className="k-tile k-tile-primary" disabled={!ready} onClick={print}><Icon name="printer" />{t.result.print}</button>

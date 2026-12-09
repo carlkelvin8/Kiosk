@@ -2,20 +2,20 @@
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/600.css";
 
-/* Design tokens. Dark is the default; data-theme on <html> switches them. */
+/* Design tokens: Ricky Reyes gold on black, and a darker gold on cream. Dark is the default; data-theme on <html> switches them. */
 :root, :root[data-theme="dark"] {
-  --bg: #0B0A10; --surface: #17151F; --surface2: #211E2B; --surface3: #2A2440;
-  --track: #2C2938; --line: #3A3647; --line2: #6F6A80;
-  --text: #F4F2EE; --muted: #A8A3B5;
-  --accent: #C6FF3D; --accent-text: #C6FF3D; --second: #8B6CFF; --onaccent: #0B0A10;
+  --bg: #0C0B08; --surface: #17140E; --surface2: #211D15; --surface3: #342A14;
+  --track: #2E2A20; --line: #3B3526; --line2: #7A7058;
+  --text: #F6F1E7; --muted: #ACA491;
+  --accent: #E3BC63; --accent-text: #E8C877; --second: #C9A04A; --onaccent: #1C1404;
   --warn: #FF8A65;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #F6F3EC; --surface: #FFFFFF; --surface2: #ECE7DC; --surface3: #E4DCFF;
-  --track: #DAD4C6; --line: #C9C2B2; --line2: #8A8397;
-  --text: #14121A; --muted: #5C5768;
-  --accent: #6B3DFF; --accent-text: #6B3DFF; --second: #14121A; --onaccent: #FFFFFF;
+  --bg: #F7F2E8; --surface: #FFFDF8; --surface2: #EFE7D6; --surface3: #F3E3BA;
+  --track: #E0D6C0; --line: #D6CAB0; --line2: #8F8468;
+  --text: #1B160B; --muted: #655C48;
+  --accent: #7D5A0C; --accent-text: #7D5A0C; --second: #1B160B; --onaccent: #FFFFFF;
   --warn: #B93815;
   color-scheme: light;
 }

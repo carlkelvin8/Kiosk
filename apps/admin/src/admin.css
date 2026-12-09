@@ -1,16 +1,3 @@
-/* Ricky Reyes colors for the admin only: gold on black, and a darker gold on cream (the kiosk keeps its own tokens). */
-:root, :root[data-theme="dark"] {
-  --bg: #0C0B08; --surface: #17140E; --surface2: #211D15; --surface3: #342A14;
-  --track: #2E2A20; --line: #3B3526; --line2: #7A7058;
-  --text: #F6F1E7; --muted: #ACA491;
-  --accent: #E3BC63; --accent-text: #E8C877; --second: #C9A04A; --onaccent: #1C1404;
-}
-:root[data-theme="light"] {
-  --bg: #F7F2E8; --surface: #FFFDF8; --surface2: #EFE7D6; --surface3: #F3E3BA;
-  --track: #E0D6C0; --line: #D6CAB0; --line2: #8F8468;
-  --text: #1B160B; --muted: #655C48;
-  --accent: #7D5A0C; --accent-text: #7D5A0C; --second: #1B160B; --onaccent: #FFFFFF;
-}
 :root { --u: 0.04rem; --ok: #5EE08A; --info: #5B9BE8; }
 :root[data-theme="light"] { --ok: #1C7A44; --info: #2463B8; }
 body { font-size: 16px; line-height: 1.45; }
