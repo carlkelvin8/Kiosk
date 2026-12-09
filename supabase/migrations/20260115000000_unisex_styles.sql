@@ -1,0 +1,28 @@
+-- Unisex hairstyles requested by the client. They show under both men and women. Photos ship with both apps.
+insert into public.hair_styles (slug, name, category, sort_order, hair_length, hair_texture) values
+  ('mop-top','Mop top','UNISEX',6,'medium','straight'),
+  ('bed-head','Bed head','UNISEX',7,'medium','wavy'),
+  ('wet-look-slick','Wet look slick','UNISEX',8,'short','straight'),
+  ('finger-waves','Finger waves','UNISEX',9,'short','wavy'),
+  ('low-bun','Low bun','UNISEX',10,'long','straight'),
+  ('choppy-layers','Choppy layers','UNISEX',11,'medium','straight'),
+  ('fluffy-layers','Fluffy layers','UNISEX',12,'medium','wavy'),
+  ('rocker-cut','Rocker cut','UNISEX',13,'medium','straight'),
+  ('shullet','Shullet','UNISEX',14,'medium','wavy'),
+  ('pageboy','Pageboy','UNISEX',15,'medium','straight'),
+  ('pixie-mullet','Pixie mullet','UNISEX',16,'short','straight'),
+  ('soft-bob','Soft bob','UNISEX',17,'medium','wavy'),
+  ('chin-length-bob','Chin length bob','UNISEX',18,'medium','straight'),
+  ('edgy-fringe','Edgy fringe','UNISEX',19,'short','straight'),
+  ('long-fringe','Long fringe','UNISEX',20,'medium','straight'),
+  ('tousled-crop','Tousled crop','UNISEX',21,'short','wavy'),
+  ('cloud-curls','Cloud curls','UNISEX',22,'medium','curly'),
+  ('teddy-curls','Teddy curls','UNISEX',23,'short','curly'),
+  ('twist-out','Twist out','UNISEX',24,'medium','coily'),
+  ('bantu-knots','Bantu knots','UNISEX',25,'short','coily'),
+  ('flat-twists','Flat twists','UNISEX',26,'medium','coily'),
+  ('fade-with-curls','Fade with curls','UNISEX',27,'short','curly'),
+  ('dutch-bun','Dutch bun','UNISEX',28,'long','straight'),
+  ('samurai-bun','Samurai bun','UNISEX',29,'long','straight'),
+  ('center-part-long','Center part long','UNISEX',30,'long','straight')
+on conflict (slug) do nothing;
