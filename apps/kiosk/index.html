@@ -6,8 +6,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/icon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="./icons/icon-180.png" />
-    <meta name="theme-color" content="#0b0b0e" />
+    <meta name="theme-color" content="#120c05" />
     <title>Ricky Reyes Hair App Kiosk</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body style="background:#120c05"><div id="root"></div>
+    <div id="splash" style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#120c05;pointer-events:none;transition:opacity .5s ease"><img src="./icons/icon-512.png" alt="Ricky Reyes" style="width:min(92vmin,92vw);height:min(92vmin,92vw);border-radius:5vmin;object-fit:cover" /></div>
+    <script type="module" src="/src/main.tsx"></script></body>
 </html>

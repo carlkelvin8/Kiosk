@@ -18,6 +18,10 @@ if (import.meta.env.PROD) {
 }
 createRoot(document.getElementById("root")!).render(<StrictMode><KioskErrorBoundary><App /></KioskErrorBoundary></StrictMode>);
 
+// The startup logo stays up for a moment so it is seen, then fades out.
+const splash = document.getElementById("splash");
+if (splash) setTimeout(() => { splash.style.opacity = "0"; setTimeout(() => splash.remove(), 600); }, import.meta.env.PROD ? 1400 : 300);
+
 // Offline support: production builds only, so dev and tests are never served stale files.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); });
