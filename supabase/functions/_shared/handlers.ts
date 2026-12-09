@@ -289,6 +289,22 @@ const STYLE_DETAILS: Record<string, string> = {
   "low taper flow": "medium-length hair swept back and to the side with natural movement, partly covering the tops of the ears, with a soft low taper only at the sideburns and neckline",
   "bouncy blowout": "long glossy hair past the shoulders with volume at the roots, big smooth bouncy ends and face-framing pieces swept away from the face",
   "rounded bob": "a chin-length bob with a soft rounded silhouette, full volume, and ends curving inward toward the jaw",
+  "warrior cut": "very short faded sides with a short textured fringe cut in a straight blunt line high on the forehead and a hard line-up",
+  "blowout taper": "voluminous hair on top blown upward and back with lots of height, with a short taper at the sideburns and neckline",
+  "mod cut": "a 1960s mod style: full smooth hair with a heavy straight fringe down to the eyebrows and sides partly covering the ears",
+  "line design fade": "a high skin fade with two clearly visible shaved lines drawn into the side of the head, with a short textured top",
+  "korean leaf cut": "medium-length hair with a centre-side parting, the front sweeping outward and back like two leaves over the temples",
+  "wavy mullet": "short wavy sides, textured wavy top and noticeably longer waves down the back of the neck that show beside the neck",
+  "braided top fade": "thick braids on top running from the front to the back, with clean skin-faded sides",
+  "v-shape fade": "a high fade whose front hairline and temples are shaped into a sharp V design, with a textured top brushed up",
+  "hush cut": "a soft Korean cut with airy wispy layers, light see-through bangs and feathery ends just past the shoulders",
+  "mermaid waves": "extremely long flowing deep waves reaching far past the chest with a centre part",
+  "bubble ponytail": "a long high ponytail tied with several elastics into a row of round bubble sections, brought forward over one shoulder",
+  "claw clip updo": "hair twisted up at the back and held with a large claw clip, the ends fanning above the head, with loose face-framing strands",
+  "wolf bob": "a chin-length bob with choppy shaggy wolf-cut layers, volume at the crown and a soft fringe",
+  "braided ponytail": "a high ponytail braided into one very long thick braid brought over one shoulder",
+  "half-up space buns": "two small round buns high on the head with the rest of the very long hair worn loose",
+  "butterfly bob": "a shoulder-grazing bob with short bouncy face-framing layers that flick outward like butterfly wings",
 };
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-image";
 

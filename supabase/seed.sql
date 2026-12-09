@@ -87,6 +87,14 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('executive-contour','Executive contour','MEN',68),
   ('shaggy-wolf-cut','Shaggy wolf cut','MEN',69),
   ('low-taper-flow','Low taper flow','MEN',70),
+  ('warrior-cut','Warrior cut','MEN',71),
+  ('blowout-taper','Blowout taper','MEN',72),
+  ('mod-cut','Mod cut','MEN',73),
+  ('line-design-fade','Line design fade','MEN',74),
+  ('korean-leaf-cut','Korean leaf cut','MEN',75),
+  ('wavy-mullet','Wavy mullet','MEN',76),
+  ('braided-top-fade','Braided top fade','MEN',77),
+  ('v-shape-fade','V-shape fade','MEN',78),
   ('short-bob','Short bob','WOMEN',21),
   ('a-line-bob','A-line bob','WOMEN',22),
   ('inverted-bob','Inverted bob','WOMEN',23),
@@ -136,7 +144,15 @@ insert into public.hair_styles (slug, name, category, sort_order) values
   ('faux-locs','Faux locs','WOMEN',67),
   ('waterfall-braid','Waterfall braid','WOMEN',68),
   ('bouncy-blowout','Bouncy blowout','WOMEN',69),
-  ('rounded-bob','Rounded bob','WOMEN',70)
+  ('rounded-bob','Rounded bob','WOMEN',70),
+  ('hush-cut','Hush cut','WOMEN',71),
+  ('mermaid-waves','Mermaid waves','WOMEN',72),
+  ('bubble-ponytail','Bubble ponytail','WOMEN',73),
+  ('claw-clip-updo','Claw clip updo','WOMEN',74),
+  ('wolf-bob','Wolf bob','WOMEN',75),
+  ('braided-ponytail','Braided ponytail','WOMEN',76),
+  ('half-up-space-buns','Half-up space buns','WOMEN',77),
+  ('butterfly-bob','Butterfly bob','WOMEN',78)
 on conflict (slug) do nothing;
 
 insert into public.kiosks (name, site, version, reported_status, printer_ok, paper_low, is_sample, last_seen_at)
