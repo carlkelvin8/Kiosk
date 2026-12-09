@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import QRCode from "qrcode";
 import { Button, Icon } from "@hairapp/ui";
 import { useSession } from "../session/session";
@@ -8,6 +8,35 @@ import { Screen, Split, StepHeader } from "../components/common";
 import { PrintSheet } from "../components/PrintSheet";
 
 export const WAIT_STEP_MS = 4000;
+
+/** [milliseconds, slider position]. 100 shows only "before", 0 only "after"; it ends in the middle for dragging. */
+const REVEAL: Array<[number, number]> = [[0, 100], [500, 100], [2100, 0], [2900, 0], [3600, 50]];
+export function revealAt(ms: number): number {
+  const i = REVEAL.findIndex(([t]) => t > ms);
+  if (i < 0) return REVEAL[REVEAL.length - 1]![1];
+  const [t0, from] = REVEAL[Math.max(0, i - 1)]!, [t1, to] = REVEAL[i]!;
+  const x = Math.min(1, Math.max(0, (ms - t0) / (t1 - t0 || 1)));
+  return from + (to - from) * (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+}
+
+/** Sweeps from before to after when a new preview arrives. Returns a stop function for when the customer takes over. */
+function useReveal(url: string | null, setPos: (p: number) => void) {
+  const stop = useRef<() => void>(() => {});
+  useLayoutEffect(() => { // before paint, so the finished look never flashes first
+    if (!url || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0, start: number | null = null;
+    const step = (now: number) => {
+      start ??= now;
+      setPos(revealAt(now - start));
+      if (now - start < REVEAL[REVEAL.length - 1]![0]) frame = requestAnimationFrame(step);
+    };
+    setPos(revealAt(0));
+    frame = requestAnimationFrame(step);
+    stop.current = () => cancelAnimationFrame(frame);
+    return stop.current;
+  }, [url, setPos]);
+  return () => stop.current();
+}
 
 /** Shown while the AI works. The lines move forward and rest on the last one: they never loop back, which would look stuck. */
 function Waiting() {
@@ -60,18 +89,21 @@ export function Result() {
   const move = (e: PointerEvent) => {
     if (!box.current || (e.pointerType === "mouse" && e.buttons === 0)) return;
     const r = box.current.getBoundingClientRect();
+    stopReveal();
     setTouched(true);
     setPos(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
   };
   // Keep tracking the finger even if it slides off the frame.
   const down = (e: PointerEvent<HTMLDivElement>) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ } move(e); };
   const key = (e: KeyboardEvent) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") stopReveal();
     if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
     if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
   };
 
   const ready = state.previewStatus === "ready" && state.previewUrl;
   const busy = state.previewStatus === "loading" || state.previewStatus === "idle";
+  const stopReveal = useReveal(ready ? state.previewUrl : null, setPos);
 
   const save = () => {
     const b = s.getPreviewBlob(); if (!b) return;
