@@ -67,7 +67,7 @@ export function Gallery() {
         {list.map((s) => (
           <button key={s.id} className="k-style" aria-pressed={state.styleId === s.id} onClick={() => selectStyle(s.id)}>
             <span className="k-thumb"><HairThumb styleId={s.slug ?? s.id} hair={color.hex} thumbnailUrl={styleThumb(s)} /></span>
-            <span className="k-style-name" data-long={/[^ -]{12}/.test(s.name) || undefined}>{s.name}</span>
+            <span className="k-style-name" data-long={/[^ -]{11}/.test(s.name) || undefined}>{s.name}</span>
           </button>
         ))}
       </div></>} bottom={<>

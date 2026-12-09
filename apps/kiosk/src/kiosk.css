@@ -420,16 +420,6 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kiosk-frame[data-screen="result"] .k-foot .k-note { font-size: 1.9rem; }
   .kiosk-frame[data-screen="result"] .k-link { min-height: 4.8rem; font-size: 2.2rem; }
 }
-@media (orientation: landscape) {
-  /* the picture already fills the right column, so the details sit on its lower edge */
-  .kiosk-frame[data-screen="result"] .k-main { position: relative; }
-  /* one slim line, so it does not hide the face */
-  .kiosk-frame[data-screen="result"] .k-bar { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.4rem; padding: .8rem 2rem; background: var(--bg); pointer-events: none; }
-  .kiosk-frame[data-screen="result"] .k-bar small { display: none; }
-  .kiosk-frame[data-screen="result"] .k-bar strong { font-size: 2.8rem; }
-  .kiosk-frame[data-screen="result"] .k-bar strong i { width: 2.8rem; height: 2.8rem; }
-  .kiosk-frame[data-screen="result"] .k-overlay.k-busy { padding-bottom: 9rem; }
-}
 
 @media (prefers-reduced-motion: reduce) { .k-cam .k-face, .k-count svg, .k-count b, .k-count circle { animation: none !important; } }
 /* compact text and shutter so the camera takes the height left, up to about square like the photo taken */
@@ -448,3 +438,29 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .k-code { font: inherit; white-space: nowrap; }
 /* the guide and countdown sit on the camera picture, so they stay bright gold in light mode too */
 .k-cam .k-face, .k-cam .k-count { --accent: #E3BC63; }
+
+/* ================ landscape is the real kiosk: give the picture, camera and styles as much room as possible ================ */
+@media (orientation: landscape) {
+  /* --sq: the height left under the header, so the camera and the result are square like the photo (nothing is cut off) */
+  .kiosk-frame { --sq: 57rem; padding: 2rem 4rem; gap: 1.6rem; }
+  .kiosk-frame .hx-header .hx-brand__mark { width: 6.4rem; height: 6.4rem; }
+
+  .kiosk-frame[data-screen="scan"] .k-split { grid-template-columns: minmax(0, 1fr) var(--sq); }
+  .kiosk-frame[data-screen="scan"] .k-main > .k-cam { flex: none; width: var(--sq); height: 100%; }
+
+  /* result: details and buttons on the left, nothing laid over the face */
+  .kiosk-frame[data-screen="result"] .k-split { grid-template-columns: minmax(0, 1fr) var(--sq); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "top picture" "bar picture" "bottom picture"; row-gap: 2rem; }
+  .kiosk-frame[data-screen="result"] .k-main { display: contents; }
+  .kiosk-frame[data-screen="result"] .k-main > .k-compare { grid-area: picture; width: var(--sq); height: 100%; min-height: 0; }
+  .kiosk-frame[data-screen="result"] .k-bar { grid-area: bar; }
+  .kiosk-frame[data-screen="result"] .k-bottom { gap: 2rem; justify-content: flex-start; }
+  .kiosk-frame[data-screen="result"] .k-tile { flex-direction: row; min-height: 10rem; gap: 1.2rem; font-size: 2.6rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .row { flex-wrap: nowrap; gap: 1.6rem; }
+  .kiosk-frame[data-screen="result"] .k-foot .hx-btn { min-height: 7.2rem; font-size: 2.3rem; padding-left: 2rem; padding-right: 2rem; white-space: nowrap; }
+  .kiosk-frame[data-screen="scan"] .k-cam .k-status { font-size: 1.9rem; padding: .9rem 1.2rem; }
+
+  /* styles: five across, so two whole rows show without scrolling */
+  .kiosk-frame[data-screen="gallery"] .k-split { grid-template-columns: minmax(0, 44rem) minmax(0, 1fr); column-gap: 3.2rem; }
+  .kiosk-frame[data-screen="gallery"] .k-main > .k-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .kiosk-frame[data-screen="gallery"] .k-main > .k-grid .k-style { padding: .6rem; }
+}
