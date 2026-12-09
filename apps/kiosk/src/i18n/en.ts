@@ -55,6 +55,7 @@ export const en = {
     h1: "Choose your", h2: "look.", audienceLabel: "Styles for", everyone: "All", men: "Men", women: "Women", any: "Any", lengthLabel: "Hair length", textureLabel: "Hair texture", short: "Short", medium: "Medium", long: "Long", straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily", noMatch: "No styles match. Try \"Any\".",
     retake: "Retake", filters: "Filters", count: (n: number) => `${n} ${n === 1 ? "style" : "styles"}`, swipe: "Swipe up for more", color: "Hair color", see: (n: string) => `See ${n}`, loading: "Loading styles…", empty: "No styles available.",
   },
+  print: { style: "Hairstyle", color: "Hair color", show: "Show this to your stylist.", note: "AI preview only. Actual results may vary." },
   result: {
     h1: "Looking", h2: "sharp.", before: "Before", after: "After", print: "Print", phone: "To phone", save: "Save",
     startOver: "Start over", changeStyle: "Try another style", drag: "Drag to compare", saved: "Saved to this device", deleted: "Your photo is deleted when this screen closes.", deleteNow: "Delete my photo now",

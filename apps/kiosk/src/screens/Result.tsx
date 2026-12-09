@@ -5,6 +5,7 @@ import { useSession } from "../session/session";
 import { useT } from "../i18n";
 import { colorById, colorLabel } from "../catalog";
 import { Screen, Split, StepHeader } from "../components/common";
+import { PrintSheet } from "../components/PrintSheet";
 
 export const WAIT_STEP_MS = 4000;
 
@@ -140,7 +141,7 @@ export function Result() {
           </div>
         </div>
       )}
-      {state.previewUrl && <div className="k-print-sheet" aria-hidden="true"><img src={state.previewUrl} alt="" /><p>{styleName} · {colorLabel(color, t.colorGroups, t.colors)}</p></div>}
+      {state.previewUrl && <PrintSheet photo={state.previewUrl} styleName={styleName} color={color} />}
     </Screen>
   );
 }

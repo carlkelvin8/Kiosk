@@ -131,12 +131,22 @@ body { background: var(--bg); }
 .k-modal-card { width: 100%; background: var(--surface); border: .3rem solid var(--line2); border-radius: 3.6rem; padding: 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; text-align: center; }
 .k-modal-card h2 { font-size: 5rem; }
 .k-qr { background: #fff; padding: 1.2rem; border-radius: 1.6rem; width: 30rem; height: 30rem; }
+/* printout: sizes follow the paper (vmin), so it fits one page on A4, 4x6 or a narrower roll */
 .k-print-sheet { display: none; }
+@page { margin: 0; }
 @media print {
-  body * { visibility: hidden; }
-  .k-print-sheet, .k-print-sheet * { visibility: visible; }
-  .k-print-sheet { display: block; position: fixed; inset: 0; text-align: center; color: #000; background: #fff; }
-  .k-print-sheet img { max-width: 100%; max-height: 90vh; }
+  html, body { background: #fff; }
+  body > :not(.k-print-sheet) { display: none !important; }
+  .k-print-sheet { display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; box-sizing: border-box; width: 100%; height: 100vh; overflow: hidden; padding: 5vmin; color: #000; background: #fff; text-align: center; font: 3.4vmin/1.3 var(--font-body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .k-print-sheet header { display: flex; align-items: center; justify-content: center; gap: 2.4vmin; align-self: stretch; padding-bottom: 2.4vmin; border-bottom: .6vmin solid #b8892f; font: 700 5.4vmin var(--font-head); }
+  .k-print-sheet header img { width: 12vmin; height: 12vmin; }
+  .k-print-sheet .k-print-photo { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
+  .k-print-sheet dl { margin: 0; align-self: stretch; display: flex; justify-content: center; gap: 6vmin; }
+  .k-print-sheet dt { font-size: 2.6vmin; text-transform: uppercase; letter-spacing: .12em; color: #555; }
+  .k-print-sheet dd { margin: 0; display: flex; align-items: center; justify-content: center; gap: 1.6vmin; font: 700 4.6vmin var(--font-head); }
+  .k-print-sheet dd i { flex: none; width: 4.6vmin; height: 4.6vmin; border-radius: 50%; border: .3vmin solid #000; }
+  .k-print-sheet footer { display: flex; flex-direction: column; gap: .6vmin; align-self: stretch; padding-top: 2.4vmin; border-top: .3vmin solid #ccc; font-size: 2.8vmin; }
+  .k-print-sheet footer strong { font-size: 3.6vmin; }
 }
 @media (prefers-reduced-motion: reduce) { .k-chip, .k-pulse, .k-scanline { animation: none !important; } }
 

@@ -57,6 +57,7 @@ export const fil: Dict = {
     h1: "Piliin ang", h2: "istilo mo.", audienceLabel: "Istilo para sa", everyone: "Lahat", men: "Lalaki", women: "Babae", any: "Lahat", lengthLabel: "Haba ng buhok", textureLabel: "Tekstura ng buhok", short: "Maikli", medium: "Katamtaman", long: "Mahaba", straight: "Tuwid", wavy: "Alon", curly: "Kulot", coily: "Kinky", noMatch: "Walang tugma. Subukan ang \"Lahat\".",
     retake: "Ulitin", color: "Kulay ng buhok", see: (n) => `Tingnan ang ${n}`, loading: "Naglo-load ng mga istilo…", empty: "Walang available na istilo.",
   },
+  print: { style: "Istilo", color: "Kulay ng buhok", show: "Ipakita ito sa stylist mo.", note: "AI preview lang. Maaaring mag-iba ang aktwal na resulta." },
   result: {
     h1: "Ang", h2: "gwapo mo.", before: "Bago", after: "Pagkatapos", print: "I-print", phone: "Sa phone", save: "I-save",
     startOver: "Magsimula ulit", changeStyle: "Subukan ang ibang istilo", drag: "I-drag para ihambing", saved: "Na-save sa device na ito", deleted: "Buburahin ang litrato mo kapag isinara ang screen na ito.", deleteNow: "Burahin na ang litrato ko",
