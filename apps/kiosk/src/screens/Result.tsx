@@ -6,6 +6,31 @@ import { useT } from "../i18n";
 import { colorById, colorLabel } from "../catalog";
 import { Screen, Split, StepHeader } from "../components/common";
 
+export const WAIT_STEP_MS = 4000;
+
+/** Shown while the AI works. The lines move forward and rest on the last one: they never loop back, which would look stuck. */
+function Waiting() {
+  const t = useT();
+  const lines = [t.result.generating, ...t.result.steps];
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step >= lines.length - 1) return;
+    const timer = setTimeout(() => setStep(step + 1), WAIT_STEP_MS);
+    return () => clearTimeout(timer);
+  }, [step, lines.length]);
+  return <>
+    <i className="k-scanline" />
+    <span className="k-magic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" /></svg>
+      <i /><i /><i />
+    </span>
+    <p className="k-step" key={step}>{lines[step]}</p>
+    <span className="k-dots" aria-hidden="true">{lines.map((line, i) => <i key={line} data-on={i <= step} />)}</span>
+    <span className="k-progress" aria-hidden="true"><i /></span>
+    <p className="k-wait">{t.result.wait}</p>
+  </>;
+}
+
 export function Result() {
   const s = useSession();
   const { state, deps } = s;
@@ -66,8 +91,8 @@ export function Result() {
         {state.photoUrl && <img className="k-img" src={state.photoUrl} alt="" />}
         {ready && <img className="k-img k-after" src={state.previewUrl!} alt="" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} />}
         {!ready && (
-          <div className="k-overlay" role="status">
-            {busy && <><i className="k-scanline" /><p>{t.result.generating}</p><span className="k-progress" aria-hidden="true"><i /></span><p className="k-wait">{t.result.wait}</p></>}
+          <div className={busy ? "k-overlay k-busy" : "k-overlay"} role="status">
+            {busy && <Waiting key={`${state.styleId}-${state.colorId}`} />}
             {state.previewStatus === "error" && <><p>{t.result.failed}</p><Button auto variant="secondary" onClick={s.retry}>{t.result.retry}</Button></>}
             {state.previewStatus === "unavailable" && <p>{t.result.unavailable}</p>}
           </div>

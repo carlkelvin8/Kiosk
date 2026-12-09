@@ -292,7 +292,27 @@ img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .k-progress i { display: block; width: 40%; height: 100%; border-radius: .6rem; background: var(--accent); animation: k-slide 1.4s ease-in-out infinite; }
 @keyframes k-slide { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
 .k-overlay .k-wait { font-size: 2.4rem; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .k-progress i { animation: none; width: 100%; opacity: .6; } }
+.k-magic { position: relative; flex: none; width: 13rem; height: 13rem; display: flex; align-items: center; justify-content: center; }
+.k-magic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 10%, var(--accent)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - .8rem), #000 calc(100% - .7rem)); mask: radial-gradient(farthest-side, transparent calc(100% - .8rem), #000 calc(100% - .7rem)); animation: k-spin 1.3s linear infinite; }
+.k-magic svg { width: 6rem; height: 6rem; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; animation: k-snip 1.6s ease-in-out infinite; }
+.k-magic i { position: absolute; width: 2.4rem; height: 2.4rem; background: var(--accent); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: k-twinkle 1.8s ease-in-out infinite; }
+.k-magic i:nth-of-type(1) { top: -1rem; right: -2rem; }
+.k-magic i:nth-of-type(2) { bottom: .4rem; left: -3rem; width: 1.8rem; height: 1.8rem; animation-delay: .6s; }
+.k-magic i:nth-of-type(3) { top: 1.6rem; left: -1.6rem; width: 1.4rem; height: 1.4rem; animation-delay: 1.2s; }
+.k-overlay .k-step { font-weight: 700; animation: k-in .5s ease-out; }
+.k-dots { display: flex; gap: 1.2rem; }
+.k-dots i { width: 1.4rem; height: 1.4rem; border-radius: .7rem; background: var(--bg); transition: width .3s, background .3s; }
+.k-dots i[data-on="true"] { width: 3.6rem; background: var(--accent); }
+@keyframes k-spin { to { transform: rotate(1turn) } }
+@keyframes k-snip { 0%,100% { transform: rotate(-12deg) } 50% { transform: rotate(12deg) } }
+@keyframes k-twinkle { 0%,100% { transform: scale(.3); opacity: .2 } 50% { transform: scale(1); opacity: 1 } }
+/* the style name bar covers the bottom of the picture, so the waiting lines stay above it and size themselves to the room left */
+.k-overlay.k-busy { container-type: size; gap: 1.4rem; padding: 2rem 3rem 12rem; }
+.k-busy > * { flex: none; }
+.k-busy .k-magic { width: min(13rem, 38cqh); height: min(13rem, 38cqh); }
+.k-busy .k-magic svg { width: 46%; height: 46%; }
+@container (max-height: 26rem) { .k-dots, .k-busy .k-progress { display: none; } .k-busy > .k-step { font-size: 2.8rem; } .k-busy > .k-wait { font-size: 2rem; } }
+@media (prefers-reduced-motion: reduce) { .k-progress i { animation: none; width: 100%; opacity: .6; } .k-magic::before, .k-magic svg, .k-magic i, .k-step { animation: none !important; } }
 
 /* ---------- result: RR logo instead of a headline ---------- */
 .k-rrlogo { margin: 0; display: flex; justify-content: center; line-height: 0; }
