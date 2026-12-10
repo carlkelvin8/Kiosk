@@ -74,9 +74,9 @@ export class SupabaseStore implements Store {
     if (!ids.length) return;
     must(await this.db.from("kiosk_commands").update({ acked_at: at.toISOString() }).eq("kiosk_id", kioskId).in("id", ids));
   }
-  async monthLeft() {
-    const rows = must(await this.db.rpc("ai_month_status")) as Array<{ used: number; allowance: number }>;
-    const r = rows?.[0]; return r ? r.allowance - r.used : Infinity;
+  async monthLeft(kioskId: string) {
+    const left = must(await this.db.rpc("ai_branch_left", { p_kiosk: kioskId })) as number | null;
+    return left ?? Infinity;
   }
   async usePreview(kioskId: string, cap: number) {
     return must(await this.db.rpc("bump_preview_usage", { p_kiosk: kioskId, p_cap: cap })) as boolean;
@@ -121,7 +121,7 @@ export class SupabaseAdminStore implements AdminStore {
   }
   async roleOf(userId: string) {
     const d = must(await this.db.from("admins").select("role").eq("id", userId).maybeSingle());
-    return (d?.role ?? null) as "admin" | "viewer" | null;
+    return (d?.role ?? null) as "admin" | "viewer" | "developer" | null;
   }
   async createUser(email: string, password: string) {
     const r = await this.db.auth.admin.createUser({ email, password, email_confirm: true });

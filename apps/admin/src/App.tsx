@@ -13,9 +13,10 @@ import { Settings } from "./pages/Settings";
 import { Usage } from "./pages/Usage";
 import { Insights } from "./pages/Insights";
 import { Activity } from "./pages/Activity";
+import { Developer } from "./pages/Developer";
 
 function Gate() {
-  const { me, ready } = useAuth();
+  const { me, ready, canEdit, isDev } = useAuth();
   if (!ready) return <p className="boot" role="status">Loading…</p>;
   if (!me) return <Login />;
   return (
@@ -28,7 +29,8 @@ function Gate() {
         <Route path="sessions" element={<Sessions />} />
         <Route path="insights" element={<Insights />} />
         <Route path="usage" element={<Usage />} />
-        {me.role === "admin" && <Route path="activity" element={<Activity />} />}
+        {canEdit && <Route path="activity" element={<Activity />} />}
+        {isDev && <Route path="developer" element={<Developer />} />}
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

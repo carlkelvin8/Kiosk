@@ -373,3 +373,8 @@ input:disabled, select:disabled { opacity: .6; }
 .allowbar { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; } .allowbar i { display: block; height: 100%; background: var(--ok); border-radius: 6px; }
 .allowbar[data-level="low"] i { background: var(--warn); } .allowbar[data-level="out"] i { background: #d94b4b; }
 .reloadfield { display: flex; align-items: center; gap: 10px; font-weight: 600; } .reloadfield input { width: 110px; }
+.creditbanner.dev { border-color: var(--info, #5b8def); background: color-mix(in srgb, var(--info, #5b8def) 14%, var(--surface)); }
+.table.credits td { vertical-align: middle; } .block { display: block; }
+.credituse { min-width: 200px; } .credituse span { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.creditstatus { font-weight: 600; } .creditstatus.low { color: var(--warn); } .creditstatus.out { color: #e06363; } .creditstatus.ok { color: var(--ok); }
+.numinput { width: 90px; }

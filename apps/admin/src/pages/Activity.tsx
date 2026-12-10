@@ -4,7 +4,7 @@ import { TopBar } from "../components/Shell";
 import { Empty, ErrorNote } from "../components/ui";
 
 const VERB: Record<string, string> = { insert: "Added", update: "Changed", delete: "Removed" };
-const WHAT: Record<string, string> = { kiosks: "kiosk", hair_styles: "hairstyle", settings: "setting", admins: "user", ai_reloads: "AI reload" };
+const WHAT: Record<string, string> = { kiosks: "kiosk", hair_styles: "hairstyle", settings: "setting", admins: "user", ai_reloads: "AI reload", reload_requests: "reload request" };
 
 export function Activity() {
   const { api } = useAuth();

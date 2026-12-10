@@ -2,18 +2,16 @@ import { useState } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { dayLabels, daysAgo, downloadCsv, previewSummary, toCsv } from "../api/insights";
-import { countImages, creditLevel } from "../api/types";
+import { countImages } from "../api/types";
 import { AreaChart, SegmentBar, StatTile } from "../components/charts";
 import { Pager, usePaged } from "../components/Pager";
-import { CREDITS_CHANGED, TopBar } from "../components/Shell";
-import { Empty, ErrorNote, useAction } from "../components/ui";
+import { TopBar } from "../components/Shell";
+import { Empty, ErrorNote } from "../components/ui";
+import { BranchCredits } from "../components/Credits";
 
 export function Usage() {
-  const { api, canEdit } = useAuth();
+  const { api } = useAuth();
   const u = useLoad(() => api.usage(), [api], 30_000);
-  const al = useLoad(() => api.allowance(), [api], 30_000);
-  const { run, busy } = useAction();
-  const [reload, setReload] = useState("100");
   const days = usePaged(u.data ?? []);
   const [period, setPeriod] = useState(7);
   const stats = useLoad(() => api.previewStats(daysAgo(period - 1)), [api, period], 30_000);
@@ -37,24 +35,7 @@ export function Usage() {
           <StatTile label="Preview success" value={results.ok + results.failed ? `${Math.round((results.ok / (results.ok + results.failed)) * 100)}%` : "–"}><span className="muted">Last {period === 1 ? "day" : `${period} days`}</span></StatTile>
         </div>
       )}
-      {al.data && (() => {
-        const { used, monthlyLimit, reloaded, allowance } = al.data; const left = Math.max(0, allowance - used);
-        const level = creditLevel(used, allowance); const pct = allowance > 0 ? Math.min(100, Math.round((used / allowance) * 100)) : 0;
-        const n = Number(reload);
-        return (
-          <section className="card" aria-labelledby="allow-h" id="reload">
-            <div><h2 id="allow-h">AI credits this month</h2><p className="sub">{monthlyLimit.toLocaleString("en")} images a month{reloaded ? ` + ${reloaded.toLocaleString("en")} reloaded` : ""}. At 100% the kiosks stop AI previews until credits are reloaded.</p></div>
-            <div className="allowbar" data-level={level} role="progressbar" aria-label="AI images used this month" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={used}><i style={{ width: `${pct}%` }} /></div>
-            <p><strong>{used.toLocaleString("en")} of {allowance.toLocaleString("en")}</strong> used · {left.toLocaleString("en")} left</p>
-            {canEdit && (
-              <form className="btnrow" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api.addReload(n); await al.reload(); window.dispatchEvent(new Event(CREDITS_CHANGED)); }, `Added ${n.toLocaleString("en")} AI images`); }}>
-                <label className="reloadfield">Reload images <input inputMode="numeric" value={reload} onChange={(e) => setReload(e.target.value)} aria-label="Images to add" /></label>
-                <Button auto disabled={busy || !Number.isInteger(n) || n < 1 || n > 100000}>Reload credits</Button>
-              </form>
-            )}
-          </section>
-        );
-      })()}
+      <BranchCredits />
       {u.data && (
         <section className="card" aria-labelledby="trend-h">
           <div><h2 id="trend-h">Images per day</h2><p className="sub">AI previews made in the last 30 days.</p></div>

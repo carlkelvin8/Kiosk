@@ -38,7 +38,7 @@ const I = {
 };
 
 export function Settings() {
-  const { api, canEdit, me } = useAuth();
+  const { api, canEdit, isDev, me } = useAuth();
   const cfg = useLoad(() => api.settings(), [api]);
   const stats = useLoad(() => api.overview(), [api]);
   const { run, busy } = useAction();
@@ -85,9 +85,9 @@ export function Settings() {
                     extra={<Presets values={[100, 300, 500]} unit="" current={v.previewDailyCap} disabled={!canEdit} onPick={(n) => set({ previewDailyCap: n })} />}>
                     <input inputMode="numeric" disabled={!canEdit} value={showVal(v.previewDailyCap)} onChange={(e) => set({ previewDailyCap: num(e.target.value) })} />
                   </Field>
-                  <Field label="AI images per month (credit allowance)" unit="/ month" hint="How many AI images the kiosks may make each month. The dashboard warns at 80%. At 100% the kiosks stop AI previews until credits are reloaded on the Usage page. 10 to 1,000,000."
-                    extra={<Presets values={[100, 500, 1000]} unit="" current={v.aiMonthlyLimit} disabled={!canEdit} onPick={(n) => set({ aiMonthlyLimit: n })} />}>
-                    <input inputMode="numeric" disabled={!canEdit} value={showVal(v.aiMonthlyLimit)} onChange={(e) => set({ aiMonthlyLimit: num(e.target.value) })} />
+                  <Field label="AI images per branch per month" unit="/ month" hint={isDev ? "How many AI images each branch may make each month. The dashboard warns at 80%. At 100% that branch stops AI previews until you approve a reload. 10 to 1,000,000." : "Set by the developer. Each branch may make this many AI images a month; ask for a reload on the Usage page."}
+                    extra={<Presets values={[100, 500, 1000]} unit="" current={v.aiMonthlyLimit} disabled={!isDev} onPick={(n) => set({ aiMonthlyLimit: n })} />}>
+                    <input inputMode="numeric" disabled={!isDev} value={showVal(v.aiMonthlyLimit)} onChange={(e) => set({ aiMonthlyLimit: num(e.target.value) })} />
                   </Field>
                 </div>
               </SetCard>
@@ -180,7 +180,7 @@ function MyPassword() {
 }
 
 function AdminUsers({ meId }: { meId: string }) {
-  const { api } = useAuth(); const { run, busy } = useAction();
+  const { api, isDev } = useAuth(); const { run, busy } = useAction();
   const users = useLoad(() => api.admins(), [api]);
   const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [role, setRole] = useState<Role>("viewer");
   const [remove, setRemove] = useState<{ id: string; email: string } | null>(null);
@@ -192,7 +192,7 @@ function AdminUsers({ meId }: { meId: string }) {
       <div className="tablewrap"><table className="table"><thead><tr><th>User</th><th>Role</th><th><span className="sr">Actions</span></th></tr></thead>
         <tbody>{list.map((u) => (
           <tr key={u.id}><td><span className="userrow"><span className="avatar sm" aria-hidden="true">{u.email.slice(0, 2).toUpperCase()}</span><span>{u.email}{u.id === meId && <small>You</small>}</span></span></td>
-            <td><select aria-label={`Role for ${u.email}`} value={u.role} disabled={u.id === meId} onChange={(e) => run(async () => { await api.setAdminRole(u.id, e.target.value as Role); await users.reload(); }, "Role updated")}><option value="admin">Admin</option><option value="viewer">Staff</option></select></td>
+            <td><select aria-label={`Role for ${u.email}`} value={u.role} disabled={u.id === meId} onChange={(e) => run(async () => { await api.setAdminRole(u.id, e.target.value as Role); await users.reload(); }, "Role updated")}><option value="admin">Admin</option><option value="viewer">Staff</option>{(isDev || u.role === "developer") && <option value="developer">Developer</option>}</select></td>
             <td>{u.id !== meId && <Button variant="secondary" auto className="danger" aria-label={`Remove ${u.email}`} onClick={() => setRemove(u)}>Remove</Button>}</td></tr>
         ))}</tbody></table></div>
       <div className="addbox">

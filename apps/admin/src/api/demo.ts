@@ -1,4 +1,4 @@
-import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Allowance, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, validateReloadImages, type Range, type PreviewStat, type ActivityRow } from "./types";
 import { dayOf } from "./insights";
 
 const NAMES: Array<[string, import("./types").Category]> = [
@@ -17,6 +17,7 @@ interface K extends KioskDetail { reportedStatus: string; commands: Array<{ type
 interface S { id: string; kioskId: string; startedAt: Date; endedAt: Date | null; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
 
 export const DEMO_ADMIN = { email: "admin@demo.test", password: "demo-password-123" };
+export const DEMO_DEV = { email: "dev@demo.test", password: "demo-password-123" };
 export const DEMO_VIEWER = { email: "viewer@demo.test", password: "demo-password-123" };
 
 /** In-memory backend with seeded sample data. Deterministic, with an injectable clock. */
@@ -27,7 +28,7 @@ export class DemoAdminApi implements AdminApi {
   private off = new Map<string, Set<string>>(); // styleId -> kiosks it is disabled on
   private cfg: Settings = { idleTimeoutS: 60, photoRetentionMin: 15, previewDailyCap: 300, aiMonthlyLimit: 100, defaultLanguage: "en", defaultTheme: "dark" };
   private users: Array<AdminUser & { password: string }> = [
-    { id: "u1", ...DEMO_ADMIN, role: "admin" }, { id: "u2", ...DEMO_VIEWER, role: "viewer" },
+    { id: "u1", ...DEMO_ADMIN, role: "admin" }, { id: "u2", ...DEMO_VIEWER, role: "viewer" }, { id: "u3", ...DEMO_DEV, role: "developer" },
   ];
   private log: ActivityRow[] = [];
   private note(action: string, target: string, label: string) { this.log.push({ id: this.log.length + 1, at: this.now().toISOString(), actor: this.me?.email ?? "Server", action, target, label }); }
@@ -56,22 +57,44 @@ export class DemoAdminApi implements AdminApi {
 
   private refresh() { for (const k of this.kiosks) k.status = deriveStatus({ lastSeenAt: k.lastSeenAt, reportedStatus: k.reportedStatus, retired: k.retired }, this.now()); }
   private staff() { if (!this.me) throw new Error("forbidden"); }
-  private admin() { if (this.me?.role !== "admin") throw new Error("forbidden"); }
+  private admin() { if (this.me?.role !== "admin" && this.me?.role !== "developer") throw new Error("forbidden"); }
   private pub = (k: K): FleetKiosk => ({ id: k.id, name: k.name, site: k.site, status: k.status, lastSeenAt: k.lastSeenAt, version: k.version, printerOk: k.printerOk, paperLow: k.paperLow, retired: k.retired });
   private newCode() { return Array.from({ length: 8 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join(""); }
   private dayStart() { const d = new Date(this.now()); d.setHours(0, 0, 0, 0); return d; }
 
-  private reloads: Array<{ at: string; images: number }> = [];
-  async allowance(): Promise<Allowance> {
+  private reloads: Array<{ at: string; branch: string; images: number }> = [];
+  private requests: ReloadRequest[] = [];
+  private dev() { if (this.me?.role !== "developer") throw new Error("forbidden"); }
+  async credits(): Promise<BranchCredit[]> {
+    this.staff();
     const month = dayOf(this.now()).slice(0, 7);
-    const used = (await this.usage()).filter((d) => d.day.startsWith(month)).reduce((a, d) => a + d.images, 0);
-    const reloaded = this.reloads.filter((r) => dayOf(new Date(r.at)).startsWith(month)).reduce((a, r) => a + r.images, 0);
-    return { used, monthlyLimit: this.cfg.aiMonthlyLimit, reloaded, allowance: this.cfg.aiMonthlyLimit + reloaded };
+    const branchOf = (id: string) => this.kiosks.find((k) => k.id === id)?.site.trim() || "No branch";
+    const names = new Set(this.kiosks.filter((k) => !k.retired).map((k) => k.site.trim() || "No branch"));
+    this.requests.filter((r) => r.status === "pending").forEach((r) => names.add(r.branch));
+    const lim = this.cfg.aiMonthlyLimit;
+    return [...names].sort().map((branch) => {
+      const used = this.events.filter((e) => dayOf(e.startedAt).startsWith(month) && branchOf(e.kioskId) === branch).length;
+      const reloaded = this.reloads.filter((r) => r.branch === branch && dayOf(new Date(r.at)).startsWith(month)).reduce((a, r) => a + r.images, 0);
+      const q = this.requests.find((r) => r.branch === branch && r.status === "pending");
+      return { branch, kiosks: this.kiosks.filter((k) => !k.retired && (k.site.trim() || "No branch") === branch).length, used, monthlyLimit: lim, reloaded, allowance: lim + reloaded,
+        request: q ? { id: q.id, images: q.images, by: q.by, at: q.at } : null };
+    });
   }
-  async addReload(images: number) {
-    this.admin();
-    if (!Number.isInteger(images) || images < 1 || images > 100000) throw new Error("Reload must be 1 to 100,000 images.");
-    this.reloads.push({ at: this.now().toISOString(), images }); this.note("create", "ai_reloads", `${images} AI images`);
+  async requestReload(branch: string, images: number) {
+    this.admin(); const e = validateReloadImages(images); if (e) throw new Error(e);
+    if (this.requests.some((r) => r.branch === branch && r.status === "pending")) throw new Error("This branch already has a reload request waiting.");
+    this.requests.unshift({ id: `rq${++this.seq}`, branch, images, by: this.me!.email, at: this.now().toISOString(), status: "pending", decidedBy: null, decidedAt: null });
+    this.note("insert", "reload_requests", `${branch}: ${images} AI images (pending)`);
+  }
+  async reloadRequests() { this.dev(); return this.requests.map((r) => ({ ...r })); }
+  async decideReload(id: string, approve: boolean) {
+    this.dev(); const r = this.requests.find((x) => x.id === id && x.status === "pending"); if (!r) throw new Error("not_pending");
+    Object.assign(r, { status: approve ? "approved" : "declined", decidedBy: this.me!.email, decidedAt: this.now().toISOString() });
+    if (approve) this.reloads.push({ at: this.now().toISOString(), branch: r.branch, images: r.images });
+  }
+  async addReload(branch: string, images: number) {
+    this.dev(); const e = validateReloadImages(images); if (e) throw new Error(e);
+    this.reloads.push({ at: this.now().toISOString(), branch, images }); this.note("insert", "ai_reloads", `${branch}: +${images} AI images`);
   }
   async usage(): Promise<UsageDay[]> {
     this.staff();
@@ -203,13 +226,14 @@ export class DemoAdminApi implements AdminApi {
   }
 
   async settings() { this.staff(); return { ...this.cfg }; }
-  async saveSettings(s: Settings) { this.admin(); const e = validateSettings(s); if (e) throw new Error(e); this.cfg = { ...s }; this.note("update", "settings", "kiosk settings"); }
-  async admins() { this.admin(); return this.users.map(({ id, email, role }) => ({ id, email, role })); }
+  async saveSettings(s: Settings) { this.admin(); const e = validateSettings(s); if (e) throw new Error(e); if (s.aiMonthlyLimit !== this.cfg.aiMonthlyLimit && this.me!.role !== "developer") throw new Error("Only the developer can change the monthly AI limit."); this.cfg = { ...s }; this.note("update", "settings", "kiosk settings"); }
+  async admins() { this.admin(); return this.users.filter((u) => u.role !== "developer" || this.me!.role === "developer").map(({ id, email, role }) => ({ id, email, role })); }
+  private guardDev(...roles: Array<Role | undefined>) { if (roles.includes("developer") && this.me!.role !== "developer") throw new Error("Only the developer can do that."); }
   async createAdmin(email: string, password: string, role: Role) {
     this.admin(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email."); if (password.length < 12) throw new Error("Password must be at least 12 characters.");
     if (this.users.some((u) => u.email === email.toLowerCase())) throw new Error("That email already has an account.");
-    this.users.push({ id: `u${++this.seq}`, email: email.toLowerCase(), password, role });
+    this.guardDev(role); this.users.push({ id: `u${++this.seq}`, email: email.toLowerCase(), password, role });
   }
-  async setAdminRole(id: string, role: Role) { this.admin(); if (id === this.me!.id) throw new Error("You can't change your own role."); this.users.find((u) => u.id === id)!.role = role; }
-  async deleteAdmin(id: string) { this.admin(); if (id === this.me!.id) throw new Error("You can't remove yourself."); this.users = this.users.filter((u) => u.id !== id); }
+  async setAdminRole(id: string, role: Role) { this.admin(); if (id === this.me!.id) throw new Error("You can't change your own role."); const u = this.users.find((x) => x.id === id)!; this.guardDev(role, u.role); u.role = role; }
+  async deleteAdmin(id: string) { this.admin(); if (id === this.me!.id) throw new Error("You can't remove yourself."); this.guardDev(this.users.find((u) => u.id === id)?.role); this.users = this.users.filter((u) => u.id !== id); }
 }

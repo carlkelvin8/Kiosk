@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button, ThemeToggle } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
-import { creditLevel } from "../api/types";
+import { creditLevel, type BranchCredit } from "../api/types";
 import { Icon, Modal } from "./ui";
 
 /** Sidebar sections, in the order people use them. */
@@ -23,11 +23,13 @@ const NAV: Array<{ title: string; links: Array<[string, string, ReactNode]> }> =
   ] },
 ];
 
+const DEV_LINK: [string, string, ReactNode] = ["/developer", "Developer", <Icon key="d" d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" />];
+
 const SIDE_KEY = "hairapp-admin-side";
 const readCollapsed = () => { try { return localStorage.getItem(SIDE_KEY) === "collapsed"; } catch { return false; } };
 
 export function Shell() {
-  const { me, api, setMe } = useAuth();
+  const { me, api, setMe, canEdit, isDev } = useAuth();
   const initials = (me?.email ?? "?").slice(0, 2).toUpperCase();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [leaving, setLeaving] = useState(false);
@@ -49,7 +51,7 @@ export function Shell() {
             {NAV.map((group) => (
               <div key={group.title} className="navgroup" role="group" aria-label={group.title}>
                 <span className="navtitle" aria-hidden="true">{group.title}</span>
-                {group.links.filter(([to]) => to !== "/activity" || me?.role === "admin").map(([to, label, icon]) => (
+                {[...group.links, ...(group.title === "System" && isDev ? [DEV_LINK] : [])].filter(([to]) => to !== "/activity" || canEdit).map(([to, label, icon]) => (
                   <NavLink key={to} to={to} end={to === "/"} className="navlink" title={collapsed ? label : undefined}>{icon}<span className="navlabel">{label}</span></NavLink>
                 ))}
               </div>
@@ -58,7 +60,7 @@ export function Shell() {
         </div>
         <div className="me">
           <span className="avatar" aria-hidden="true">{initials}</span>
-          <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "admin" ? "Admin" : "Staff (read only)"}</small></div>
+          <div className="me-text"><span title={me?.email}>{me?.email}</span><small>{me?.role === "developer" ? "Developer" : me?.role === "admin" ? "Admin" : "Staff (read only)"}</small></div>
           <button type="button" className="signout" aria-label="Sign out" title="Sign out" onClick={() => setLeaving(true)}>
             <Icon d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
           </button>
@@ -87,26 +89,54 @@ export function TopBar({ title, subtitle, children }: { title: string; subtitle?
   );
 }
 
-/** Fired after a reload or a settings save so the banner updates at once. */
+/** Fired after a reload, a request or a settings save so the banners update at once. */
 export const CREDITS_CHANGED = "hairapp-credits-changed";
+export const creditsChanged = () => window.dispatchEvent(new Event(CREDITS_CHANGED));
 
-/** Warns every admin page when this month's AI images near the allowance; at 100% the kiosks stop AI previews until a reload. */
-export function CreditBanner() {
+/** Branch credits, refreshed every minute, on page change and right after a reload or request. */
+export function useCredits() {
   const { api } = useAuth();
   const { pathname } = useLocation();
-  const a = useLoad(() => api.allowance(), [api, pathname], 60_000);
-  const { reload } = a;
+  const c = useLoad(() => api.credits(), [api, pathname], 60_000);
+  const { reload } = c;
   useEffect(() => { const on = () => void reload(); window.addEventListener(CREDITS_CHANGED, on); return () => window.removeEventListener(CREDITS_CHANGED, on); }, [reload]);
-  if (!a.data) return null;
-  const { used, allowance } = a.data;
-  const level = creditLevel(used, allowance);
-  if (level === "ok") return null;
-  const out = level === "out";
+  return c;
+}
+
+/**
+ * Warns every admin page when a branch's AI images near its monthly allowance; at 100% that branch's kiosks stop AI previews
+ * until the developer reloads it. The developer also sees the reload requests waiting for them.
+ */
+export function CreditBanner() {
+  const { isDev } = useAuth();
+  const c = useCredits();
+  if (!c.data) return null;
+  const hit = c.data.filter((b) => creditLevel(b.used, b.allowance) !== "ok");
+  const waiting = c.data.filter((b) => b.request);
+  const out = hit.filter((b) => creditLevel(b.used, b.allowance) === "out");
+  const unrequested = hit.filter((b) => !b.request);
+  const label = (b: BranchCredit) => `${b.branch} (${b.used.toLocaleString("en")} of ${b.allowance.toLocaleString("en")})`;
   return (
-    <div className={`creditbanner ${out ? "out" : "low"}`} role="status">
-      <strong>{out ? "AI credits used up: reload needed" : "AI credits running low"}</strong>
-      <span>{used.toLocaleString("en")} of {allowance.toLocaleString("en")} AI images used this month. {out ? "AI previews are paused on every kiosk until credits are reloaded." : `Only ${(allowance - used).toLocaleString("en")} left. Reload credits soon so AI previews keep working.`}</span>
-      <NavLink to="/usage">Reload credits</NavLink>
-    </div>
+    <>
+      {isDev && waiting.length > 0 && (
+        <div className="creditbanner dev" role="status">
+          <strong>{waiting.length === 1 ? "1 reload request waiting" : `${waiting.length} reload requests waiting`}</strong>
+          <span>{waiting.map((b) => `${b.branch}: ${b.request!.images.toLocaleString("en")} images`).join(" · ")}</span>
+          <NavLink to="/developer">Review requests</NavLink>
+        </div>
+      )}
+      {hit.length > 0 && (
+        <div className={`creditbanner ${out.length ? "out" : "low"}`} role="status">
+          <strong>{out.length ? "AI credits used up: reload needed" : "AI credits running low"}</strong>
+          <span>
+            {out.length > 0 && <>AI previews are paused at {out.map(label).join(", ")}. </>}
+            {hit.length > out.length && <>Running low at {hit.filter((b) => !out.includes(b)).map(label).join(", ")}. </>}
+            {isDev ? "Add images on the Developer page." : unrequested.length === 0 ? "Reload requested. Waiting for the developer." : "Request a reload so AI previews keep working."}
+          </span>
+          {!isDev && <NavLink to="/usage">{unrequested.length ? "Request reload" : "See status"}</NavLink>}
+          {isDev && <NavLink to="/developer">Reload</NavLink>}
+        </div>
+      )}
+    </>
   );
 }

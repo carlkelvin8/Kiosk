@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
-import { DEMO_ADMIN, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
+import { DEMO_ADMIN, DEMO_DEV, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
 import { countImages } from "./api/types";
 import { dayOf } from "./api/insights";
 
@@ -13,9 +13,8 @@ describe("image counts", () => {
   });
 });
 
-async function open(who: { email: string; password: string }) {
+async function open(who: { email: string; password: string }, api = new DemoAdminApi()) {
   window.location.hash = "#/";
-  const api = new DemoAdminApi();
   await api.signIn(who.email, who.password);
   render(<App api={api} />);
   const u = userEvent.setup();
@@ -41,15 +40,42 @@ describe("usage page", () => {
   });
 });
 
-describe("monthly AI allowance", () => {
-  it("lets an admin reload credits, which raises this month's allowance", async () => {
+describe("branch AI credits and reloads", () => {
+  it("client asks for a reload; only the developer approves it, which raises that branch's allowance", async () => {
     const api = new DemoAdminApi();
     await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
-    const before = await api.allowance();
-    expect(before.allowance).toBe(before.monthlyLimit);
-    await api.addReload(100);
-    const after = await api.allowance();
-    expect(after.reloaded).toBe(100); expect(after.allowance).toBe(before.monthlyLimit + 100);
-    await expect(api.addReload(0)).rejects.toThrow();
+    const [b] = await api.credits();
+    expect(b.allowance).toBe(b.monthlyLimit); expect(b.request).toBeNull();
+    await api.requestReload(b.branch, 200);
+    await expect(api.requestReload(b.branch, 100)).rejects.toThrow(/already/);
+    await expect(api.reloadRequests()).rejects.toThrow();
+    const req = (await api.credits()).find((x) => x.branch === b.branch)!.request!;
+    await expect(api.decideReload(req.id, true)).rejects.toThrow();
+    await api.signOut();
+    await api.signIn(DEMO_DEV.email, DEMO_DEV.password);
+    expect((await api.reloadRequests()).filter((r) => r.status === "pending")).toHaveLength(1);
+    await api.decideReload(req.id, true);
+    const after = (await api.credits()).find((x) => x.branch === b.branch)!;
+    expect(after.reloaded).toBe(200); expect(after.allowance).toBe(b.monthlyLimit + 200); expect(after.request).toBeNull();
+  });
+  it("clients cannot change the monthly limit or see the developer account", async () => {
+    const api = new DemoAdminApi();
+    await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
+    const s = await api.settings();
+    await expect(api.saveSettings({ ...s, aiMonthlyLimit: 500 })).rejects.toThrow(/developer/);
+    await api.saveSettings({ ...s, idleTimeoutS: 90 });
+    expect((await api.admins()).some((u) => u.role === "developer")).toBe(false);
+  });
+  it("shows a developer page with the waiting request, and a request button for the client", async () => {
+    const api = new DemoAdminApi();
+    await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
+    const [b] = await api.credits();
+    await api.requestReload(b.branch, 100);
+    await api.signOut();
+    await open(DEMO_DEV, api);
+    await userEvent.setup().click(await screen.findByRole("link", { name: "Developer" }));
+    expect(await screen.findByRole("heading", { name: "Reload requests" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Approve and reload" })).toBeInTheDocument();
+    expect(screen.getAllByText(/reload request waiting/).length).toBeGreaterThan(0);
   });
 });

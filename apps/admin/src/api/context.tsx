@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { SupabaseAdminApi } from "./supabase";
 import { DemoAdminApi } from "./demo";
-import type { AdminApi, Profile } from "./types";
+import { canEditRole, type AdminApi, type Profile } from "./types";
 
 export function createApi(): AdminApi {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -9,7 +9,7 @@ export function createApi(): AdminApi {
   return url && key ? new SupabaseAdminApi(url, key) : new DemoAdminApi();
 }
 
-interface Auth { api: AdminApi; me: Profile | null; ready: boolean; canEdit: boolean; setMe(p: Profile | null): void }
+interface Auth { api: AdminApi; me: Profile | null; ready: boolean; canEdit: boolean; isDev: boolean; setMe(p: Profile | null): void }
 const Ctx = createContext<Auth | null>(null);
 export const useAuth = () => { const c = useContext(Ctx); if (!c) throw new Error("no auth"); return c; };
 
@@ -17,7 +17,7 @@ export function AuthProvider({ api, children }: { api: AdminApi; children: React
   const [me, setMe] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => { api.session().then(setMe).catch(() => setMe(null)).finally(() => setReady(true)); }, [api]);
-  return <Ctx.Provider value={{ api, me, ready, canEdit: me?.role === "admin", setMe }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ api, me, ready, canEdit: canEditRole(me?.role), isDev: me?.role === "developer", setMe }}>{children}</Ctx.Provider>;
 }
 
 /** Loads data, refreshes on an interval, exposes reload. Keeps stale data on screen if a refresh fails. */

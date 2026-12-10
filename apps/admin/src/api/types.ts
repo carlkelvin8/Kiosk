@@ -1,4 +1,6 @@
-export type Role = "admin" | "viewer";
+export type Role = "admin" | "viewer" | "developer";
+/** Admins and the developer can change things; staff (viewer) can only look. */
+export const canEditRole = (r: Role | undefined) => r === "admin" || r === "developer";
 export interface Profile { id: string; email: string; role: Role }
 export type FleetStatus = "online" | "updating" | "offline" | "retired";
 export interface FleetKiosk { id: string; name: string; site: string; status: FleetStatus; lastSeenAt: string | null; version: string | null; printerOk: boolean; paperLow: boolean; retired: boolean }
@@ -15,8 +17,13 @@ export interface Settings { idleTimeoutS: number; photoRetentionMin: number; pre
 export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
 export interface UsageDay { day: string; images: number }
-/** This month's AI images (Philippine time): the monthly limit plus reloads is what the kiosks may make. */
-export interface Allowance { used: number; monthlyLimit: number; reloaded: number; allowance: number }
+/** One branch's AI images this month (Philippine time). A branch is a kiosk's site. */
+export interface BranchCredit {
+  branch: string; kiosks: number; used: number; monthlyLimit: number; reloaded: number; allowance: number;
+  /** The open reload request, if the client asked for one. */
+  request: { id: string; images: number; by: string; at: string } | null;
+}
+export interface ReloadRequest { id: string; branch: string; images: number; by: string; at: string; status: "pending" | "approved" | "declined"; decidedBy: string | null; decidedAt: string | null }
 /** Inclusive local days, YYYY-MM-DD. */
 export interface Range { from?: string; to?: string }
 export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
@@ -94,9 +101,16 @@ export interface AdminApi {
   changePassword(next: string): Promise<void>;
 
   usage(): Promise<UsageDay[]>;
-  allowance(): Promise<Allowance>;
-  /** Admins only. Adds images to this month's allowance after credits are reloaded. */
-  addReload(images: number): Promise<void>;
+  /** AI credits per branch this month. */
+  credits(): Promise<BranchCredit[]>;
+  /** Admins: ask the developer to reload a branch. */
+  requestReload(branch: string, images: number): Promise<void>;
+  /** Developer only. */
+  reloadRequests(): Promise<ReloadRequest[]>;
+  /** Developer only: approve (adds the images to the branch now) or decline. */
+  decideReload(id: string, approve: boolean): Promise<void>;
+  /** Developer only: add images to a branch without a request. */
+  addReload(branch: string, images: number): Promise<void>;
 
   settings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;
@@ -104,4 +118,8 @@ export interface AdminApi {
   createAdmin(email: string, password: string, role: Role): Promise<void>;
   setAdminRole(id: string, role: Role): Promise<void>;
   deleteAdmin(id: string): Promise<void>;
+}
+
+export function validateReloadImages(n: number): string | null {
+  return Number.isInteger(n) && n >= 1 && n <= 100000 ? null : "Reload must be 1 to 100,000 images.";
 }

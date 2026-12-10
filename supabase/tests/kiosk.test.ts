@@ -362,6 +362,7 @@ describe("review fixes", () => {
     expect(r.status).toBe(402); expect((await r.json()).error).toBe("monthly_limit");
     expect(calls).toHaveLength(0);
     expect(store.outcomes.at(-1)?.[1]).toBe("monthly_limit");
+    expect(store.leftFor.at(-1)).toBe(K1); // checked for this kiosk's branch
     store.left = 5;
     expect((await go()).status).not.toBe(402);
   });

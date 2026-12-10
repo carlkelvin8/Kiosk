@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Allowance, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, validateReloadImages, type Range, type PreviewStat, type ActivityRow } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -144,13 +144,27 @@ export class SupabaseAdminApi implements AdminApi {
     return days.map((d) => ({ day: d.day, images: d.n }));
   }
 
-  async allowance(): Promise<Allowance> {
-    const r = ((ok(await this.db.rpc("ai_month_status")) as Row[]) ?? [])[0] ?? {};
-    return { used: Number(r.used ?? 0), monthlyLimit: Number(r.monthly_limit ?? 100), reloaded: Number(r.reloaded ?? 0), allowance: Number(r.allowance ?? 100) };
+  async credits(): Promise<BranchCredit[]> {
+    return ((ok(await this.db.rpc("ai_branch_status")) as Row[]) ?? []).map((r) => ({
+      branch: r.branch, kiosks: Number(r.kiosks ?? 0), used: Number(r.used ?? 0), monthlyLimit: Number(r.monthly_limit ?? 100),
+      reloaded: Number(r.reloaded ?? 0), allowance: Number(r.allowance ?? 100),
+      request: r.request_id ? { id: r.request_id, images: Number(r.request_images), by: r.requested_by ?? "", at: r.requested_at } : null,
+    }));
   }
-  async addReload(images: number) {
-    if (!Number.isInteger(images) || images < 1 || images > 100000) throw new Error("Reload must be 1 to 100,000 images.");
-    ok(await this.db.from("ai_reloads").insert({ images }));
+  async requestReload(branch: string, images: number) {
+    const e = validateReloadImages(images); if (e) throw new Error(e);
+    const r = await this.db.from("reload_requests").insert({ branch, images });
+    if (r.error) throw new Error(r.error.code === "23505" ? "This branch already has a reload request waiting." : "Could not send the request.");
+  }
+  async reloadRequests(): Promise<ReloadRequest[]> {
+    return (ok(await this.db.from("reload_requests").select("*").order("created_at", { ascending: false }).limit(200)) as Row[]).map((r) => ({
+      id: r.id, branch: r.branch, images: r.images, by: r.requested_by, at: r.created_at, status: r.status, decidedBy: r.decided_by, decidedAt: r.decided_at,
+    }));
+  }
+  async decideReload(id: string, approve: boolean) { ok(await this.db.rpc("decide_reload", { p_id: id, p_approve: approve })); }
+  async addReload(branch: string, images: number) {
+    const e = validateReloadImages(images); if (e) throw new Error(e);
+    ok(await this.db.from("ai_reloads").insert({ branch, images }));
   }
   async settings(): Promise<Settings> {
     const m = Object.fromEntries((ok(await this.db.from("settings").select("key, value")) as Row[]).map((r) => [r.key, r.value]));

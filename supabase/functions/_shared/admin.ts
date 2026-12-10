@@ -3,7 +3,7 @@ import type { Env } from "./types.ts";
 
 export interface AdminStore {
   userFromToken(token: string): Promise<{ id: string } | null>;
-  roleOf(userId: string): Promise<"admin" | "viewer" | null>;
+  roleOf(userId: string): Promise<"admin" | "viewer" | "developer" | null>;
   createUser(email: string, password: string): Promise<{ id: string } | { error: string }>;
   addAdmin(id: string, email: string, role: "admin" | "viewer"): Promise<void>;
   deleteUser(id: string): Promise<void>;
@@ -23,7 +23,8 @@ export async function handleAdmin(req: Request, ctx: AdminCtx): Promise<Response
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const user = token ? await ctx.store.userFromToken(token) : null;
     if (!user) throw new HttpError(401, "unauthorized");
-    if ((await ctx.store.roleOf(user.id)) !== "admin") throw new HttpError(403, "forbidden");
+    const myRole = await ctx.store.roleOf(user.id);
+    if (myRole !== "admin" && myRole !== "developer") throw new HttpError(403, "forbidden");
 
     const b = await readJson(req);
     if (b.action === "create") {
@@ -40,7 +41,9 @@ export async function handleAdmin(req: Request, ctx: AdminCtx): Promise<Response
     if (b.action === "delete") {
       const id = str(b.id, 36);
       if (id === user.id) throw new HttpError(400, "cannot_delete_self");
-      if ((await ctx.store.roleOf(id)) === "admin" && (await ctx.store.adminCount()) <= 1) throw new HttpError(400, "last_admin");
+      const target = await ctx.store.roleOf(id);
+      if (target === "developer" && myRole !== "developer") throw new HttpError(403, "forbidden"); // clients cannot remove the developer
+      if (target === "admin" && (await ctx.store.adminCount()) <= 1) throw new HttpError(400, "last_admin");
       await ctx.store.deleteUser(id);
       return json({ ok: true }, 200, cors);
     }

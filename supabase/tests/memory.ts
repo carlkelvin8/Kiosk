@@ -43,7 +43,8 @@ export class MemoryStore implements Store {
   outcomes: Array<[string, string]> = [];
   async recordPreview(kioskId: string, outcome: string) { this.outcomes.push([kioskId, outcome]); }
   left = Infinity;
-  async monthLeft() { return this.left; }
+  leftFor: string[] = [];
+  async monthLeft(kioskId: string) { this.leftFor.push(kioskId); return this.left; }
   async usePreview(kioskId: string, cap: number) {
     const n = this.usage.get(kioskId) ?? 0;
     if (n >= cap) return false;

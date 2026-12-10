@@ -3,8 +3,8 @@ import { handleAdmin, type AdminStore } from "../functions/_shared/admin.ts";
 
 const ORIGIN = "https://admin.example.com";
 function setup() {
-  const roles = new Map<string, "admin" | "viewer">([["u-admin", "admin"], ["u-viewer", "viewer"], ["u-other", "admin"]]);
-  const tokens = new Map([["tok-admin", "u-admin"], ["tok-viewer", "u-viewer"]]);
+  const roles = new Map<string, "admin" | "viewer" | "developer">([["u-admin", "admin"], ["u-viewer", "viewer"], ["u-other", "admin"], ["u-dev", "developer"]]);
+  const tokens = new Map([["tok-admin", "u-admin"], ["tok-viewer", "u-viewer"], ["tok-dev", "u-dev"]]);
   const created: string[] = []; const deleted: string[] = [];
   const store: AdminStore = {
     userFromToken: async (t) => (tokens.has(t) ? { id: tokens.get(t)! } : null),
@@ -19,6 +19,16 @@ function setup() {
   return { call, roles, created, deleted };
 }
 const good = { action: "create", email: "New@Staff.test", password: "a-long-enough-pass", role: "viewer" };
+
+describe("developer account", () => {
+  it("a client admin cannot remove the developer; the developer can manage users", async () => {
+    const { call, roles } = setup();
+    expect((await call({ action: "delete", id: "u-dev" }, "tok-admin")).status).toBe(403);
+    expect(roles.get("u-dev")).toBe("developer");
+    expect((await call(good, "tok-dev")).status).toBe(201);
+    expect((await call({ action: "create", email: "x@y.test", password: "a-long-enough-pass", role: "developer" }, "tok-admin")).status).toBe(400);
+  });
+});
 
 describe("admin user management", () => {
   it("only signed-in admins may act", async () => {
