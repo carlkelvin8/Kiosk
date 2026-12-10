@@ -1,5 +1,5 @@
-import { useCallback, useState, type ReactNode } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button, ThemeToggle } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { creditLevel } from "../api/types";
@@ -87,10 +87,16 @@ export function TopBar({ title, subtitle, children }: { title: string; subtitle?
   );
 }
 
+/** Fired after a reload or a settings save so the banner updates at once. */
+export const CREDITS_CHANGED = "hairapp-credits-changed";
+
 /** Warns every admin page when this month's AI images near the allowance; at 100% the kiosks stop AI previews until a reload. */
 export function CreditBanner() {
   const { api } = useAuth();
-  const a = useLoad(() => api.allowance(), [api], 60_000);
+  const { pathname } = useLocation();
+  const a = useLoad(() => api.allowance(), [api, pathname], 60_000);
+  const { reload } = a;
+  useEffect(() => { const on = () => void reload(); window.addEventListener(CREDITS_CHANGED, on); return () => window.removeEventListener(CREDITS_CHANGED, on); }, [reload]);
   if (!a.data) return null;
   const { used, allowance } = a.data;
   const level = creditLevel(used, allowance);

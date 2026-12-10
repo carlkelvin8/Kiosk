@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
 import { validateSettings, type Role, type Settings as S } from "../api/types";
-import { TopBar } from "../components/Shell";
+import { CREDITS_CHANGED, TopBar } from "../components/Shell";
 import { ErrorNote, Field, Modal, useAction } from "../components/ui";
 
 const SECTIONS = [["set-kiosk", "Kiosk sessions"], ["set-privacy", "Privacy"], ["set-look", "Welcome screen"], ["pw-h", "My password"], ["users-h", "Dashboard users"], ["sample-h", "Sample data"]] as const;
@@ -52,7 +52,7 @@ export function Settings() {
   const sample = canEdit && stats.data?.isSample;
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const save = (e: FormEvent) => { e.preventDefault(); if (v && !err) void run(async () => { await api.saveSettings(v); setDraft(null); await cfg.reload(); }, "Settings saved"); };
+  const save = (e: FormEvent) => { e.preventDefault(); if (v && !err) void run(async () => { await api.saveSettings(v); setDraft(null); await cfg.reload(); window.dispatchEvent(new Event(CREDITS_CHANGED)); }, "Settings saved"); };
   return (
     <>
       <TopBar title="Settings" subtitle="Kiosk behavior, privacy retention and who can sign in." />

@@ -5,7 +5,7 @@ import { dayLabels, daysAgo, downloadCsv, previewSummary, toCsv } from "../api/i
 import { countImages, creditLevel } from "../api/types";
 import { AreaChart, SegmentBar, StatTile } from "../components/charts";
 import { Pager, usePaged } from "../components/Pager";
-import { TopBar } from "../components/Shell";
+import { CREDITS_CHANGED, TopBar } from "../components/Shell";
 import { Empty, ErrorNote, useAction } from "../components/ui";
 
 export function Usage() {
@@ -47,7 +47,7 @@ export function Usage() {
             <div className="allowbar" data-level={level} role="progressbar" aria-label="AI images used this month" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={used}><i style={{ width: `${pct}%` }} /></div>
             <p><strong>{used.toLocaleString("en")} of {allowance.toLocaleString("en")}</strong> used · {left.toLocaleString("en")} left</p>
             {canEdit && (
-              <form className="btnrow" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api.addReload(n); await al.reload(); }, `Added ${n.toLocaleString("en")} AI images`); }}>
+              <form className="btnrow" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api.addReload(n); await al.reload(); window.dispatchEvent(new Event(CREDITS_CHANGED)); }, `Added ${n.toLocaleString("en")} AI images`); }}>
                 <label className="reloadfield">Reload images <input inputMode="numeric" value={reload} onChange={(e) => setReload(e.target.value)} aria-label="Images to add" /></label>
                 <Button auto disabled={busy || !Number.isInteger(n) || n < 1 || n > 100000}>Reload credits</Button>
               </form>
