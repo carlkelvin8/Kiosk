@@ -42,6 +42,8 @@ export class MemoryStore implements Store {
   async ackCommands(kioskId: string, ids: string[]) { this.commands.filter((c) => c.kioskId === kioskId && ids.includes(c.id)).forEach((c) => (c.acked = true)); }
   outcomes: Array<[string, string]> = [];
   async recordPreview(kioskId: string, outcome: string) { this.outcomes.push([kioskId, outcome]); }
+  left = Infinity;
+  async monthLeft() { return this.left; }
   async usePreview(kioskId: string, cap: number) {
     const n = this.usage.get(kioskId) ?? 0;
     if (n >= cap) return false;

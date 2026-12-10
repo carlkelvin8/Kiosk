@@ -40,3 +40,16 @@ describe("usage page", () => {
     }
   });
 });
+
+describe("monthly AI allowance", () => {
+  it("lets an admin reload credits, which raises this month's allowance", async () => {
+    const api = new DemoAdminApi();
+    await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
+    const before = await api.allowance();
+    expect(before.allowance).toBe(before.monthlyLimit);
+    await api.addReload(100);
+    const after = await api.allowance();
+    expect(after.reloaded).toBe(100); expect(after.allowance).toBe(before.monthlyLimit + 100);
+    await expect(api.addReload(0)).rejects.toThrow();
+  });
+});

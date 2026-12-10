@@ -96,9 +96,10 @@ export function SessionProvider({ deps, children }: { deps: Deps; children: Reac
       if (prevPreview.current) URL.revokeObjectURL(prevPreview.current); // free the superseded preview now
       prevPreview.current = url;
       setState((s) => ({ ...s, previewUrl: url, previewStatus: "ready", shareUrl: null }));
-    } catch {
+    } catch (e) {
       if (id !== gen.current) return;
-      setState((s) => ({ ...s, previewStatus: navigator.onLine ? "error" : "unavailable" }));
+      const outOfCredits = (e as { status?: number } | null)?.status === 402; // monthly AI allowance used up: retrying won't help
+      setState((s) => ({ ...s, previewStatus: outOfCredits || !navigator.onLine ? "unavailable" : "error" }));
     }
   }, [deps.provider]);
 

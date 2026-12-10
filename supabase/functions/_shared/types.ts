@@ -19,6 +19,8 @@ export interface Store {
   /** Pending commands, including ones delivered but never acknowledged for over a minute (a lost response must not lose a command). */
   takeCommands(kioskId: string, at: Date): Promise<Array<{ id: string; type: string }>>;
   ackCommands(kioskId: string, ids: string[], at: Date): Promise<void>;
+  /** AI images still allowed this month (monthly allowance plus reloads, minus images made). */
+  monthLeft(): Promise<number>;
   /** Counts one preview against today's per-kiosk cap. False when the cap is already reached. */
   usePreview(kioskId: string, cap: number): Promise<boolean>;
   /** Adds one preview result ("ok" or an error code) to today's totals for the kiosk. */

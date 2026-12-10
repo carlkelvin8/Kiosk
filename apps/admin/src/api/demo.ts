@@ -1,4 +1,4 @@
-import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Allowance, type Range, type PreviewStat, type ActivityRow } from "./types";
 import { dayOf } from "./insights";
 
 const NAMES: Array<[string, import("./types").Category]> = [
@@ -61,6 +61,18 @@ export class DemoAdminApi implements AdminApi {
   private newCode() { return Array.from({ length: 8 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join(""); }
   private dayStart() { const d = new Date(this.now()); d.setHours(0, 0, 0, 0); return d; }
 
+  private reloads: Array<{ at: string; images: number }> = [];
+  async allowance(): Promise<Allowance> {
+    const month = dayOf(this.now()).slice(0, 7);
+    const used = (await this.usage()).filter((d) => d.day.startsWith(month)).reduce((a, d) => a + d.images, 0);
+    const reloaded = this.reloads.filter((r) => dayOf(new Date(r.at)).startsWith(month)).reduce((a, r) => a + r.images, 0);
+    return { used, monthlyLimit: this.cfg.aiMonthlyLimit, reloaded, allowance: this.cfg.aiMonthlyLimit + reloaded };
+  }
+  async addReload(images: number) {
+    this.admin();
+    if (!Number.isInteger(images) || images < 1 || images > 100000) throw new Error("Reload must be 1 to 100,000 images.");
+    this.reloads.push({ at: this.now().toISOString(), images }); this.note("create", "ai_reloads", `${images} AI images`);
+  }
   async usage(): Promise<UsageDay[]> {
     this.staff();
     const per = new Map<string, number>();

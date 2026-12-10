@@ -55,7 +55,7 @@ export function takeaway(rows: SessionRow[]) {
 export const OUTCOME_LABEL: Record<string, string> = {
   ok: "Success", provider_timeout: "AI took too long", provider_failed: "AI service error", provider_busy: "AI service busy",
   provider_auth: "API key rejected", provider_no_credit: "Out of AI credits", no_image: "Photo refused or no face found",
-  daily_limit: "Kiosk hit its daily limit", server_error: "Server error",
+  daily_limit: "Kiosk hit its daily limit", monthly_limit: "Monthly AI images used up", server_error: "Server error",
 };
 
 export function previewSummary(stats: PreviewStat[]) {

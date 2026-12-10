@@ -74,6 +74,10 @@ export class SupabaseStore implements Store {
     if (!ids.length) return;
     must(await this.db.from("kiosk_commands").update({ acked_at: at.toISOString() }).eq("kiosk_id", kioskId).in("id", ids));
   }
+  async monthLeft() {
+    const rows = must(await this.db.rpc("ai_month_status")) as Array<{ used: number; allowance: number }>;
+    const r = rows?.[0]; return r ? r.allowance - r.used : Infinity;
+  }
   async usePreview(kioskId: string, cap: number) {
     return must(await this.db.rpc("bump_preview_usage", { p_kiosk: kioskId, p_cap: cap })) as boolean;
   }

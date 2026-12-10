@@ -452,6 +452,8 @@ async function preview(req: Request, kioskId: string, ctx: Ctx) {
   if (!styleName) throw new HttpError(404, "unknown_style");
   // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
   const outcome = (code: string) => ctx.store.recordPreview(kioskId, code).catch((e) => console.error("outcome not recorded", (e as Error).message));
+  // Monthly allowance: once the month's AI images are used up, nothing more is paid for until an admin reloads.
+  if ((await ctx.store.monthLeft()) <= 0) { await outcome("monthly_limit"); throw new HttpError(402, "monthly_limit"); }
   if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) { await outcome("daily_limit"); throw new HttpError(429, "daily_limit"); }
   try {
     const res = await generate(ctx, provider, { bytes, type, styleName, styleId, colorHex, colorName });

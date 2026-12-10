@@ -354,6 +354,17 @@ describe("review fixes", () => {
     expect(codes.slice(0, 2).every((c) => c !== 429)).toBe(true); expect(codes[2]).toBe(429); // upstream failures are billed attempts too
     expect(calls).toHaveLength(2); // the third never reached the provider
   });
+  it("stops previews once the monthly AI allowance is used up, until a reload", async () => {
+    const { ctx, auth, store, calls } = await paired({ previewKey: "k" });
+    store.left = 0;
+    const go = () => handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE, colorHex: "#8E2A4D" }), headers: auth }), ctx);
+    const r = await go();
+    expect(r.status).toBe(402); expect((await r.json()).error).toBe("monthly_limit");
+    expect(calls).toHaveLength(0);
+    expect(store.outcomes.at(-1)?.[1]).toBe("monthly_limit");
+    store.left = 5;
+    expect((await go()).status).not.toBe(402);
+  });
   it("a heartbeat also sweeps expired phone-link files", async () => {
     const { ctx, auth, store, blobs } = await paired();
     await blobs.put("k/x.jpg", JPEG, "image/jpeg");

@@ -370,3 +370,6 @@ input:disabled, select:disabled { opacity: .6; }
 .creditbanner.out { border-color: #d94b4b; background: color-mix(in srgb, #d94b4b 16%, var(--surface)); }
 .creditbanner span { flex: 1 1 320px; color: var(--muted); }
 .creditbanner a { font-weight: 600; color: var(--accent); }
+.allowbar { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; } .allowbar i { display: block; height: 100%; background: var(--ok); border-radius: 6px; }
+.allowbar[data-level="low"] i { background: var(--warn); } .allowbar[data-level="out"] i { background: #d94b4b; }
+.reloadfield { display: flex; align-items: center; gap: 10px; font-weight: 600; } .reloadfield input { width: 110px; }

@@ -15,6 +15,8 @@ export interface Settings { idleTimeoutS: number; photoRetentionMin: number; pre
 export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
 export interface UsageDay { day: string; images: number }
+/** This month's AI images (Philippine time): the monthly limit plus reloads is what the kiosks may make. */
+export interface Allowance { used: number; monthlyLimit: number; reloaded: number; allowance: number }
 /** Inclusive local days, YYYY-MM-DD. */
 export interface Range { from?: string; to?: string }
 export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
@@ -92,6 +94,9 @@ export interface AdminApi {
   changePassword(next: string): Promise<void>;
 
   usage(): Promise<UsageDay[]>;
+  allowance(): Promise<Allowance>;
+  /** Admins only. Adds images to this month's allowance after credits are reloaded. */
+  addReload(images: number): Promise<void>;
 
   settings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;

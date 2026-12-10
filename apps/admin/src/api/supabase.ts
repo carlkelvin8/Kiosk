@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type Allowance, type Range, type PreviewStat, type ActivityRow } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -144,6 +144,14 @@ export class SupabaseAdminApi implements AdminApi {
     return days.map((d) => ({ day: d.day, images: d.n }));
   }
 
+  async allowance(): Promise<Allowance> {
+    const r = ((ok(await this.db.rpc("ai_month_status")) as Row[]) ?? [])[0] ?? {};
+    return { used: Number(r.used ?? 0), monthlyLimit: Number(r.monthly_limit ?? 100), reloaded: Number(r.reloaded ?? 0), allowance: Number(r.allowance ?? 100) };
+  }
+  async addReload(images: number) {
+    if (!Number.isInteger(images) || images < 1 || images > 100000) throw new Error("Reload must be 1 to 100,000 images.");
+    ok(await this.db.from("ai_reloads").insert({ images }));
+  }
   async settings(): Promise<Settings> {
     const m = Object.fromEntries((ok(await this.db.from("settings").select("key, value")) as Row[]).map((r) => [r.key, r.value]));
     return { idleTimeoutS: Number(m.idle_timeout_s ?? 60), photoRetentionMin: Number(m.photo_retention_min ?? 15), previewDailyCap: Number(m.preview_daily_cap ?? 300), aiMonthlyLimit: Number(m.ai_monthly_limit ?? 100), defaultLanguage: m.default_language === "fil" ? "fil" : "en", defaultTheme: m.default_theme === "light" ? "light" : "dark" };
