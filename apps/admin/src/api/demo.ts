@@ -25,7 +25,7 @@ export class DemoAdminApi implements AdminApi {
   private me: Profile | null = null;
   private kiosks: K[] = []; private styleList: Array<Style> = []; private events: S[] = [];
   private off = new Map<string, Set<string>>(); // styleId -> kiosks it is disabled on
-  private cfg: Settings = { idleTimeoutS: 60, photoRetentionMin: 15, previewDailyCap: 300, defaultLanguage: "en", defaultTheme: "dark" };
+  private cfg: Settings = { idleTimeoutS: 60, photoRetentionMin: 15, previewDailyCap: 300, aiMonthlyLimit: 100, defaultLanguage: "en", defaultTheme: "dark" };
   private users: Array<AdminUser & { password: string }> = [
     { id: "u1", ...DEMO_ADMIN, role: "admin" }, { id: "u2", ...DEMO_VIEWER, role: "viewer" },
   ];

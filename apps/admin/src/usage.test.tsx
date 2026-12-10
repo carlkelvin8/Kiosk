@@ -30,12 +30,12 @@ describe("days", () => {
 });
 
 describe("usage page", () => {
-  it("shows usage only, with nothing about money, to admins and staff", async () => {
+  it("shows usage only, with no dollar amounts, to admins and staff", async () => {
     for (const who of [DEMO_ADMIN, DEMO_VIEWER]) {
       await open(who);
       expect(await screen.findByText("Images generated")).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Daily generations" })).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/\$|credit|budget|reload|price|cost|spent/i);
+      expect(document.body.textContent).not.toMatch(/\$|budget|price|cost|spent/i);
       cleanup();
     }
   });

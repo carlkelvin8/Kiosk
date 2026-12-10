@@ -1,7 +1,9 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Button, ThemeToggle } from "@hairapp/ui";
-import { useAuth } from "../api/context";
+import { useAuth, useLoad } from "../api/context";
+import { daysAgo } from "../api/insights";
+import { countImages, creditLevel } from "../api/types";
 import { Icon, Modal } from "./ui";
 
 /** Sidebar sections, in the order people use them. */
@@ -63,7 +65,7 @@ export function Shell() {
           </button>
         </div>
       </aside>
-      <main className="main"><Outlet /></main>
+      <main className="main"><CreditBanner /><Outlet /></main>
       {leaving && (
         <Modal title="Sign out?" onClose={stay}>
           <p>You are signed in as <strong>{me?.email}</strong>. You will need your password to get back in.</p>
@@ -82,6 +84,26 @@ export function TopBar({ title, subtitle, children }: { title: string; subtitle?
     <div className="top">
       <div><h1>{title}</h1>{subtitle && <p className="sub">{subtitle}</p>}</div>
       <div className="actions">{children}<ThemeToggle /></div>
+    </div>
+  );
+}
+
+/** Warns every admin page when this month's AI images near the monthly allowance, so credits get reloaded before the AI feature stops. */
+export function CreditBanner() {
+  const { api } = useAuth();
+  const usage = useLoad(() => api.usage(), [api], 60_000);
+  const cfg = useLoad(() => api.settings(), [api], 60_000);
+  if (!usage.data || !cfg.data) return null;
+  const used = countImages(usage.data, daysAgo(0)).month, limit = cfg.data.aiMonthlyLimit;
+  const level = creditLevel(used, limit);
+  if (level === "ok") return null;
+  const out = level === "out";
+  return (
+    <div className={`creditbanner ${out ? "out" : "low"}`} role="status">
+      <strong>{out ? "AI credits may be used up" : "AI credits running low"}</strong>
+      <span>{used.toLocaleString("en")} of {limit.toLocaleString("en")} AI images used this month. {out ? "Reload your OpenAI credits now, or AI previews on the kiosks will stop working." : "Reload your OpenAI credits soon so the AI preview keeps working."}</span>
+      <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noreferrer">Reload credits</a>
+      <NavLink to="/usage">See usage</NavLink>
     </div>
   );
 }

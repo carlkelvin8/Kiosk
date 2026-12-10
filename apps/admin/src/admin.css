@@ -365,3 +365,8 @@ input:disabled, select:disabled { opacity: .6; }
 .side .brandtext strong { font-size: 19px; white-space: normal; line-height: 1.2; text-wrap: balance; }
 @media (min-width: 721px) { .shell[data-side="collapsed"] .side .brandrow img { width: 52px; height: 52px; } }
 .login-brand { font-size: 22px; gap: 14px; } .login-brand img { border-radius: 16px; }
+
+.creditbanner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: var(--text); font-size: 15px; }
+.creditbanner.out { border-color: #d94b4b; background: color-mix(in srgb, #d94b4b 16%, var(--surface)); }
+.creditbanner span { flex: 1 1 320px; color: var(--muted); }
+.creditbanner a { font-weight: 600; color: var(--accent); }

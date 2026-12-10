@@ -61,6 +61,7 @@ export function Settings() {
         <div className="kpis setglance" aria-label="Current kiosk settings">
           <Glance label="Kiosk resets after" value={`${cfg.data.idleTimeoutS}s`} note="without a touch" />
           <Glance label="AI previews per kiosk" value={cfg.data.previewDailyCap.toLocaleString("en")} note="each day, at most" />
+          <Glance label="AI images per month" value={cfg.data.aiMonthlyLimit.toLocaleString("en")} note="warns at 80%" />
           <Glance label="Phone links last" value={`${cfg.data.photoRetentionMin} min`} note="then the image is deleted" />
           <Glance label="Welcome screen" value={cfg.data.defaultLanguage === "fil" ? "Filipino" : "English"} note={`${cfg.data.defaultTheme === "dark" ? "Dark" : "Light"} theme`} />
         </div>
@@ -83,6 +84,10 @@ export function Settings() {
                   <Field label="AI previews per kiosk per day" unit="/ day" hint="Each preview is a paid AI call. When a kiosk reaches this number it stops making previews until tomorrow. 10 to 5000."
                     extra={<Presets values={[100, 300, 500]} unit="" current={v.previewDailyCap} disabled={!canEdit} onPick={(n) => set({ previewDailyCap: n })} />}>
                     <input inputMode="numeric" disabled={!canEdit} value={showVal(v.previewDailyCap)} onChange={(e) => set({ previewDailyCap: num(e.target.value) })} />
+                  </Field>
+                  <Field label="AI images per month (credit allowance)" unit="/ month" hint="How many AI images your OpenAI credits can cover each month. The dashboard warns at 80% and again at 100% so you can reload credits. 10 to 1,000,000."
+                    extra={<Presets values={[100, 500, 1000]} unit="" current={v.aiMonthlyLimit} disabled={!canEdit} onPick={(n) => set({ aiMonthlyLimit: n })} />}>
+                    <input inputMode="numeric" disabled={!canEdit} value={showVal(v.aiMonthlyLimit)} onChange={(e) => set({ aiMonthlyLimit: num(e.target.value) })} />
                   </Field>
                 </div>
               </SetCard>

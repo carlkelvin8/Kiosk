@@ -146,12 +146,12 @@ export class SupabaseAdminApi implements AdminApi {
 
   async settings(): Promise<Settings> {
     const m = Object.fromEntries((ok(await this.db.from("settings").select("key, value")) as Row[]).map((r) => [r.key, r.value]));
-    return { idleTimeoutS: Number(m.idle_timeout_s ?? 60), photoRetentionMin: Number(m.photo_retention_min ?? 15), previewDailyCap: Number(m.preview_daily_cap ?? 300), defaultLanguage: m.default_language === "fil" ? "fil" : "en", defaultTheme: m.default_theme === "light" ? "light" : "dark" };
+    return { idleTimeoutS: Number(m.idle_timeout_s ?? 60), photoRetentionMin: Number(m.photo_retention_min ?? 15), previewDailyCap: Number(m.preview_daily_cap ?? 300), aiMonthlyLimit: Number(m.ai_monthly_limit ?? 100), defaultLanguage: m.default_language === "fil" ? "fil" : "en", defaultTheme: m.default_theme === "light" ? "light" : "dark" };
   }
   async saveSettings(s: Settings) {
     const e = validateSettings(s); if (e) throw new Error(e);
     ok(await this.db.from("settings").upsert([
-      { key: "idle_timeout_s", value: String(s.idleTimeoutS) }, { key: "photo_retention_min", value: String(s.photoRetentionMin) }, { key: "preview_daily_cap", value: String(s.previewDailyCap) },
+      { key: "idle_timeout_s", value: String(s.idleTimeoutS) }, { key: "photo_retention_min", value: String(s.photoRetentionMin) }, { key: "preview_daily_cap", value: String(s.previewDailyCap) }, { key: "ai_monthly_limit", value: String(s.aiMonthlyLimit) },
       { key: "default_language", value: s.defaultLanguage }, { key: "default_theme", value: s.defaultTheme },
     ]));
   }

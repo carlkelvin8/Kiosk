@@ -11,7 +11,7 @@ export type Category = "MEN" | "WOMEN" | "UNISEX";
 export interface Style { id: string; slug: string; name: string; category: Category; thumbnailUrl: string | null; enabled: boolean; sortOrder: number; length: string | null; texture: string | null }
 export interface StyleInput { id?: string; name: string; category: Category; enabled: boolean; thumbnailUrl?: string | null; length?: string | null; texture?: string | null }
 export interface SessionRow { id: string; kioskName: string; startedAt: string; durationS: number | null; styleName: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
-export interface Settings { idleTimeoutS: number; photoRetentionMin: number; previewDailyCap: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
+export interface Settings { idleTimeoutS: number; photoRetentionMin: number; previewDailyCap: number; aiMonthlyLimit: number; defaultLanguage: "en" | "fil"; defaultTheme: "dark" | "light" }
 export interface AdminUser { id: string; email: string; role: Role }
 export interface HeartbeatRow { at: string; version: string | null; status: string; uptimeS: number }
 export interface UsageDay { day: string; images: number }
@@ -34,6 +34,7 @@ export const needsAttention = (k: FleetKiosk) => k.status === "offline" || k.pap
 export function validateSettings(s: Settings): string | null {
   if (!Number.isInteger(s.idleTimeoutS) || s.idleTimeoutS < 15 || s.idleTimeoutS > 600) return "Idle timeout must be 15 to 600 seconds.";
   if (!Number.isInteger(s.previewDailyCap) || s.previewDailyCap < 10 || s.previewDailyCap > 5000) return "Daily previews per kiosk must be 10 to 5000.";
+  if (!Number.isInteger(s.aiMonthlyLimit) || s.aiMonthlyLimit < 10 || s.aiMonthlyLimit > 1000000) return "Monthly AI images must be 10 to 1,000,000.";
   if (!Number.isInteger(s.photoRetentionMin) || s.photoRetentionMin < 5 || s.photoRetentionMin > 60) return "Phone link retention must be 5 to 60 minutes.";
   return null;
 }
@@ -42,6 +43,13 @@ export function validateSettings(s: Settings): string | null {
 export function countImages(days: UsageDay[], today: string) {
   const sum = (list: UsageDay[]) => list.reduce((a, d) => a + d.images, 0);
   return { today: sum(days.filter((d) => d.day === today)), month: sum(days.filter((d) => d.day.startsWith(today.slice(0, 7)))), total: sum(days) };
+}
+
+/** How close this month's AI images are to the monthly allowance: "low" from 80%, "out" at 100%. */
+export const CREDIT_WARN_AT = 0.8;
+export function creditLevel(used: number, limit: number): "ok" | "low" | "out" {
+  if (!(limit > 0)) return "ok";
+  return used >= limit ? "out" : used >= limit * CREDIT_WARN_AT ? "low" : "ok";
 }
 
 /** Everything the dashboard needs. Real: Supabase. Demo: in-memory (used without a backend and in tests). */
