@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, validateReloadImages, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type DayCount, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Overview, type Popular, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, type ReloadPayment, validateReloadImages, validateReloadPayment, type Range, type PreviewStat, type ActivityRow } from "./types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 function ok<T>(r: { data: T; error: { message: string } | null }): T {
@@ -151,14 +151,16 @@ export class SupabaseAdminApi implements AdminApi {
       request: r.request_id ? { id: r.request_id, images: Number(r.request_images), by: r.requested_by ?? "", at: r.requested_at } : null,
     }));
   }
-  async requestReload(branch: string, images: number) {
-    const e = validateReloadImages(images); if (e) throw new Error(e);
-    const r = await this.db.from("reload_requests").insert({ branch, images });
+  async requestReload(branch: string, images: number, pay: ReloadPayment) {
+    const e = validateReloadImages(images) ?? validateReloadPayment(pay); if (e) throw new Error(e);
+    const r = await this.db.from("reload_requests").insert({ branch, images, pay_reference: pay.reference.replace(/\s/g, ""), pay_amount: pay.amount,
+      bill_name: pay.billName.trim(), bill_tin: pay.billTin.trim(), bill_address: pay.billAddress.trim(), bill_email: pay.billEmail.trim() });
     if (r.error) throw new Error(r.error.code === "23505" ? "This branch already has a reload request waiting." : "Could not send the request.");
   }
   async reloadRequests(): Promise<ReloadRequest[]> {
     return (ok(await this.db.from("reload_requests").select("*").order("created_at", { ascending: false }).limit(200)) as Row[]).map((r) => ({
       id: r.id, branch: r.branch, images: r.images, by: r.requested_by, at: r.created_at, status: r.status, decidedBy: r.decided_by, decidedAt: r.decided_at,
+      pay: r.pay_reference ? { reference: r.pay_reference, amount: Number(r.pay_amount ?? 0), billName: r.bill_name ?? "", billTin: r.bill_tin ?? "", billAddress: r.bill_address ?? "", billEmail: r.bill_email ?? "" } : null,
     }));
   }
   async decideReload(id: string, approve: boolean) { ok(await this.db.rpc("decide_reload", { p_id: id, p_approve: approve })); }

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth } from "../api/context";
-import { creditLevel, type BranchCredit } from "../api/types";
+import { creditLevel, validateReloadPayment, type BranchCredit, type ReloadPayment } from "../api/types";
 import { creditsChanged, useCredits } from "./Shell";
-import { Empty, ErrorNote, useAction } from "./ui";
+import { Empty, ErrorNote, Field, Modal, useAction } from "./ui";
 
 const STATUS = { ok: "OK", low: "Running low", out: "Used up: AI paused" } as const;
 const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -20,7 +20,7 @@ export function BranchCredits() {
   const c = useCredits();
   const { run, busy } = useAction();
   const [amount, setAmount] = useState<Record<string, number>>({});
-  const ask = (b: BranchCredit) => { const n = amount[b.branch] ?? 100; void run(async () => { await api.requestReload(b.branch, n); creditsChanged(); }, `Reload requested for ${b.branch}. The developer has been notified.`); };
+  const [paying, setPaying] = useState<BranchCredit | null>(null);
   const lim = c.data?.[0]?.monthlyLimit;
   return (
     <section className="card" aria-labelledby="allow-h" id="reload">
@@ -42,13 +42,50 @@ export function BranchCredits() {
                     <select aria-label={`Images to request for ${b.branch}`} value={amount[b.branch] ?? 100} onChange={(e) => setAmount({ ...amount, [b.branch]: Number(e.target.value) })}>
                       {[100, 200, 500, 1000].map((n) => <option key={n} value={n}>{n} images</option>)}
                     </select>
-                    <Button auto variant={level === "ok" ? "secondary" : "primary"} disabled={busy} onClick={() => ask(b)}>Request reload</Button>
+                    <Button auto variant={level === "ok" ? "secondary" : "primary"} disabled={busy} onClick={() => setPaying(b)}>Request reload</Button>
                   </div>
                 )}</td>}
               </tr>
             );
           })}</tbody></table></div>
       )}
+      {paying && <PayModal branch={paying.branch} images={amount[paying.branch] ?? 100} busy={busy} onClose={() => setPaying(null)}
+        onSend={(pay) => void run(async () => { await api.requestReload(paying.branch, amount[paying.branch] ?? 100, pay); setPaying(null); creditsChanged(); }, `Reload requested for ${paying.branch}. The developer has been notified.`)} />}
     </section>
+  );
+}
+
+const EMPTY_PAY = { reference: "", amount: "", billName: "", billTin: "", billAddress: "", billEmail: "" };
+
+/** Step 1: pay with the GCash QR. Step 2: the GCash reference number and who the invoice is for. */
+function PayModal({ branch, images, busy, onClose, onSend }: { branch: string; images: number; busy: boolean; onClose: () => void; onSend: (p: ReloadPayment) => void }) {
+  const [f, setF] = useState(EMPTY_PAY);
+  const [err, setErr] = useState<string | null>(null);
+  const set = (k: keyof typeof EMPTY_PAY) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const send = () => {
+    const pay: ReloadPayment = { ...f, amount: Number(f.amount.replace(/[,₱\s]/g, "")) };
+    const e = validateReloadPayment(pay); setErr(e); if (!e) onSend(pay);
+  };
+  return (
+    <Modal title={`Reload ${images.toLocaleString("en")} AI images for ${branch}`} onClose={onClose}>
+      <div className="paygrid">
+        <div className="payqr">
+          <p className="paystep"><b>1</b> Pay with GCash</p>
+          <img src="/brand/gcash-qr.webp" alt="GCash QR code for the reload payment" width={240} />
+          <small className="muted">Scan with GCash or any InstaPay bank app. Transfer fees may apply. Keep the receipt.</small>
+        </div>
+        <form className="payform" onSubmit={(e) => { e.preventDefault(); send(); }} noValidate>
+          <p className="paystep"><b>2</b> Payment and invoice details</p>
+          <Field label="GCash reference number" hint="On the GCash receipt, e.g. 1234 567 890123."><input inputMode="numeric" autoComplete="off" value={f.reference} onChange={set("reference")} /></Field>
+          <Field label="Amount paid" unit="PHP"><input inputMode="decimal" value={f.amount} onChange={set("amount")} /></Field>
+          <Field label="Bill to (name or company)"><input autoComplete="organization" value={f.billName} onChange={set("billName")} /></Field>
+          <Field label="TIN (optional)"><input inputMode="numeric" value={f.billTin} onChange={set("billTin")} /></Field>
+          <Field label="Billing address"><textarea rows={2} autoComplete="street-address" value={f.billAddress} onChange={set("billAddress")} /></Field>
+          <Field label="Send the invoice to (email)"><input type="email" autoComplete="email" value={f.billEmail} onChange={set("billEmail")} /></Field>
+          {err && <p className="formerr" role="alert">{err}</p>}
+          <div className="btnrow end-right"><Button auto variant="secondary" type="button" onClick={onClose}>Cancel</Button><Button auto type="submit" disabled={busy}>Send reload request</Button></div>
+        </form>
+      </div>
+    </Modal>
   );
 }

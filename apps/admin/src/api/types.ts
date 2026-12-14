@@ -23,7 +23,9 @@ export interface BranchCredit {
   /** The open reload request, if the client asked for one. */
   request: { id: string; images: number; by: string; at: string } | null;
 }
-export interface ReloadRequest { id: string; branch: string; images: number; by: string; at: string; status: "pending" | "approved" | "declined"; decidedBy: string | null; decidedAt: string | null }
+/** What the client sends with a reload: the GCash payment and who the invoice is for. */
+export interface ReloadPayment { reference: string; amount: number; billName: string; billTin: string; billAddress: string; billEmail: string }
+export interface ReloadRequest { id: string; branch: string; images: number; by: string; at: string; status: "pending" | "approved" | "declined"; decidedBy: string | null; decidedAt: string | null; pay: ReloadPayment | null }
 /** Inclusive local days, YYYY-MM-DD. */
 export interface Range { from?: string; to?: string }
 export interface PreviewStat { day: string; kioskId: string; kioskName: string; outcome: string; n: number }
@@ -45,6 +47,16 @@ export function validateSettings(s: Settings): string | null {
   if (!Number.isInteger(s.previewDailyCap) || s.previewDailyCap < 10 || s.previewDailyCap > 5000) return "Daily previews per kiosk must be 10 to 5000.";
   if (!Number.isInteger(s.aiMonthlyLimit) || s.aiMonthlyLimit < 10 || s.aiMonthlyLimit > 1000000) return "Monthly AI images must be 10 to 1,000,000.";
   if (!Number.isInteger(s.photoRetentionMin) || s.photoRetentionMin < 5 || s.photoRetentionMin > 60) return "Phone link retention must be 5 to 60 minutes.";
+  return null;
+}
+
+export function validateReloadPayment(p: ReloadPayment): string | null {
+  if (!/^[0-9]{6,20}$/.test(p.reference.replace(/\s/g, ""))) return "Enter the GCash reference number (numbers only, from the GCash receipt).";
+  if (!(p.amount > 0) || p.amount > 10000000) return "Enter the amount you paid.";
+  if (p.billName.trim().length < 2 || p.billName.length > 160) return "Enter the name or company for the invoice.";
+  if (p.billTin.trim() && !/^[0-9-]{9,20}$/.test(p.billTin.trim())) return "TIN should be numbers, like 123-456-789-000.";
+  if (p.billAddress.trim().length < 5 || p.billAddress.length > 300) return "Enter the billing address.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.billEmail.trim())) return "Enter the email where the invoice should go.";
   return null;
 }
 
@@ -104,7 +116,7 @@ export interface AdminApi {
   /** AI credits per branch this month. */
   credits(): Promise<BranchCredit[]>;
   /** Admins: ask the developer to reload a branch. */
-  requestReload(branch: string, images: number): Promise<void>;
+  requestReload(branch: string, images: number, pay: ReloadPayment): Promise<void>;
   /** Developer only. */
   reloadRequests(): Promise<ReloadRequest[]>;
   /** Developer only: approve (adds the images to the branch now) or decline. */

@@ -1,4 +1,4 @@
-import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, validateReloadImages, type Range, type PreviewStat, type ActivityRow } from "./types";
+import { deriveStatus, needsAttention, validateSettings, type AdminApi, type AdminUser, type Alert, type CommandType, type FleetKiosk, type HeartbeatRow, type KioskDetail, type Profile, type Role, type SessionRow, type Settings, type Style, type StyleInput, type UsageDay, type BranchCredit, type ReloadRequest, type ReloadPayment, validateReloadImages, validateReloadPayment, type Range, type PreviewStat, type ActivityRow } from "./types";
 import { dayOf } from "./insights";
 
 const NAMES: Array<[string, import("./types").Category]> = [
@@ -80,10 +80,10 @@ export class DemoAdminApi implements AdminApi {
         request: q ? { id: q.id, images: q.images, by: q.by, at: q.at } : null };
     });
   }
-  async requestReload(branch: string, images: number) {
-    this.admin(); const e = validateReloadImages(images); if (e) throw new Error(e);
+  async requestReload(branch: string, images: number, pay: ReloadPayment) {
+    this.admin(); const e = validateReloadImages(images) ?? validateReloadPayment(pay); if (e) throw new Error(e);
     if (this.requests.some((r) => r.branch === branch && r.status === "pending")) throw new Error("This branch already has a reload request waiting.");
-    this.requests.unshift({ id: `rq${++this.seq}`, branch, images, by: this.me!.email, at: this.now().toISOString(), status: "pending", decidedBy: null, decidedAt: null });
+    this.requests.unshift({ id: `rq${++this.seq}`, branch, images, by: this.me!.email, at: this.now().toISOString(), status: "pending", decidedBy: null, decidedAt: null, pay: { ...pay, reference: pay.reference.replace(/\s/g, "") } });
     this.note("insert", "reload_requests", `${branch}: ${images} AI images (pending)`);
   }
   async reloadRequests() { this.dev(); return this.requests.map((r) => ({ ...r })); }

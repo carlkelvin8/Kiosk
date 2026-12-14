@@ -2,7 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { DEMO_ADMIN, DEMO_DEV, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
-import { countImages } from "./api/types";
+import { countImages, validateReloadPayment } from "./api/types";
+
+const PAY = { reference: "1234567890123", amount: 1500, billName: "Ricky Reyes Salon Inc.", billTin: "123-456-789-000", billAddress: "Mandaluyong City", billEmail: "billing@example.com" };
 import { dayOf } from "./api/insights";
 
 describe("image counts", () => {
@@ -46,8 +48,8 @@ describe("branch AI credits and reloads", () => {
     await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
     const [b] = await api.credits();
     expect(b.allowance).toBe(b.monthlyLimit); expect(b.request).toBeNull();
-    await api.requestReload(b.branch, 200);
-    await expect(api.requestReload(b.branch, 100)).rejects.toThrow(/already/);
+    await api.requestReload(b.branch, 200, PAY);
+    await expect(api.requestReload(b.branch, 100, PAY)).rejects.toThrow(/already/);
     await expect(api.reloadRequests()).rejects.toThrow();
     const req = (await api.credits()).find((x) => x.branch === b.branch)!.request!;
     await expect(api.decideReload(req.id, true)).rejects.toThrow();
@@ -70,12 +72,47 @@ describe("branch AI credits and reloads", () => {
     const api = new DemoAdminApi();
     await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
     const [b] = await api.credits();
-    await api.requestReload(b.branch, 100);
+    await api.requestReload(b.branch, 100, PAY);
     await api.signOut();
     await open(DEMO_DEV, api);
     await userEvent.setup().click(await screen.findByRole("link", { name: "Developer" }));
     expect(await screen.findByRole("heading", { name: "Reload requests" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Approve and reload" })).toBeInTheDocument();
     expect(screen.getAllByText(/reload request waiting/).length).toBeGreaterThan(0);
+    expect(screen.getByText("GCash ref 1234567890123")).toBeInTheDocument();
+    expect(screen.getByText("PHP 1,500.00")).toBeInTheDocument();
+    expect(screen.getByText("Ricky Reyes Salon Inc.")).toBeInTheDocument();
+  });
+  it("a reload needs a GCash reference and invoice details", async () => {
+    expect(validateReloadPayment(PAY)).toBeNull();
+    expect(validateReloadPayment({ ...PAY, billTin: "" })).toBeNull();
+    for (const bad of [{ reference: "" }, { reference: "abc123" }, { amount: 0 }, { billName: "" }, { billTin: "abc" }, { billAddress: "" }, { billEmail: "nope" }]) {
+      expect(validateReloadPayment({ ...PAY, ...bad })).not.toBeNull();
+    }
+    const api = new DemoAdminApi();
+    await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
+    const [b] = await api.credits();
+    await expect(api.requestReload(b.branch, 100, { ...PAY, reference: "" })).rejects.toThrow(/reference/);
+  });
+  it("Request reload shows the GCash QR, then sends the payment and invoice details", async () => {
+    const api = new DemoAdminApi();
+    await open(DEMO_ADMIN, api);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("link", { name: "Usage" }));
+    await u.click((await screen.findAllByRole("button", { name: "Request reload" }))[0]);
+    const dlg = await screen.findByRole("dialog");
+    expect(screen.getByAltText(/GCash QR/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Send reload request" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/reference/);
+    await u.type(screen.getByLabelText("GCash reference number"), "1234 567 890123");
+    await u.type(screen.getByLabelText("Amount paid"), "1,500");
+    await u.type(screen.getByLabelText("Bill to (name or company)"), "Ricky Reyes Salon Inc.");
+    await u.type(screen.getByLabelText("Billing address"), "Mandaluyong City");
+    await u.type(screen.getByLabelText("Send the invoice to (email)"), "billing@example.com");
+    await u.click(screen.getByRole("button", { name: "Send reload request" }));
+    expect(dlg).not.toBeInTheDocument();
+    expect(await screen.findAllByText("Waiting for developer")).toHaveLength(1);
+    const [r] = (await api.credits()).filter((c) => c.request);
+    expect(r.request!.images).toBe(100);
   });
 });

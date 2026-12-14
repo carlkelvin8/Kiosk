@@ -378,3 +378,15 @@ input:disabled, select:disabled { opacity: .6; }
 .credituse { min-width: 200px; } .credituse span { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
 .creditstatus { font-weight: 600; } .creditstatus.low { color: var(--warn); } .creditstatus.out { color: #e06363; } .creditstatus.ok { color: var(--ok); }
 .numinput { width: 90px; }
+
+/* Reload payment: GCash QR beside the invoice form. */
+.modal:has(.paygrid) { width: min(900px, 100%); }
+.paygrid { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+.payqr { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; background: var(--surface2, rgba(255,255,255,.04)); border: 1px solid var(--line2); border-radius: 18px; padding: 16px; }
+.payqr img { width: 100%; max-width: 240px; height: auto; border-radius: 12px; background: #fff; }
+.paystep { display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 6px; align-self: flex-start; }
+.paystep b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent, #e3b95f); color: #1a1206; font-size: 14px; }
+.payform { display: flex; flex-direction: column; gap: 2px; }
+.payform textarea { resize: vertical; font: inherit; }
+.formerr { color: var(--bad, #ff6b6b); margin: 4px 0; }
+@media (max-width: 760px) { .paygrid { grid-template-columns: 1fr; } }
