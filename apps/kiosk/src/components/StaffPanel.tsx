@@ -44,6 +44,7 @@ export function PairScreen({ api, lost }: { api: KioskApi; lost: boolean }) {
         <input className="k-input" aria-label="Pairing code" autoCapitalize="characters" autoComplete="off" autoFocus placeholder="Pairing code" value={code} onChange={(e) => setCode(e.target.value)} />
         <Button type="submit" disabled={busy || code.trim().length < 8}>Pair this kiosk</Button>
         {msg && <p className="k-note" role="alert">{msg}</p>}
+        <p className="k-note">Set up before? In Admin → Kiosks, open this kiosk and choose "Unpair and make a new code". Do not add a new kiosk. Always open the kiosk from its Home screen icon in Chrome.</p>
       </form>
     </div>
   );

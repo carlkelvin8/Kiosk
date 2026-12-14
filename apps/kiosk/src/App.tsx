@@ -15,7 +15,7 @@ import { MockProvider } from "./provider/mock";
 import { browserCamera } from "./camera/types";
 import { BrowserFaceCheck, alwaysReady } from "./camera/detector";
 import { mockShare, browserPrinter } from "./services";
-import { KioskApi, loadIdentity } from "./api/client";
+import { KioskApi, keepStorage, loadIdentity } from "./api/client";
 import { ApiCatalog, ApiSessions, ApiShare, HttpProvider, noSessionLog } from "./api/adapters";
 import { useFleet } from "./api/fleet";
 import { PairScreen, StaffPanel } from "./components/StaffPanel";
@@ -30,6 +30,7 @@ export function defaultDeps(): Deps {
   const detector = () => (mock ? alwaysReady : new BrowserFaceCheck());
   // Paired and configured: real catalog, share links and session events. Otherwise: self-contained demo mode.
   if (kioskApi && loadIdentity()) {
+    keepStorage();
     return {
       provider: import.meta.env.VITE_PREVIEW === "http" ? new HttpProvider(kioskApi) : new MockProvider(),
       catalog: new ApiCatalog(kioskApi), camera: browserCamera, detector, share: new ApiShare(kioskApi), printer: browserPrinter, sessions: new ApiSessions(kioskApi),

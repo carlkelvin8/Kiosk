@@ -142,6 +142,13 @@ describe("sessions and fleet", () => {
     fetchMock.mockRejectedValue(new TypeError("offline"));
     await expect(fleetTick(api(), 0, { reload() {}, onUpdate() {} })).resolves.toBeUndefined();
   });
+  it("asks the browser to keep storage when a pairing is saved, so it is not wiped", () => {
+    const persist = vi.fn().mockResolvedValue(true);
+    Object.defineProperty(navigator, "storage", { value: { persist }, configurable: true });
+    try { saveIdentity(ID); expect(persist).toHaveBeenCalledTimes(1); expect(loadIdentity()).toEqual(ID); }
+    finally { Object.defineProperty(navigator, "storage", { value: undefined, configurable: true }); }
+    expect(() => saveIdentity(ID)).not.toThrow(); // unsupported browsers still save the pairing
+  });
   it("identity helpers survive corrupt storage", () => {
     localStorage.setItem(IDENTITY_KEY, "{oops");
     expect(loadIdentity()).toBeNull();

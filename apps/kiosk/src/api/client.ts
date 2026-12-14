@@ -16,7 +16,14 @@ export function loadIdentity(): Identity | null {
     return v && typeof v.id === "string" && typeof v.secret === "string" ? v : null;
   } catch { return null; }
 }
-export const saveIdentity = (i: Identity) => localStorage.setItem(IDENTITY_KEY, JSON.stringify(i));
+export const saveIdentity = (i: Identity) => { localStorage.setItem(IDENTITY_KEY, JSON.stringify(i)); keepStorage(); };
+/**
+ * Asks the browser not to clear this site's storage when the device runs low on space, so the pairing survives.
+ * Android Chrome grants it to installed (Home screen) apps and sites used often; it is a no-op where unsupported.
+ */
+export function keepStorage() {
+  try { void navigator.storage?.persist?.().catch(() => false); } catch { /* unsupported */ }
+}
 export const clearIdentity = () => { try { localStorage.removeItem(IDENTITY_KEY); } catch { /* ignore */ } };
 
 export interface SessionEvent { id?: string; startedAt: string; endedAt: string; styleId: string | null; colorHex: string | null; printed: boolean; sentToPhone: boolean }
