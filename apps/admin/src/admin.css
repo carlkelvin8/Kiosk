@@ -387,6 +387,6 @@ input:disabled, select:disabled { opacity: .6; }
 .paystep { display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 6px; align-self: flex-start; }
 .paystep b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent, #e3b95f); color: #1a1206; font-size: 14px; }
 .payform { display: flex; flex-direction: column; gap: 2px; }
-.payform textarea { resize: vertical; font: inherit; }
+.payform textarea { resize: vertical; min-height: 72px; border-radius: 12px; border: 2px solid var(--line2); background: var(--bg); color: var(--text); padding: 12px 14px; font: 400 16px var(--font-body); }
 .formerr { color: var(--bad, #ff6b6b); margin: 4px 0; }
 @media (max-width: 760px) { .paygrid { grid-template-columns: 1fr; } }

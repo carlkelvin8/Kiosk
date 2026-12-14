@@ -36,7 +36,7 @@ export function Developer() {
 
   return (
     <>
-      <TopBar title="Developer" subtitle="Reload requests from the client and every branch's AI credits this month. Check each GCash reference number in GCash before you approve. Only developer accounts see this page." />
+      <TopBar title="Developer" subtitle="Check each GCash reference number in GCash before you approve. Only developer accounts see this page." />
       <section className="card" aria-labelledby="req-h">
         <div className="cardhead"><h2 id="req-h">Reload requests</h2>{pending.length > 0 && <span className="chip">{pending.length} waiting</span>}</div>
         <ErrorNote message={reqs.error} retry={reqs.reload} />
