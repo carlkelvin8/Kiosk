@@ -28,15 +28,18 @@ export function Icon({ d, children }: { d?: string; children?: ReactNode }) {
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The latest onClose, without re-running the focus effect: callers often pass a new function on every render,
+  // and re-running would pull focus back to the first field while someone types in another.
+  const close = useRef(onClose); close.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>("input, select, button, textarea")?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); };
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("keydown", key); prev?.focus(); };
-  }, [onClose]);
+  }, []);
   return (
-    <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) close.current(); }}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <h2>{title}</h2>{children}
       </div>

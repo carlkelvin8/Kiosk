@@ -452,14 +452,20 @@ async function preview(req: Request, kioskId: string, ctx: Ctx) {
   if (!styleName) throw new HttpError(404, "unknown_style");
   // Hard daily ceiling per kiosk: the in-memory limiter above is per instance, this one is shared and bounds the bill.
   const outcome = (code: string) => ctx.store.recordPreview(kioskId, code).catch((e) => console.error("outcome not recorded", (e as Error).message));
-  // Monthly allowance per branch: once it is used up, nothing more is paid for until the developer approves a reload.
-  if ((await ctx.store.monthLeft(kioskId)) <= 0) { await outcome("monthly_limit"); throw new HttpError(402, "monthly_limit"); }
-  if (!(await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)))) { await outcome("daily_limit"); throw new HttpError(429, "daily_limit"); }
+  // Monthly allowance per branch and daily cap per kiosk, checked and counted in one step: once the month is used up,
+  // nothing more is paid for until the developer approves a reload.
+  let use: "ok" | "monthly_limit" | "daily_limit";
+  try { use = await ctx.store.usePreview(kioskId, num((await ctx.store.settings()).preview_daily_cap, 300)); }
+  catch (e) { await outcome("server_error"); throw e; }
+  if (use === "monthly_limit") { await outcome("monthly_limit"); throw new HttpError(402, "monthly_limit"); }
+  if (use !== "ok") { await outcome("daily_limit"); throw new HttpError(429, "daily_limit"); }
   try {
     const res = await generate(ctx, provider, { bytes, type, styleName, styleId, colorHex, colorName });
     await outcome("ok");
     return res;
   } catch (e) {
+    // No image was made, so the branch gets that image back (the daily cap still counts the attempt).
+    await ctx.store.refundPreview(kioskId).catch((err) => console.error("refund failed", (err as Error).message));
     await outcome(e instanceof HttpError && /^[a-z_]{1,40}$/.test(e.message) ? e.message : "server_error");
     throw e;
   }

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth, useLoad } from "../api/context";
-import { creditLevel, type ReloadRequest } from "../api/types";
+import { creditLevel, phTime as when, type ReloadRequest } from "../api/types";
 import { CreditBar } from "../components/Credits";
 import { Pager, usePaged } from "../components/Pager";
 import { TopBar, creditsChanged, useCredits } from "../components/Shell";
 import { Empty, ErrorNote, useAction } from "../components/ui";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const STATUS = { ok: "OK", low: "Running low", out: "Used up" } as const;
 const peso = (n: number) => `PHP ${n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function Pay({ r }: { r: ReloadRequest }) {

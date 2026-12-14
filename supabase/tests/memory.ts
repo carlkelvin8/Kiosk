@@ -42,14 +42,18 @@ export class MemoryStore implements Store {
   async ackCommands(kioskId: string, ids: string[]) { this.commands.filter((c) => c.kioskId === kioskId && ids.includes(c.id)).forEach((c) => (c.acked = true)); }
   outcomes: Array<[string, string]> = [];
   async recordPreview(kioskId: string, outcome: string) { this.outcomes.push([kioskId, outcome]); }
+  /** Monthly images left for the branch; a counted preview uses one, a refund gives it back. */
   left = Infinity;
-  leftFor: string[] = [];
-  async monthLeft(kioskId: string) { this.leftFor.push(kioskId); return this.left; }
+  usedFor: string[] = [];
+  refunds: string[] = [];
   async usePreview(kioskId: string, cap: number) {
+    this.usedFor.push(kioskId);
+    if (this.left <= 0) return "monthly_limit" as const;
     const n = this.usage.get(kioskId) ?? 0;
-    if (n >= cap) return false;
-    this.usage.set(kioskId, n + 1); return true;
+    if (n >= cap) return "daily_limit" as const;
+    this.usage.set(kioskId, n + 1); this.left -= 1; return "ok" as const;
   }
+  async refundPreview(kioskId: string) { this.refunds.push(kioskId); this.left += 1; }
   async expiredShareKeys() { const now = this.now.getTime(); return this.shares.filter((s) => Date.parse(s.expiresAt) <= now).map((s) => s.objectKey); }
   async forgetShares(keys: string[]) { this.shares = this.shares.filter((s) => !keys.includes(s.objectKey)); }
   async purgeOldHeartbeats() {}

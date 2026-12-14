@@ -82,11 +82,13 @@ export class DemoAdminApi implements AdminApi {
   }
   async requestReload(branch: string, images: number, pay: ReloadPayment) {
     this.admin(); const e = validateReloadImages(images) ?? validateReloadPayment(pay); if (e) throw new Error(e);
+    const reference = pay.reference.replace(/\s/g, "");
     if (this.requests.some((r) => r.branch === branch && r.status === "pending")) throw new Error("This branch already has a reload request waiting.");
-    this.requests.unshift({ id: `rq${++this.seq}`, branch, images, by: this.me!.email, at: this.now().toISOString(), status: "pending", decidedBy: null, decidedAt: null, pay: { ...pay, reference: pay.reference.replace(/\s/g, "") } });
+    if (this.requests.some((r) => r.status !== "declined" && r.pay?.reference === reference)) throw new Error("This GCash reference number was already used for another reload.");
+    this.requests.unshift({ id: `rq${++this.seq}`, branch, images, by: this.me!.email, at: this.now().toISOString(), status: "pending", decidedBy: null, decidedAt: null, pay: { reference, amount: pay.amount, billName: pay.billName.trim(), billTin: pay.billTin.trim(), billAddress: pay.billAddress.trim(), billEmail: pay.billEmail.trim() } });
     this.note("insert", "reload_requests", `${branch}: ${images} AI images (pending)`);
   }
-  async reloadRequests() { this.dev(); return this.requests.map((r) => ({ ...r })); }
+  async reloadRequests() { this.admin(); return this.requests.map((r) => ({ ...r })); }
   async decideReload(id: string, approve: boolean) {
     this.dev(); const r = this.requests.find((x) => x.id === id && x.status === "pending"); if (!r) throw new Error("not_pending");
     Object.assign(r, { status: approve ? "approved" : "declined", decidedBy: this.me!.email, decidedAt: this.now().toISOString() });
@@ -232,7 +234,8 @@ export class DemoAdminApi implements AdminApi {
   async createAdmin(email: string, password: string, role: Role) {
     this.admin(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email."); if (password.length < 12) throw new Error("Password must be at least 12 characters.");
     if (this.users.some((u) => u.email === email.toLowerCase())) throw new Error("That email already has an account.");
-    this.guardDev(role); this.users.push({ id: `u${++this.seq}`, email: email.toLowerCase(), password, role });
+    if (role === "developer") throw new Error("Make a developer from an existing user's role instead."); // live: the admin function takes admin or staff only
+    this.users.push({ id: `u${++this.seq}`, email: email.toLowerCase(), password, role });
   }
   async setAdminRole(id: string, role: Role) { this.admin(); if (id === this.me!.id) throw new Error("You can't change your own role."); const u = this.users.find((x) => x.id === id)!; this.guardDev(role, u.role); u.role = role; }
   async deleteAdmin(id: string) { this.admin(); if (id === this.me!.id) throw new Error("You can't remove yourself."); this.guardDev(this.users.find((u) => u.id === id)?.role); this.users = this.users.filter((u) => u.id !== id); }

@@ -108,7 +108,7 @@ export function useCredits() {
  * until the developer reloads it. The developer also sees the reload requests waiting for them.
  */
 export function CreditBanner() {
-  const { isDev } = useAuth();
+  const { isDev, canEdit } = useAuth();
   const c = useCredits();
   if (!c.data) return null;
   const hit = c.data.filter((b) => creditLevel(b.used, b.allowance) !== "ok");
@@ -131,9 +131,9 @@ export function CreditBanner() {
           <span>
             {out.length > 0 && <>AI previews are paused at {out.map(label).join(", ")}. </>}
             {hit.length > out.length && <>Running low at {hit.filter((b) => !out.includes(b)).map(label).join(", ")}. </>}
-            {isDev ? "Add images on the Developer page." : unrequested.length === 0 ? "Reload requested. Waiting for the developer." : "Request a reload so AI previews keep working."}
+            {isDev ? "Add images on the Developer page." : unrequested.length === 0 ? "Reload requested. Waiting for the developer." : canEdit ? "Request a reload so AI previews keep working." : "Ask an admin to request a reload so AI previews keep working."}
           </span>
-          {!isDev && <NavLink to="/usage">{unrequested.length ? "Request reload" : "See status"}</NavLink>}
+          {!isDev && <NavLink to="/usage">{unrequested.length && canEdit ? "Request reload" : "See status"}</NavLink>}
           {isDev && <NavLink to="/developer">Reload</NavLink>}
         </div>
       )}

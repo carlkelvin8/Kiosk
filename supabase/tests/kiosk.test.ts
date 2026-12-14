@@ -362,9 +362,26 @@ describe("review fixes", () => {
     expect(r.status).toBe(402); expect((await r.json()).error).toBe("monthly_limit");
     expect(calls).toHaveLength(0);
     expect(store.outcomes.at(-1)?.[1]).toBe("monthly_limit");
-    expect(store.leftFor.at(-1)).toBe(K1); // checked for this kiosk's branch
+    expect(store.usedFor.at(-1)).toBe(K1); // checked for this kiosk's branch
     store.left = 5;
     expect((await go()).status).not.toBe(402);
+  });
+  it("the last image of the month is used once, and a failed preview gives it back", async () => {
+    const { ctx, auth, store, calls } = await paired({ previewKey: "k" });
+    store.left = 1;
+    const go = () => handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE, colorHex: "#8E2A4D" }), headers: auth }), ctx);
+    const first = await go(); // the provider fails here (no real service in tests)
+    expect(first.status).not.toBe(402); expect(calls).toHaveLength(1);
+    if (first.status !== 200) { expect(store.refunds).toEqual([K1]); expect(store.left).toBe(1); }
+    store.left = 0;
+    expect((await go()).status).toBe(402); expect(calls).toHaveLength(1);
+  });
+  it("a store error while counting records server_error and pays for nothing", async () => {
+    const { ctx, auth, store, calls } = await paired({ previewKey: "k" });
+    store.usePreview = async () => { throw new Error("db down"); };
+    const r = await handleKiosk(req("POST", "/preview", { form: form({ photo: new Blob([JPEG], { type: "image/jpeg" }), styleId: STYLE, colorHex: "#8E2A4D" }), headers: auth }), ctx);
+    expect(r.status).toBe(500); expect(calls).toHaveLength(0);
+    expect(store.outcomes.at(-1)?.[1]).toBe("server_error");
   });
   it("a heartbeat also sweeps expired phone-link files", async () => {
     const { ctx, auth, store, blobs } = await paired();

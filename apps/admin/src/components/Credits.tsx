@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Button } from "@hairapp/ui";
 import { useAuth } from "../api/context";
-import { creditLevel, validateReloadPayment, type BranchCredit, type ReloadPayment } from "../api/types";
+import { creditLevel, parseAmount, phTime as when, validateReloadPayment, type BranchCredit, type ReloadPayment } from "../api/types";
 import { creditsChanged, useCredits } from "./Shell";
 import { Empty, ErrorNote, Field, Modal, useAction } from "./ui";
 
 const STATUS = { ok: "OK", low: "Running low", out: "Used up: AI paused" } as const;
-const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export function CreditBar({ b }: { b: BranchCredit }) {
   const level = creditLevel(b.used, b.allowance);
@@ -63,7 +62,7 @@ function PayModal({ branch, images, busy, onClose, onSend }: { branch: string; i
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof typeof EMPTY_PAY) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const send = () => {
-    const pay: ReloadPayment = { ...f, amount: Number(f.amount.replace(/[,₱\s]/g, "")) };
+    const pay: ReloadPayment = { ...f, amount: parseAmount(f.amount) };
     const e = validateReloadPayment(pay); setErr(e); if (!e) onSend(pay);
   };
   return (

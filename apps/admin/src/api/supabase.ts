@@ -155,7 +155,11 @@ export class SupabaseAdminApi implements AdminApi {
     const e = validateReloadImages(images) ?? validateReloadPayment(pay); if (e) throw new Error(e);
     const r = await this.db.from("reload_requests").insert({ branch, images, pay_reference: pay.reference.replace(/\s/g, ""), pay_amount: pay.amount,
       bill_name: pay.billName.trim(), bill_tin: pay.billTin.trim(), bill_address: pay.billAddress.trim(), bill_email: pay.billEmail.trim() });
-    if (r.error) throw new Error(r.error.code === "23505" ? "This branch already has a reload request waiting." : "Could not send the request.");
+    if (r.error) throw new Error(
+      r.error.code === "23505" && /one_ref/.test(r.error.message) ? "This GCash reference number was already used for another reload." :
+      r.error.code === "23505" ? "This branch already has a reload request waiting." :
+      r.error.code === "23514" ? "Check the payment details: reference number, amount, name, address and email." :
+      "Could not send the request.");
   }
   async reloadRequests(): Promise<ReloadRequest[]> {
     return (ok(await this.db.from("reload_requests").select("*").order("created_at", { ascending: false }).limit(200)) as Row[]).map((r) => ({
@@ -170,7 +174,7 @@ export class SupabaseAdminApi implements AdminApi {
   }
   async settings(): Promise<Settings> {
     const m = Object.fromEntries((ok(await this.db.from("settings").select("key, value")) as Row[]).map((r) => [r.key, r.value]));
-    return { idleTimeoutS: Number(m.idle_timeout_s ?? 60), photoRetentionMin: Number(m.photo_retention_min ?? 15), previewDailyCap: Number(m.preview_daily_cap ?? 300), aiMonthlyLimit: Number(m.ai_monthly_limit ?? 100), defaultLanguage: m.default_language === "fil" ? "fil" : "en", defaultTheme: m.default_theme === "light" ? "light" : "dark" };
+    return { idleTimeoutS: Number(m.idle_timeout_s ?? 60), photoRetentionMin: Number(m.photo_retention_min ?? 15), previewDailyCap: Number(m.preview_daily_cap ?? 300), aiMonthlyLimit: /^\d{1,7}$/.test(m.ai_monthly_limit ?? "") ? Number(m.ai_monthly_limit) : 100, defaultLanguage: m.default_language === "fil" ? "fil" : "en", defaultTheme: m.default_theme === "light" ? "light" : "dark" };
   }
   async saveSettings(s: Settings) {
     const e = validateSettings(s); if (e) throw new Error(e);
@@ -188,6 +192,9 @@ export class SupabaseAdminApi implements AdminApi {
     }
   }
   createAdmin(email: string, password: string, role: Role) { return this.adminFn({ action: "create", email, password, role }); }
-  async setAdminRole(id: string, role: Role) { ok(await this.db.from("admins").update({ role }).eq("id", id)); }
+  async setAdminRole(id: string, role: Role) {
+    const rows = ok(await this.db.from("admins").update({ role }).eq("id", id).select("id")) as Row[] | null;
+    if (!rows?.length) throw new Error("Only the developer can do that."); // the row is hidden from this user (a developer account)
+  }
   deleteAdmin(id: string) { return this.adminFn({ action: "delete", id }); }
 }

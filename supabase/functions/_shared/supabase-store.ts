@@ -74,12 +74,12 @@ export class SupabaseStore implements Store {
     if (!ids.length) return;
     must(await this.db.from("kiosk_commands").update({ acked_at: at.toISOString() }).eq("kiosk_id", kioskId).in("id", ids));
   }
-  async monthLeft(kioskId: string) {
-    const left = must(await this.db.rpc("ai_branch_left", { p_kiosk: kioskId })) as number | null;
-    return left ?? Infinity;
-  }
   async usePreview(kioskId: string, cap: number) {
-    return must(await this.db.rpc("bump_preview_usage", { p_kiosk: kioskId, p_cap: cap })) as boolean;
+    const r = must(await this.db.rpc("use_ai_preview", { p_kiosk: kioskId, p_cap: cap })) as string;
+    return r === "ok" || r === "daily_limit" ? r : "monthly_limit"; // anything unexpected pays for nothing
+  }
+  async refundPreview(kioskId: string) {
+    must(await this.db.rpc("refund_ai_preview", { p_kiosk: kioskId }));
   }
   async recordPreview(kioskId: string, outcome: string) {
     must(await this.db.rpc("record_preview_outcome", { p_kiosk: kioskId, p_outcome: outcome }));

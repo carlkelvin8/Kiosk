@@ -19,10 +19,13 @@ export interface Store {
   /** Pending commands, including ones delivered but never acknowledged for over a minute (a lost response must not lose a command). */
   takeCommands(kioskId: string, at: Date): Promise<Array<{ id: string; type: string }>>;
   ackCommands(kioskId: string, ids: string[], at: Date): Promise<void>;
-  /** AI images the kiosk's branch may still make this month (monthly limit plus approved reloads, minus images made). */
-  monthLeft(kioskId: string): Promise<number>;
-  /** Counts one preview against today's per-kiosk cap. False when the cap is already reached. */
-  usePreview(kioskId: string, cap: number): Promise<boolean>;
+  /**
+   * Counts one preview, in one step: against the branch's monthly allowance (limit plus approved reloads, minus images made)
+   * and today's per-kiosk cap. Nothing is counted unless the answer is "ok".
+   */
+  usePreview(kioskId: string, cap: number): Promise<"ok" | "monthly_limit" | "daily_limit">;
+  /** Gives back the monthly image of a preview that failed and made no image. */
+  refundPreview(kioskId: string): Promise<void>;
   /** Adds one preview result ("ok" or an error code) to today's totals for the kiosk. */
   recordPreview(kioskId: string, outcome: string): Promise<void>;
   expiredShareKeys(): Promise<string[]>;

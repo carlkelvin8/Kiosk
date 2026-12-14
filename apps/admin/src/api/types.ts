@@ -50,9 +50,19 @@ export function validateSettings(s: Settings): string | null {
   return null;
 }
 
+/** "1,500", "1500.50", "₱ 1,500.00" -> number; anything else (e.g. "1500,50", "1.5.0", "0.004") -> NaN. */
+export function parseAmount(s: string): number {
+  const t = s.replace(/[₱\s]/g, "").replace(/^PHP/i, "");
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(t)) return NaN;
+  return Number(t.replace(/,/g, ""));
+}
+
+/** Date and time in Philippine time, like the months the reloads count toward. */
+export const phTime = (iso: string) => new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
 export function validateReloadPayment(p: ReloadPayment): string | null {
   if (!/^[0-9]{6,20}$/.test(p.reference.replace(/\s/g, ""))) return "Enter the GCash reference number (numbers only, from the GCash receipt).";
-  if (!(p.amount > 0) || p.amount > 10000000) return "Enter the amount you paid.";
+  if (!(p.amount >= 1) || p.amount > 10000000) return "Enter the amount you paid in pesos, like 1,500 or 1500.50.";
   if (p.billName.trim().length < 2 || p.billName.length > 160) return "Enter the name or company for the invoice.";
   if (p.billTin.trim() && !/^[0-9-]{9,20}$/.test(p.billTin.trim())) return "TIN should be numbers, like 123-456-789-000.";
   if (p.billAddress.trim().length < 5 || p.billAddress.length > 300) return "Enter the billing address.";
@@ -69,7 +79,7 @@ export function countImages(days: UsageDay[], today: string) {
 /** How close this month's AI images are to the monthly allowance: "low" from 80%, "out" at 100%. */
 export const CREDIT_WARN_AT = 0.8;
 export function creditLevel(used: number, limit: number): "ok" | "low" | "out" {
-  if (!(limit > 0)) return "ok";
+  if (!(limit > 0)) return used > 0 || limit === 0 ? "out" : "ok"; // nothing allowed: AI previews are paused
   return used >= limit ? "out" : used >= limit * CREDIT_WARN_AT ? "low" : "ok";
 }
 
@@ -117,7 +127,7 @@ export interface AdminApi {
   credits(): Promise<BranchCredit[]>;
   /** Admins: ask the developer to reload a branch. */
   requestReload(branch: string, images: number, pay: ReloadPayment): Promise<void>;
-  /** Developer only. */
+  /** Admins and the developer (they include payment and invoice details, so not staff). */
   reloadRequests(): Promise<ReloadRequest[]>;
   /** Developer only: approve (adds the images to the branch now) or decline. */
   decideReload(id: string, approve: boolean): Promise<void>;

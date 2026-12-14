@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { creditsChanged } from "./components/Shell";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { DEMO_ADMIN, DEMO_DEV, DEMO_VIEWER, DemoAdminApi } from "./api/demo";
-import { countImages, validateReloadPayment } from "./api/types";
+import { countImages, parseAmount, phTime, validateReloadPayment } from "./api/types";
 
 const PAY = { reference: "1234567890123", amount: 1500, billName: "Ricky Reyes Salon Inc.", billTin: "123-456-789-000", billAddress: "Mandaluyong City", billEmail: "billing@example.com" };
 import { dayOf } from "./api/insights";
@@ -37,6 +38,9 @@ describe("usage page", () => {
       expect(await screen.findByText("Images generated")).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Daily generations" })).toBeInTheDocument();
       expect(document.body.textContent).not.toMatch(/\$|budget|price|cost|spent/i);
+      if (who === DEMO_VIEWER) {
+        expect(document.body.textContent).not.toMatch(/PHP|GCash|TIN\b|Request reload/); // no payment or invoice data for staff
+      }
       cleanup();
     }
   });
@@ -50,7 +54,7 @@ describe("branch AI credits and reloads", () => {
     expect(b.allowance).toBe(b.monthlyLimit); expect(b.request).toBeNull();
     await api.requestReload(b.branch, 200, PAY);
     await expect(api.requestReload(b.branch, 100, PAY)).rejects.toThrow(/already/);
-    await expect(api.reloadRequests()).rejects.toThrow();
+    expect(await api.reloadRequests()).toHaveLength(1); // admins read their requests (with invoice details); staff do not
     const req = (await api.credits()).find((x) => x.branch === b.branch)!.request!;
     await expect(api.decideReload(req.id, true)).rejects.toThrow();
     await api.signOut();
@@ -82,6 +86,33 @@ describe("branch AI credits and reloads", () => {
     expect(screen.getByText("GCash ref 1234567890123")).toBeInTheDocument();
     expect(screen.getByText("PHP 1,500.00")).toBeInTheDocument();
     expect(screen.getByText("Ricky Reyes Salon Inc.")).toBeInTheDocument();
+  });
+  it("reads peso amounts strictly and uses a GCash reference only once", async () => {
+    expect(parseAmount("1,500")).toBe(1500); expect(parseAmount("₱ 1,500.50")).toBe(1500.5); expect(parseAmount("1500")).toBe(1500);
+    for (const bad of ["1500,50", "1.5.0", "0.004", "", "abc", "1,50"]) expect(parseAmount(bad)).toBeNaN();
+    expect(validateReloadPayment({ ...PAY, amount: 0.5 })).not.toBeNull();
+    const api = new DemoAdminApi();
+    await api.signIn(DEMO_ADMIN.email, DEMO_ADMIN.password);
+    const [a, b] = await api.credits();
+    await api.requestReload(a.branch, 100, PAY);
+    await expect(api.requestReload(b.branch, 100, { ...PAY, reference: "1234 5678 90123" })).rejects.toThrow(/already used/);
+  });
+  it("keeps the cursor where it is in the payment form when the page refreshes", async () => {
+    const api = new DemoAdminApi();
+    await open(DEMO_ADMIN, api);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("link", { name: "Usage" }));
+    await u.click((await screen.findAllByRole("button", { name: "Request reload" }))[0]);
+    const amount = await screen.findByLabelText("Amount paid");
+    await u.click(amount); await u.type(amount, "15");
+    await act(async () => { creditsChanged(); await new Promise((r) => setTimeout(r, 50)); }); // the credits reload and the page re-renders
+    expect(document.activeElement).toBe(amount);
+    await u.type(amount, "00");
+    expect(amount).toHaveValue("1500");
+    expect(screen.getByLabelText("GCash reference number")).toHaveValue("");
+  });
+  it("shows request times in Philippine time", () => {
+    expect(phTime("2026-12-31T16:30:00Z")).toMatch(/Jan 1/);
   });
   it("a reload needs a GCash reference and invoice details", async () => {
     expect(validateReloadPayment(PAY)).toBeNull();

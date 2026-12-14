@@ -94,6 +94,6 @@ describe("creditLevel", () => {
     expect(creditLevel(80, 100)).toBe("low");
     expect(creditLevel(99, 100)).toBe("low");
     expect(creditLevel(100, 100)).toBe("out");
-    expect(creditLevel(5, 0)).toBe("ok");
+    expect(creditLevel(5, 0)).toBe("out"); // nothing allowed: paused
   });
 });
