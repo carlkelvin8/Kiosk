@@ -178,3 +178,7 @@ An admin can replace any of these from the dashboard (Hairstyles, upload thumbna
 | disconnected-cut.jpg | AI-generated with Gemini (invented model) |
 | punk-hawk.jpg | AI-generated with Gemini (invented model) |
 | mushroom-cut.jpg | AI-generated with Gemini (invented model) |
+| curly-perm-taper.jpg | AI-generated with Gemini (invented model) |
+| morgan-spike.jpg | AI-generated with Gemini (invented model) |
+| piecey-texture-cut.jpg | AI-generated with Gemini (invented model) |
+| leslie-cut.jpg | AI-generated with Gemini (invented model) |
